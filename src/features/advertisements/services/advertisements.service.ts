@@ -13,8 +13,8 @@ import type {
     ProjectVideoState,
     RenderJob,
     RenderStartResult,
+    SetVoiceSource,
     VideoPreview,
-    VoiceSource,
 } from '../types';
 
 /**
@@ -23,6 +23,20 @@ import type {
  * the Next rewrite in `next.config.ts` adds it when proxying to the API.
  */
 const unwrap = <T>(envelope: ApiEnvelope<T>, fallback: T): T => envelope.data ?? fallback;
+
+/**
+ * Only capability-verified fields are sent. Gender/style are intentionally
+ * absent; the server re-validates locale, dialect and voice against its live
+ * provider snapshot.
+ */
+export interface VoiceoverGenerationRequest {
+    language?: 'ar' | 'en';
+    locale?: string;
+    dialect?: string;
+    voiceId?: string;
+    scriptVersion?: number;
+    retrySegmentId?: string;
+}
 
 const idempotencyKey = (operation: string): string => {
     const random =
@@ -203,7 +217,7 @@ export const advertisementsService = {
         return unwrap(response.data, null as unknown as AdvertisementDetail);
     },
 
-    setVoice: async (id: string, source: VoiceSource, audioId?: string): Promise<AdvertisementDetail> => {
+    setVoice: async (id: string, source: SetVoiceSource, audioId?: string): Promise<AdvertisementDetail> => {
         const response = await apiClient.patch<ApiEnvelope<AdvertisementDetail>>(
             `/advertisements/${id}/voice`,
             { source, ...(audioId ? { audioId } : {}) }
@@ -211,10 +225,13 @@ export const advertisementsService = {
         return unwrap(response.data, null as unknown as AdvertisementDetail);
     },
 
-    generateVoice: async (id: string): Promise<AdvertisementDetail> => {
+    generateVoice: async (
+        id: string,
+        options: VoiceoverGenerationRequest = {}
+    ): Promise<AdvertisementDetail> => {
         const response = await apiClient.post<ApiEnvelope<AdvertisementDetail>>(
             `/advertisements/${id}/voice/generate`,
-            {},
+            options,
             { headers: { 'Idempotency-Key': idempotencyKey('ads-voice') } }
         );
         return unwrap(response.data, null as unknown as AdvertisementDetail);

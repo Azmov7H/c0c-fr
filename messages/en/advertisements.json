@@ -147,7 +147,15 @@
     "generate": "Generate AI narration",
     "generating": "Generating…",
     "gated": "AI Arabic narration is disabled on this deployment.",
-    "active": "Active source: {source}"
+    "active": "Active source: {source}",
+    "locale": "Verified locale",
+    "voice": "Verified voice",
+    "verifiedOnly": "Only provider-verified voice options are shown. Gender and style preferences are not available.",
+    "playback": "Narration playback",
+    "upload": "Upload a narration recording in the audio studio",
+    "segmentProgress": "Generated {completed} of {total} segments.",
+    "partial": "{count} segment(s) failed; successful segments were retained.",
+    "retrySegment": "Retry segment {index}"
   },
   "render": {
     "title": "Render",

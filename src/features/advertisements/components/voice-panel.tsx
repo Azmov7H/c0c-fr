@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Loader2, Mic2 } from 'lucide-react';
 
@@ -15,7 +16,11 @@ import {
 } from '@/components/ui/card';
 import { toApiError } from '@/lib/api-error';
 
-import { useGenerateVoice, useSetVoice } from '../hooks/use-advertisements';
+import {
+    useGenerateVoice,
+    useSetVoice,
+    useVoiceoverOptions,
+} from '../hooks/use-advertisements';
 import { voiceSourceLabel } from '../lib/labels';
 import type { AdvertisementDetail, VoiceSource } from '../types';
 import { GateError } from './gate-error';
@@ -34,14 +39,48 @@ export function VoicePanel({
     const t = useTranslations('advertisements');
     const setVoice = useSetVoice(detail.advertisement.id);
     const generateVoice = useGenerateVoice(detail.advertisement.id);
-    const [source, setSource] = useState<VoiceSource>(detail.advertisement.voiceSource);
+    const optionsQuery = useVoiceoverOptions();
+    const [localeCode, setLocaleCode] = useState('');
+    const [voiceId, setVoiceId] = useState('');
+    // The server-owned voice source is the single source of truth. React Query
+    // invalidations refresh it after a mutation, so no mirrored state/effect.
     const active = detail.advertisement.voiceSource;
+    const source = active;
     const pending = setVoice.isPending || generateVoice.isPending;
 
+    // Capabilities come only from the authenticated backend probe. While D8 is
+    // blocked the arrays are empty, so no locale/dialect/voice control renders.
+    const speech = optionsQuery.data?.speech;
+    const capabilitiesReady = Boolean(
+        speech?.enabled && speech.locales.length > 0 && speech.voices.length > 0
+    );
+    const locales = useMemo(() => (capabilitiesReady ? speech!.locales : []), [capabilitiesReady, speech]);
+    const selectedLocale =
+        locales.find((locale) => locale.code === localeCode) ??
+        locales.find((locale) => locale.code === detail.advertisement.voiceLanguage) ??
+        locales[0];
+    const voices = useMemo(
+        () =>
+            selectedLocale
+                ? speech!.voices.filter((voice) => voice.locale === selectedLocale.code)
+                : [],
+        [speech, selectedLocale]
+    );
+    const selectedVoice = voices.find((voice) => voice.id === voiceId) ?? voices[0];
+
+    const generationOptions = useMemo(() => {
+        if (!selectedLocale || !selectedVoice) return {};
+        return {
+            language: selectedLocale.language as 'ar' | 'en',
+            locale: selectedLocale.code,
+            ...(selectedLocale.dialectId ? { dialect: selectedLocale.dialectId } : {}),
+            voiceId: selectedVoice.id,
+        };
+    }, [selectedLocale, selectedVoice]);
+
     const choose = (next: VoiceSource) => {
-        setSource(next);
         if (next === 'generated') {
-            generateVoice.mutate();
+            generateVoice.mutate(generationOptions);
             return;
         }
         setVoice.mutate(
@@ -51,9 +90,15 @@ export function VoicePanel({
         );
     };
 
-    const generateError = generateVoice.error
-        ? toApiError(generateVoice.error, '')
-        : null;
+    const retrySegment = (segmentId: string) => {
+        generateVoice.mutate({ ...generationOptions, retrySegmentId: segmentId });
+    };
+
+    const generateError = generateVoice.error ? toApiError(generateVoice.error, '') : null;
+    const voiceover = detail.advertisement.voiceover;
+    const failedSegments = voiceover?.segments.filter((segment) => segment.status === 'failed') ?? [];
+    const completedSegments =
+        voiceover?.segments.filter((segment) => segment.status === 'completed').length ?? 0;
 
     return (
         <Card>
@@ -84,6 +129,69 @@ export function VoicePanel({
                     </select>
                 </label>
 
+                {capabilitiesReady ? (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <label className="block space-y-1.5">
+                            <span className="text-xs font-medium">{t('voice.locale')}</span>
+                            <select
+                                value={selectedLocale?.code ?? ''}
+                                onChange={(event) => {
+                                    setLocaleCode(event.target.value);
+                                    setVoiceId('');
+                                }}
+                                disabled={!canEdit || pending}
+                                aria-label={t('voice.locale')}
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                            >
+                                {locales.map((locale) => (
+                                    <option key={locale.code} value={locale.code}>
+                                        {locale.dialectLabel ?? locale.code}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className="block space-y-1.5">
+                            <span className="text-xs font-medium">{t('voice.voice')}</span>
+                            <select
+                                value={selectedVoice?.id ?? ''}
+                                onChange={(event) => setVoiceId(event.target.value)}
+                                disabled={!canEdit || pending}
+                                aria-label={t('voice.voice')}
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                            >
+                                {voices.map((voice) => (
+                                    <option key={voice.id} value={voice.id}>
+                                        {voice.id}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    </div>
+                ) : (
+                    <p className="text-xs text-muted-foreground">{speech?.note ?? t('voice.verifiedOnly')}</p>
+                )}
+
+                {detail.audio?.fileUrl ? (
+                    <div className="space-y-1.5">
+                        <span className="text-xs font-medium">{t('voice.playback')}</span>
+                        <audio
+                            aria-label={t('voice.playback')}
+                            controls
+                            dir="ltr"
+                            preload="none"
+                            src={detail.audio.fileUrl}
+                            className="w-full"
+                        />
+                    </div>
+                ) : (
+                    <Link
+                        href={`/projects/${detail.advertisement.projectId}?tab=audio`}
+                        className="inline-flex text-xs underline underline-offset-4"
+                    >
+                        {t('voice.upload')}
+                    </Link>
+                )}
+
                 {detail.audio && active !== 'existing' ? (
                     <Button
                         variant="outline"
@@ -107,6 +215,36 @@ export function VoicePanel({
                 <p className="text-xs text-muted-foreground">
                     {t('voice.active', { source: voiceSourceLabel(t, active) })}
                 </p>
+
+                {voiceover ? (
+                    <p aria-live="polite" className="text-xs text-muted-foreground">
+                        {t('voice.segmentProgress', {
+                            completed: completedSegments,
+                            total: voiceover.segments.length,
+                        })}
+                    </p>
+                ) : null}
+
+                {failedSegments.length > 0 ? (
+                    <Alert>
+                        <AlertDescription>
+                            {t('voice.partial', { count: failedSegments.length })}
+                            <div className="mt-2 flex flex-wrap gap-2">
+                                {failedSegments.map((segment) => (
+                                    <Button
+                                        key={segment.id}
+                                        size="sm"
+                                        variant="outline"
+                                        disabled={!canEdit || pending}
+                                        onClick={() => retrySegment(segment.id)}
+                                    >
+                                        {t('voice.retrySegment', { index: segment.index + 1 })}
+                                    </Button>
+                                ))}
+                            </div>
+                        </AlertDescription>
+                    </Alert>
+                ) : null}
 
                 {generateError?.code === 'AI_VOICE_GATED' ? (
                     <Alert>

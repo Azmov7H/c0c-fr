@@ -19,6 +19,8 @@ export type RenderJobStatus =
     | 'cancelled';
 
 export type VoiceSource = 'existing' | 'generated' | 'none';
+/** PATCH may not generate; generated narration uses the priced POST route. */
+export type SetVoiceSource = Exclude<VoiceSource, 'generated'>;
 
 export interface AdvertisementSummary {
     id: string;
@@ -54,6 +56,7 @@ export interface AdvertisementRecord {
     languageConfirmed: boolean;
     voiceSource: VoiceSource;
     voiceLanguage: string | null;
+    voiceover: VoiceoverRecord | null;
     audioAssetId: string | null;
     audioAnalysis: AudioAnalysis | null;
     motionVersion: number;
@@ -83,6 +86,45 @@ export interface AudioAnalysis {
     durationSource: 'probe' | 'fallback';
     segments: AudioSegment[];
     wordTimings?: unknown[];
+}
+
+export interface VoiceoverSegment {
+    id: string;
+    index: number;
+    text: string;
+    charStart: number;
+    charEnd: number;
+    sha256: string;
+    status: 'pending' | 'completed' | 'failed';
+    fileUrl?: string;
+    publicId?: string;
+    durationSec?: number;
+    attempts: number;
+    error?: string;
+}
+
+export interface VoiceoverRecord {
+    projectId: string;
+    advertisementId: string;
+    scriptId?: string;
+    scriptVersion?: number;
+    scriptHash: string;
+    language: string;
+    locale: string;
+    dialect?: string;
+    voiceId: string;
+    provider: string;
+    model: string;
+    format: string;
+    sampleRateHz: number;
+    durationSec: number;
+    fileUrl: string;
+    publicId: string;
+    status: 'pending' | 'partial' | 'completed' | 'failed';
+    segments: VoiceoverSegment[];
+    error?: string;
+    createdAt: string;
+    updatedAt: string;
 }
 
 export interface MotionKeyframe {

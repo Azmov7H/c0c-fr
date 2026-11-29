@@ -22,6 +22,7 @@ export function detailFixture(overrides: Partial<AdvertisementDetail> = {}): Adv
             languageConfirmed: true,
             voiceSource: 'none',
             voiceLanguage: null,
+            voiceover: null,
             audioAssetId: null,
             audioAnalysis: null,
             motionVersion: 1,
