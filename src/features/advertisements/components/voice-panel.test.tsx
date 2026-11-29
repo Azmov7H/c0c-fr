@@ -1,0 +1,194 @@
+// @vitest-environment jsdom
+// D8-safe voice panel: option arrays originate from the backend probe only.
+import * as React from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+
+import enAdvertisements from '../../../../messages/en/advertisements.json';
+import { projectsService } from '@/features/projects/services/projects.service';
+import { detailFixture } from '../../../../tests/helpers/advertisements';
+import type { VoiceoverRecord } from '../types';
+import { VoicePanel } from './voice-panel';
+
+const mocks = vi.hoisted(() => ({
+    generateMutate: vi.fn(),
+    setMutate: vi.fn(),
+    options: vi.fn(),
+}));
+
+vi.mock('../hooks/use-advertisements', () => ({
+    useGenerateVoice: () => ({ isPending: false, error: null, mutate: mocks.generateMutate }),
+    useSetVoice: () => ({ isPending: false, error: null, mutate: mocks.setMutate }),
+    useVoiceoverOptions: () => ({ data: mocks.options(), isPending: false, error: null }),
+}));
+
+vi.mock('./gate-error', () => ({ GateError: () => null }));
+
+type OptionsSnapshot = Awaited<ReturnType<typeof projectsService.getConfigurationOptions>>;
+
+const disabledOptions = (): OptionsSnapshot => ({
+        platforms: [],
+        contentFormats: [],
+        languages: [],
+        voiceGenders: [],
+        dialects: [],
+        durationSeconds: { min: 15, max: 3600 },
+        voiceNote: 'D8 blocked',
+        speech: {
+            enabled: false,
+            provider: null,
+            model: null,
+            locales: [],
+            voices: [],
+            maxCharsPerSegment: 0,
+            note: 'D8 blocked',
+        },
+});
+
+const enabledOptions = (): OptionsSnapshot => ({
+        ...disabledOptions(),
+        speech: {
+            enabled: true,
+            provider: 'nvidia-audio',
+            model: 'nvidia/magpie-tts-multilingual',
+            locales: [
+                { code: 'ar-XA', language: 'ar', dialectId: 'msa', dialectLabel: 'Modern Standard Arabic' },
+                { code: 'en-US', language: 'en' },
+            ],
+            voices: [
+                { id: 'Magpie-Multilingual.AR-XA.Sofia', locale: 'ar-XA' },
+                { id: 'Magpie-Multilingual.EN-US.Aria', locale: 'en-US', style: 'Calm' },
+            ],
+            maxCharsPerSegment: 1500,
+            note: 'verified',
+        },
+    });
+
+const partialVoiceover: VoiceoverRecord = {
+    projectId: 'project-1',
+    advertisementId: 'ad-1',
+    scriptHash: 'hash',
+    language: 'ar',
+    locale: 'ar-XA',
+    voiceId: 'Magpie-Multilingual.AR-XA.Sofia',
+    provider: 'nvidia-audio',
+    model: 'nvidia/magpie-tts-multilingual',
+    format: 'wav',
+    sampleRateHz: 22050,
+    durationSec: 0,
+    fileUrl: '',
+    publicId: '',
+    status: 'partial',
+    segments: [
+        {
+            id: 'segment-1',
+            index: 0,
+            text: 'نص',
+            charStart: 0,
+            charEnd: 2,
+            sha256: 'sha',
+            status: 'completed',
+            attempts: 1,
+        },
+        {
+            id: 'segment-2',
+            index: 1,
+            text: 'نص آخر',
+            charStart: 2,
+            charEnd: 8,
+            sha256: 'sha2',
+            status: 'failed',
+            attempts: 1,
+            error: '429',
+        },
+    ],
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-02T00:00:00.000Z',
+};
+
+const renderPanel = (voiceover: VoiceoverRecord | null = null, audio = false) =>
+    render(
+        <NextIntlClientProvider locale="en" messages={{ advertisements: enAdvertisements }}>
+            <VoicePanel
+                detail={detailFixture({
+                    advertisement: {
+                        ...detailFixture().advertisement,
+                        voiceover,
+                    },
+                    audio: audio
+                        ? {
+                              id: 'audio-1',
+                              fileUrl: 'https://res.cloudinary.com/demo/voiceover.wav',
+                              durationSeconds: 12,
+                              format: 'wav',
+                              source: 'generated',
+                          }
+                        : null,
+                })}
+                canEdit
+            />
+        </NextIntlClientProvider>
+    );
+
+beforeEach(() => {
+    mocks.generateMutate.mockReset();
+    mocks.setMutate.mockReset();
+    mocks.options.mockReset();
+    mocks.options.mockImplementation(disabledOptions);
+});
+
+afterEach(() => {
+    cleanup();
+});
+
+describe('capability-driven voice panel', () => {
+    it('renders no locale or voice picker while D8 is blocked', async () => {
+        renderPanel();
+        expect(await screen.findByText('D8 blocked')).toBeTruthy();
+        expect(screen.queryByLabelText('Verified locale')).toBeNull();
+        expect(screen.queryByLabelText('Verified voice')).toBeNull();
+        expect(document.body.innerHTML).not.toMatch(/gender|style/i);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Generate AI narration' }));
+        expect(mocks.generateMutate).toHaveBeenCalledWith({});
+    });
+
+    it('shows only provider-verified locales and voices when capabilities exist', async () => {
+        mocks.options.mockImplementation(enabledOptions);
+        renderPanel();
+
+        const locale = await screen.findByLabelText('Verified locale');
+        fireEvent.change(locale, { target: { value: 'en-US' } });
+        const voice = screen.getByLabelText('Verified voice') as HTMLSelectElement;
+        expect([...voice.options].map((option) => option.value)).toEqual([
+            'Magpie-Multilingual.EN-US.Aria',
+        ]);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Generate AI narration' }));
+        expect(mocks.generateMutate).toHaveBeenCalledWith({
+            language: 'en',
+            locale: 'en-US',
+            voiceId: 'Magpie-Multilingual.EN-US.Aria',
+        });
+    });
+
+    it('plays the durable narration and retries only failed segments', async () => {
+        mocks.options.mockImplementation(enabledOptions);
+        renderPanel(partialVoiceover, true);
+
+        expect(screen.getByLabelText('Narration playback')).toHaveAttribute(
+            'src',
+            'https://res.cloudinary.com/demo/voiceover.wav'
+        );
+        expect(screen.getByText('Generated 1 of 2 segments.')).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: 'Retry segment 2' }));
+        expect(mocks.generateMutate).toHaveBeenCalledWith({
+            language: 'ar',
+            locale: 'ar-XA',
+            dialect: 'msa',
+            voiceId: 'Magpie-Multilingual.AR-XA.Sofia',
+            retrySegmentId: 'segment-2',
+        });
+    });
+});

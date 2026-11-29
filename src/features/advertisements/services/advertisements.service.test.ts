@@ -73,6 +73,26 @@ describe('advertisementsService', () => {
         });
     });
 
+    it('sends only capability-verified generation fields', async () => {
+        mocks.post.mockResolvedValue(apiResponse({}));
+
+        await advertisementsService.generateVoice('ad-1', {
+            locale: 'ar-XA',
+            dialect: 'msa',
+            voiceId: 'Magpie-Multilingual.AR-XA.Sofia',
+        });
+
+        const [path, body, options] = mocks.post.mock.calls.at(-1) as Call;
+        expect(path).toBe('/advertisements/ad-1/voice/generate');
+        expect(body).toEqual({
+            locale: 'ar-XA',
+            dialect: 'msa',
+            voiceId: 'Magpie-Multilingual.AR-XA.Sofia',
+        });
+        expect(JSON.stringify(body)).not.toMatch(/gender|style/i);
+        expect(options?.headers?.['Idempotency-Key']).toMatch(/^ads-voice-/);
+    });
+
     it('stamps retries with their own idempotency key', async () => {
         mocks.post.mockResolvedValue(apiResponse({ job: {}, reused: false }));
 

@@ -19,15 +19,33 @@ export interface UpdateProjectDTO extends Partial<CreateProjectDTO> {
     status?: 'draft' | 'processing' | 'completed' | 'archived';
 }
 
+export interface SpeechOptionSnapshot {
+    /** False while D8 is blocked; the UI must render no voice pickers. */
+    enabled: boolean;
+    provider: string | null;
+    model: string | null;
+    locales: ReadonlyArray<{
+        code: string;
+        language: string;
+        dialectId?: string;
+        dialectLabel?: string;
+    }>;
+    voices: ReadonlyArray<{ id: string; locale: string; style?: string }>;
+    maxCharsPerSegment: number;
+    note: string;
+}
+
 export interface ConfigurationOptions {
     platforms: readonly string[];
     contentFormats: readonly string[];
     /** Empty until D8 verifies TTS capabilities (see backend configuration-options). */
     languages: readonly string[];
+    /** Never populated: NVIDIA's live voice list has no gender metadata. */
     voiceGenders: readonly string[];
     dialects: readonly string[];
     durationSeconds: { min: number; max: number };
     voiceNote: string;
+    speech: SpeechOptionSnapshot;
 }
 
 export interface ProjectsQuery {

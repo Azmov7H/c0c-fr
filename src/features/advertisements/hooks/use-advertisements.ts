@@ -9,13 +9,18 @@ import { audioKeys } from '@/features/audio/hooks/use-audio';
 import { mediaKeys } from '@/features/media/hooks/use-media';
 import { scriptsKeys } from '@/features/scripts/hooks/use-scripts';
 import { seoKeys } from '@/features/seo/hooks/use-seo';
-import { advertisementsService } from '../services/advertisements.service';
+import { projectsService } from '@/features/projects/services/projects.service';
+import {
+    advertisementsService,
+    type VoiceoverGenerationRequest,
+} from '../services/advertisements.service';
 import { advertisementKeys } from '../lib/query-keys';
 import { renderJobListPollInterval, renderPollIntervalMs } from '../lib/render-status';
 import type {
     AdvertisementDetail,
     AdvertisementsQuery,
     PreparationResourceKind,
+    SetVoiceSource,
 } from '../types';
 
 export { advertisementKeys };
@@ -29,6 +34,17 @@ const cacheDetail = (
         advertisementKeys.projectVideo(detail.advertisement.projectId),
         detail
     );
+};
+
+/** Voice changes move the narration asset and therefore every timed surface. */
+const invalidateVoiceAssets = (
+    queryClient: ReturnType<typeof useQueryClient>,
+    detail: AdvertisementDetail
+): void => {
+    const id = detail.advertisement.id;
+    void queryClient.invalidateQueries({ queryKey: advertisementKeys.composition(id) });
+    void queryClient.invalidateQueries({ queryKey: advertisementKeys.preview(id) });
+    void queryClient.invalidateQueries({ queryKey: audioKeys.list(detail.advertisement.projectId) });
 };
 
 /** A preparation event can change any canonical asset behind the workspace. */
@@ -64,6 +80,18 @@ export function useProjectVideo(projectId: string) {
         queryKey: advertisementKeys.projectVideo(projectId),
         queryFn: () => advertisementsService.getProjectVideo(projectId),
         enabled: !!projectId,
+    });
+}
+
+/**
+ * Voice options are provider-owned. With D8 disabled the backend returns empty
+ * arrays, so no language/dialect/voice/gender/style control may render.
+ */
+export function useVoiceoverOptions() {
+    return useQuery({
+        queryKey: ['projects', 'configuration-options'],
+        queryFn: () => projectsService.getConfigurationOptions(),
+        staleTime: 5 * 60_000,
     });
 }
 
@@ -219,10 +247,11 @@ export function useSetVoice(id: string) {
     const queryClient = useQueryClient();
     const t = useTranslations('advertisements');
     return useMutation({
-        mutationFn: ({ source, audioId }: { source: 'existing' | 'generated' | 'none'; audioId?: string }) =>
+        mutationFn: ({ source, audioId }: { source: SetVoiceSource; audioId?: string }) =>
             advertisementsService.setVoice(id, source, audioId),
         onSuccess: (detail) => {
             cacheDetail(queryClient, detail);
+            invalidateVoiceAssets(queryClient, detail);
             toast.success(t('toast.voiceSaved'));
         },
         onError: (error) => toast.error(toApiError(error, t('toast.voiceFailed')).message),
@@ -232,8 +261,12 @@ export function useSetVoice(id: string) {
 export function useGenerateVoice(id: string) {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: () => advertisementsService.generateVoice(id),
-        onSuccess: (detail) => cacheDetail(queryClient, detail),
+        mutationFn: (options: VoiceoverGenerationRequest = {}) =>
+            advertisementsService.generateVoice(id, options),
+        onSuccess: (detail) => {
+            cacheDetail(queryClient, detail);
+            invalidateVoiceAssets(queryClient, detail);
+        },
     });
 }
 
