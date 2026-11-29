@@ -44,11 +44,12 @@ function FinalVideoPlayer({
     mp4Url: string | null | undefined;
 }) {
     const t = useTranslations('advertisements');
-    // Track the URL each result belongs to so a changed MP4 cannot briefly show
-    // the previous blob. Resetting is derived from `mp4Url`, never a synchronous
-    // setState in the effect body.
-    const [loaded, setLoaded] = useState<{ url: string; src: string } | null>(null);
-    const [failedUrl, setFailedUrl] = useState<string | null>(null);
+    // A result is tied to the exact (advertisement, MP4) pair it was fetched
+    // for. Comparing request keys means a stale failure or revoked blob cannot
+    // mask a later request, without resetting state inside the effect body.
+    const requestKey = `${id}\u0000${mp4Url ?? ''}`;
+    const [loaded, setLoaded] = useState<{ key: string; src: string } | null>(null);
+    const [failedKey, setFailedKey] = useState<string | null>(null);
 
     useEffect(() => {
         if (!mp4Url) return;
@@ -59,26 +60,26 @@ function FinalVideoPlayer({
             .then(({ blob }) => {
                 if (cancelled) return;
                 objectUrl = URL.createObjectURL(blob);
-                setLoaded({ url: mp4Url, src: objectUrl });
+                setLoaded({ key: requestKey, src: objectUrl });
             })
             .catch(() => {
-                if (!cancelled) setFailedUrl(mp4Url);
+                if (!cancelled) setFailedKey(requestKey);
             });
         return () => {
             cancelled = true;
             if (objectUrl) URL.revokeObjectURL(objectUrl);
         };
-    }, [id, mp4Url]);
+    }, [id, mp4Url, requestKey]);
 
     if (!mp4Url) return null;
-    if (failedUrl === mp4Url) {
+    if (failedKey === requestKey) {
         return (
             <Alert variant="destructive">
                 <AlertDescription>{t('render.playerError')}</AlertDescription>
             </Alert>
         );
     }
-    if (loaded?.url !== mp4Url) {
+    if (loaded?.key !== requestKey) {
         return (
             <p className="text-xs text-muted-foreground" role="status">
                 {t('render.playerLoading')}

@@ -1,10 +1,10 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Clapperboard, Loader2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { useRouter } from '@/i18n/navigation';
 import {
     useGenerateAnimationVideo,
     useProjectPreparation,

@@ -11,7 +11,7 @@ import { scriptsKeys } from '@/features/scripts/hooks/use-scripts';
 import { seoKeys } from '@/features/seo/hooks/use-seo';
 import { advertisementsService } from '../services/advertisements.service';
 import { advertisementKeys } from '../lib/query-keys';
-import { renderPollIntervalMs } from '../lib/render-status';
+import { renderJobListPollInterval, renderPollIntervalMs } from '../lib/render-status';
 import type {
     AdvertisementDetail,
     AdvertisementsQuery,
@@ -242,6 +242,10 @@ export function useRenderJobs(id: string, enabled = true) {
         queryKey: advertisementKeys.renderJobs(id),
         queryFn: () => advertisementsService.listRenderJobs(id),
         enabled: !!id && enabled,
+        // Sockets are an optimisation. When a render event is missed (or Socket.IO
+        // is unavailable), the list still follows the active job over HTTP and
+        // stops as soon as every job reaches a terminal state.
+        refetchInterval: (query) => renderJobListPollInterval(query.state.data ?? []),
     });
 }
 

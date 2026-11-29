@@ -3,7 +3,7 @@ import * as React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 
-import { render } from '../../../../../tests/helpers/workspace-intl';
+import { render, renderArabic } from '../../../../../tests/helpers/workspace-intl';
 import {
     type PreparationResource,
     type ProjectPreparationState,
@@ -28,7 +28,7 @@ vi.mock('@/features/advertisements/hooks/use-advertisements', () => ({
     }),
 }));
 
-vi.mock('next/navigation', () => ({
+vi.mock('@/i18n/navigation', () => ({
     useRouter: () => ({ push: mocks.push }),
 }));
 
@@ -125,6 +125,28 @@ describe('content preparation UI states', () => {
         expect(screen.getByText(/provider unavailable/)).toBeVisible();
         fireEvent.click(screen.getByRole('button', { name: 'Retry resource' }));
         expect(mocks.retry).toHaveBeenCalledWith('seo');
+    });
+
+    it('localizes resource labels in Arabic instead of showing wire labels', () => {
+        mocks.preparation.mockReturnValue({
+            isLoading: false,
+            isFetching: false,
+            isError: false,
+            data: state({
+                resources: [
+                    resource('script'),
+                    resource('voiceover', { label: 'Voiceover/TTS' }),
+                ],
+            }),
+            refetch: mocks.refetch,
+        });
+
+        renderArabic(<ContentPreparationPanel projectId="project-1" role="owner" />);
+
+        expect(screen.getByText('النص')).toBeVisible();
+        expect(screen.getByText('التعليق الصوتي')).toBeVisible();
+        expect(screen.queryByText('Script')).toBeNull();
+        expect(screen.queryByText('Voiceover/TTS')).toBeNull();
     });
 
     it('keeps a D8-gated package ready and explains the gate on the generate action', () => {

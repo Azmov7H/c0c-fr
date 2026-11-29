@@ -231,6 +231,14 @@
     "retry": "Retry resource",
     "gated": "AI Voiceover gated",
     "lastError": "Last error: {message}",
+    "resourceLabel": {
+      "script": "Script",
+      "voiceover": "Voiceover/TTS",
+      "music": "Video Soundtrack/background music",
+      "images": "Images/visual assets",
+      "sfx": "SFX",
+      "seo": "SEO"
+    },
     "status": {
       "pending": "Pending",
       "queued": "Queued",
