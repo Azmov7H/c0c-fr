@@ -2,14 +2,14 @@
 
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
-import { FileText } from 'lucide-react';
+import { FileText, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useProjectScripts } from '@/features/scripts/hooks/use-scripts';
+import { useGenerateScript, useProjectScripts } from '@/features/scripts/hooks/use-scripts';
 import { toApiError } from '@/lib/api-error';
 
 import type { ProjectRole } from '../../types';
@@ -37,6 +37,7 @@ const ScriptEditor = dynamic(
 export function ContentTab({ projectId, role }: { projectId: string; role: ProjectRole }) {
     const t = useTranslations('workspace');
     const scripts = useProjectScripts(projectId);
+    const generateScript = useGenerateScript();
     const canEdit = role === 'owner' || role === 'editor';
     const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -103,6 +104,18 @@ export function ContentTab({ projectId, role }: { projectId: string; role: Proje
                         hint: canEdit ? t('assets.scripts.emptyEditor') : t('assets.scripts.emptyViewer'),
                     })}
                     icon={FileText}
+                    action={
+                        canEdit
+                            ? {
+                                  label: t('assets.generate'),
+                                  onClick: () => generateScript.mutate(projectId),
+                                  disabled: generateScript.isPending,
+                                  icon: generateScript.isPending ? (
+                                      <Loader2 className="me-2 size-4 animate-spin" aria-hidden="true" />
+                                  ) : undefined,
+                              }
+                            : undefined
+                    }
                 />
             )}
         </section>
