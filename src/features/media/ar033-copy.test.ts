@@ -201,6 +201,8 @@ const FLOOR = {
             },
         },
         toasts: {
+            generated: 'Thumbnail concept generated',
+            generateFailed: 'Failed to generate thumbnail concept',
             submitted: 'Thumbnail prompt submitted',
             submitFailed: 'Failed to submit thumbnail prompt',
             updated: 'Thumbnail updated',

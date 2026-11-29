@@ -25,9 +25,10 @@ interface VideoPipelineProps {
 }
 
 /**
- * The project-first video surface. It is shared by the top-level detail page
- * and the workspace Video tab so the two never drift: both read the same
- * authoritative advertisement detail and the same role-derived capabilities.
+ * The standalone, project-first advertisement detail surface. The workspace
+ * no longer embeds this pipeline: Preview is review-only and links here for
+ * generation work. It reads the authoritative advertisement detail and the
+ * role-derived capabilities that the reused panels expect.
  */
 export function VideoPipeline({
     detail,

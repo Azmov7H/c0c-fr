@@ -1,44 +1,44 @@
 'use client';
 
-import { useProjectAudio } from '@/features/audio/hooks/use-audio';
-import { audioLayerOf } from '@/features/audio/types';
-import { useProjectMedia } from '@/features/media/hooks/use-media';
-import { useProjectScripts } from '@/features/scripts/hooks/use-scripts';
-import { useProjectThumbnails } from '@/features/thumbnails/hooks/use-thumbnails';
-import { UnsplashAttribution } from '@/features/images/components/unsplash-attribution';
-import { unsplashMetadataOf } from '@/features/images/types';
+import { useTranslations } from 'next-intl';
+import { FileText, Image as ImageIcon, PackageOpen } from 'lucide-react';
+
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useTranslations } from 'next-intl';
-import { FileText, Image as ImageIcon, Music, PackageOpen } from 'lucide-react';
+import { useProjectVideo } from '@/features/advertisements/hooks/use-advertisements';
+import { useProjectMedia } from '@/features/media/hooks/use-media';
+import { useProjectScripts } from '@/features/scripts/hooks/use-scripts';
+import { useProjectThumbnails } from '@/features/thumbnails/hooks/use-thumbnails';
+import { SCENE_TRANSITION_LABELS } from '@/features/scripts/lib/transition-labels';
+import { unsplashMetadataOf } from '@/features/images/types';
+import { UnsplashAttribution } from '@/features/images/components/unsplash-attribution';
 
 import { useProject } from '../../hooks/use-projects';
 import { missingAssetLabel } from '../../lib/workspace-labels';
-import { scriptSceneLabel } from '@/features/scripts/lib/script-labels';
+import { validateVoiceoverSegments, type SceneVoiceStatus } from '../../lib/voiceover-status';
 
 /**
- * P11.3 — the Preview stage.
- *
- * A read-only assembly of what the project HAS: the script, the thumbnail,
- * the gallery images and the narration. It never re-generates anything and
- * never invents a number — every row is an asset the server returned.
- *
- * The stage is derived (D12.B): the panel says plainly which parts are
- * still missing instead of hiding them.
+ * WP6 — a read-only review surface. The cover follows stored project/thumbnail
+ * precedence, scene images are real Media rows, and narration comes only from
+ * stored voiceover segments. Nothing on this panel generates, edits or
+ * downloads an asset; the export action stays in the workspace shell.
  */
 export function PreviewPanel({ projectId }: { projectId: string }) {
     const t = useTranslations('workspace');
-    const ts = useTranslations('scripts');
     const project = useProject(projectId);
     const scripts = useProjectScripts(projectId);
     const thumbnails = useProjectThumbnails(projectId);
     const media = useProjectMedia(projectId);
-    const audio = useProjectAudio(projectId);
+    const video = useProjectVideo(projectId);
 
     const loading =
-        project.isLoading || scripts.isLoading || thumbnails.isLoading || media.isLoading || audio.isLoading;
+        project.isLoading ||
+        scripts.isLoading ||
+        thumbnails.isLoading ||
+        media.isLoading ||
+        video.isLoading;
     if (loading) {
         return (
             <div className="space-y-3" role="status" aria-label={t('preview.loading')}>
@@ -49,32 +49,44 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
     }
 
     const script = [...(scripts.data ?? [])]
-        .filter((s) => !s.isDeleted && s.sections.length > 0)
+        .filter((row) => !row.isDeleted && row.sections.length > 0)
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
 
     const thumbnail = [...(thumbnails.data ?? [])]
-        .filter((t) => t.status === 'completed' && t.imageUrl)
+        .filter((row) => !row.isDeleted && row.status === 'completed' && row.imageUrl)
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
     const thumbUrl = project.data?.thumbnailUrl ?? thumbnail?.imageUrl;
 
-    const images = (media.data?.data ?? []).filter(
-        (item) =>
-            item.category === 'image' &&
-            item.metadata &&
-            typeof (item.metadata as { slot?: unknown }).slot === 'number'
-    );
+    const images = (media.data?.data ?? [])
+        .filter(
+            (item) =>
+                item.category === 'image' &&
+                item.metadata &&
+                typeof (item.metadata as { slot?: unknown }).slot === 'number'
+        )
+        .sort(
+            (a, b) =>
+                ((a.metadata as { slot: number }).slot ?? 0) -
+                ((b.metadata as { slot: number }).slot ?? 0)
+        );
 
-    const narration = (audio.data ?? []).find(
-        (row) => audioLayerOf(row) === 'narration' && !row.isDeleted && row.fileUrl
-    );
+    const detail = video.data?.detail;
+    const voiceover = detail?.advertisement.voiceover;
+    const sections = (script?.sections ?? []).slice().sort((a, b) => a.order - b.order);
+    const narration = sections.map((section) => section.narration || section.content);
+    const voiceRows = validateVoiceoverSegments(narration, voiceover, detail?.script?.id ?? script?.id);
+    const voiceByIndex = new Map(voiceRows.map((row) => [row.index, row]));
+    const readyVoices = voiceRows.filter((row) => row.status === 'ready').length;
 
     const missing: string[] = [];
     if (!script) missing.push(missingAssetLabel(t, 'script'));
     if (!thumbUrl) missing.push(missingAssetLabel(t, 'thumbnail'));
     if (images.length === 0) missing.push(missingAssetLabel(t, 'sceneImages'));
-    if (!narration) missing.push(missingAssetLabel(t, 'narration'));
+    if (voiceRows.length === 0 || voiceRows.some((row) => row.status !== 'ready')) {
+        missing.push(missingAssetLabel(t, 'narration'));
+    }
 
-    if (!script && !thumbUrl && images.length === 0 && !narration) {
+    if (!script && !thumbUrl && images.length === 0 && voiceRows.length === 0) {
         return (
             <EmptyState
                 title={t('preview.emptyTitle')}
@@ -83,6 +95,29 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
             />
         );
     }
+
+    const statusLabel = (status: SceneVoiceStatus) => {
+        switch (status) {
+            case 'ready':
+                return t('preview.voiceReady');
+            case 'failed':
+                return t('preview.voiceFailed');
+            case 'invalid':
+                return t('preview.voiceStale');
+            case 'missing':
+                return t('preview.voiceMissing');
+        }
+    };
+
+    const imageFor = (order: number) =>
+        images.find((item) => {
+            const slot = (item.metadata as { slot: number }).slot;
+            return slot === order - 1 || slot === order;
+        }) ??
+        images.find((item) => {
+            const sceneRef = (item.metadata as { sceneRef?: unknown }).sceneRef;
+            return typeof sceneRef === 'string' && sceneRef === script?.id;
+        });
 
     return (
         <div className="space-y-6">
@@ -110,12 +145,15 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
                                 className="aspect-video w-full object-cover"
                             />
                         </div>
+                        <p role="note" className="mt-2 text-xs text-muted-foreground">
+                            {t('preview.thumbnailNote')}
+                        </p>
                     </CardContent>
                 </Card>
             ) : null}
 
             {images.length > 0 ? (
-                <Card>
+                <Card id="preview-images">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-base">
                             <ImageIcon className="size-4" aria-hidden="true" />
@@ -124,25 +162,23 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <ul className="grid gap-3 sm:grid-cols-3">
-                            {images.map((item) => {
+                        <ul className="flex snap-x gap-3 overflow-x-auto pb-2">
+                            {images.map((item, index) => {
                                 const unsplash = unsplashMetadataOf(item.metadata);
                                 return (
-                                    <li key={item._id} className="overflow-hidden rounded-xl border border-border/50">
+                                    <li
+                                        key={item._id}
+                                        className="w-48 shrink-0 snap-start overflow-hidden rounded-xl border border-border/50"
+                                    >
                                         {item.fileUrl ? (
                                             // eslint-disable-next-line @next/next/no-img-element
                                             <img
                                                 src={item.fileUrl}
-                                                alt={item.title || t('preview.imageAlt')}
+                                                alt={t('preview.sceneImageAlt', { n: index + 1 })}
                                                 className="aspect-video w-full object-cover"
                                             />
                                         ) : null}
-                                        {/* The credit the Unsplash guidelines require. */}
-                                        {unsplash && (
-                                            <div className="p-2">
-                                                <UnsplashAttribution photo={unsplash} />
-                                            </div>
-                                        )}
+                                        {unsplash ? <UnsplashAttribution photo={unsplash} /> : null}
                                     </li>
                                 );
                             })}
@@ -151,57 +187,93 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
                 </Card>
             ) : null}
 
-            {script ? (
+            {sections.length ? (
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-base">
                             <FileText className="size-4" aria-hidden="true" />
                             {t('preview.scriptTitle')}
-                            <Badge variant="secondary">{t('preview.scriptVersion', { version: script.version })}</Badge>
+                            <Badge variant="secondary">
+                                {t('preview.scriptVersion', { version: script?.version ?? 0 })}
+                            </Badge>
                         </CardTitle>
                         <CardDescription>
                             {t('preview.scriptDetail', {
-                                scenes: script.sections.length,
-                                words: script.wordCount,
+                                scenes: sections.length,
+                                words: script?.wordCount ?? 0,
                             })}
+                            {' · '}
+                            {t('preview.narrationTitle')} {readyVoices}/{voiceRows.length}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
+                        <span id="preview-narration-playback" className="sr-only">
+                            {t('preview.narrationAria')}
+                        </span>
                         <ol className="space-y-3">
-                            {script.sections.map((section) => (
-                                <li key={section.order}>
-                                    <p dir="auto" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                        <bdi>{scriptSceneLabel(ts, section.label)}</bdi>
-                                    </p>
-                                    <p dir="auto" className="mt-1 whitespace-pre-wrap text-sm leading-6">
-                                        {section.content}
-                                    </p>
-                                </li>
-                            ))}
+                            {sections.map((section, index) => {
+                                const voice = voiceByIndex.get(index);
+                                const image = imageFor(section.order);
+                                const transition = section.transition;
+                                return (
+                                    <li
+                                        key={section.order}
+                                        className="rounded-lg border border-border/50 p-3"
+                                    >
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="text-xs font-semibold">
+                                                {t('audio.scene', { n: index + 1 })}
+                                            </span>
+                                            {voice ? (
+                                                <span className="text-xs text-muted-foreground">
+                                                    {statusLabel(voice.status)}
+                                                </span>
+                                            ) : null}
+                                            {section.durationSeconds ? (
+                                                <span className="text-xs text-muted-foreground">
+                                                    <span className="sr-only">{t('preview.sceneDuration')}</span>
+                                                    {t('preview.seconds', { seconds: section.durationSeconds })}
+                                                </span>
+                                            ) : null}
+                                            {transition ? (
+                                                <span className="text-xs text-muted-foreground">
+                                                    <span className="sr-only">{t('preview.sceneTransition')}</span>
+                                                    <bdi dir="ltr">{SCENE_TRANSITION_LABELS[transition]}</bdi>
+                                                </span>
+                                            ) : null}
+                                        </div>
+                                        <div className="mt-2 flex flex-wrap gap-3">
+                                            {image?.fileUrl ? (
+                                                // eslint-disable-next-line @next/next/no-img-element
+                                                <img
+                                                    src={image.fileUrl}
+                                                    alt={t('preview.sceneImageAlt', { n: index + 1 })}
+                                                    className="h-20 w-32 rounded-md object-cover"
+                                                />
+                                            ) : null}
+                                            <p dir="auto" className="min-w-0 flex-1 whitespace-pre-wrap text-sm leading-6">
+                                                <span className="sr-only">{t('preview.sceneText')}</span>
+                                                <bdi>{section.content}</bdi>
+                                            </p>
+                                        </div>
+                                        {voice?.fileUrl ? (
+                                            <audio
+                                                controls
+                                                preload="none"
+                                                src={voice.fileUrl}
+                                                className="mt-2 w-full"
+                                                aria-label={t('preview.sceneVoiceAria', { n: index + 1 })}
+                                                aria-describedby="preview-narration-playback"
+                                            />
+                                        ) : null}
+                                    </li>
+                                );
+                            })}
                         </ol>
                     </CardContent>
                 </Card>
             ) : null}
 
-            {narration?.fileUrl ? (
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-base">
-                            <Music className="size-4" aria-hidden="true" />
-                            {t('preview.narrationTitle')}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <audio
-                            controls
-                            preload="none"
-                            src={narration.fileUrl}
-                            className="w-full"
-                            aria-label={t('preview.narrationAria')}
-                        />
-                    </CardContent>
-                </Card>
-            ) : null}
         </div>
     );
 }

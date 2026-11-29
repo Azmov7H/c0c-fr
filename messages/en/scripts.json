@@ -8,6 +8,8 @@
     "saving": "Saving…",
     "sceneHeading": "Scene {number} · {label}",
     "untitled": "Untitled",
+    "order": "Order {number}",
+    "dirty": "Unsaved changes",
     "sectionTitle": "Section title",
     "duration": "Duration (seconds)",
     "sectionText": "Section text",
@@ -15,7 +17,7 @@
     "visualDirection": "Visual direction",
     "transition": "Transition",
     "linkedAssets": "Linked assets",
-    "noLinkedAssets": "None yet — scene links open with P06/P07."
+    "linkedAssetsNote": "Links are shown from the saved script; manage media in Media Library."
   },
   "sceneLabels": {
     "Hook": "Hook",

@@ -5,15 +5,27 @@
     "title": "Project Thumbnail",
     "alt": "Project thumbnail",
     "expired": "This image link expired — regenerate it.",
-    "empty": "No thumbnail yet. Generate one from the Thumbnails section.",
+    "empty": "No thumbnail candidates yet.",
     "usage": "{used} of {limit} thumbnail(s) used.",
     "atLimit": "At limit — regenerate or remove to add more.",
-    "replace": "Replace photo"
+    "replace": "Replace photo",
+    "generate": "Generate concept",
+    "candidates": "{count} candidate(s)",
+    "review": "Review candidate",
+    "reviewSelected": "Review selection (not saved)",
+    "primaryBlocked": "No primary thumbnail can be saved on this deployment.",
+    "projectCover": "Stored project cover",
+    "dimensions": "{width} × {height}",
+    "status": {
+      "pending": "Pending",
+      "generating": "Generating",
+      "completed": "Completed",
+      "error": "Failed"
+    }
   },
   "gallery": {
     "title": "Images",
     "slot": "Slot {n}",
-    "empty": "Empty",
     "expired": "Source expired — regenerate.",
     "imageAlt": "Scene image {n}",
     "scene": "Scene {ref}",
@@ -21,27 +33,30 @@
     "pick": "Choose a photo",
     "replace": "Replace photo",
     "usage": "{used} of {limit} images used.",
-    "atLimit": "Gallery at limit ({used}/{limit} images) — regenerate or remove to add more."
+    "atLimit": "Gallery at limit ({used}/{limit} images) — regenerate or remove to add more.",
+    "count": "{count} image(s)",
+    "emptyGallery": "No scene images yet.",
+    "dimensions": "{width} × {height}"
   },
   "audio": {
     "narration": "Narration",
-    "narrationDescription": "Voiceover from the verified TTS voice. Playback uses the current narration only.",
     "music": "Music",
-    "musicDescription": "Background music suggestions. Volume and enable are per-layer.",
     "sfx": "Sound effects",
-    "sfxDescription": "SFX suggestions. Independent of narration.",
     "soundMail": "Sound Mail",
-    "soundMailDescription": "Project audio message recordings and generated messages, played directly from the stored asset.",
-    "soundMailHint": "Upload a recording from Audio Effects — generic regeneration does not create a Sound Mail message.",
+    "records": "{count} record(s)",
+    "manage": "Playback and generation live in Audio.",
     "duration": "Duration: {duration} · Source: {source}",
     "unknown": "unknown",
     "generated": "generated",
     "suggestionsOnly": "Suggestions only — no audio file from the provider yet.",
-    "volume": "Volume ({percent}%)",
-    "enable": "Enable {title}",
-    "history": "Older {title} from {duration} — history.",
-    "empty": "No {title} yet — regenerate to create it.",
-    "legacyNote": "Older audio combines narration and suggestions in one row — regenerate to split them into narration, music, and SFX."
+    "empty": "No {title} yet.",
+    "legacyNote": "Older audio combines narration and suggestions in one row; regenerating in Audio splits it into narration, music, and SFX.",
+    "status": {
+      "pending": "Pending",
+      "analyzing": "Analyzing",
+      "completed": "Completed",
+      "error": "Failed"
+    }
   },
   "picker": {
     "trigger": "Choose a photo",

@@ -8,6 +8,8 @@
     "saving": "جارٍ الحفظ…",
     "sceneHeading": "المشهد {number} · {label}",
     "untitled": "بلا عنوان",
+    "order": "الترتيب {number}",
+    "dirty": "تغييرات غير محفوظة",
     "sectionTitle": "عنوان المقطع",
     "duration": "المدة (بالثواني)",
     "sectionText": "نص المقطع",
@@ -15,7 +17,7 @@
     "visualDirection": "التوجيه البصري",
     "transition": "الانتقال",
     "linkedAssets": "الأصول المرتبطة",
-    "noLinkedAssets": "لا يوجد بعد — ستُفتح روابط المشاهد مع P06/P07."
+    "linkedAssetsNote": "تُعرض الروابط من النص المحفوظ؛ تُدار الوسائط من مكتبة الوسائط."
   },
   "sceneLabels": {
     "Hook": "الافتتاحية",

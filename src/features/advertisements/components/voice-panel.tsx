@@ -31,10 +31,16 @@ export function VoicePanel({
     detail,
     canEdit,
     compact = false,
+    canGenerateMissing = true,
+    generateLabel,
 }: {
     detail: AdvertisementDetail;
     canEdit: boolean;
     compact?: boolean;
+    /** WP5: false when every stored segment is still valid for the script. */
+    canGenerateMissing?: boolean;
+    /** WP5: caller-provided label for the contract-aware generate action. */
+    generateLabel?: string;
 }) {
     const t = useTranslations('advertisements');
     const setVoice = useSetVoice(detail.advertisement.id);
@@ -122,7 +128,14 @@ export function VoicePanel({
                         className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                     >
                         {SOURCES.map((value) => (
-                            <option key={value} value={value} disabled={value === 'existing' && !detail.audio}>
+                            <option
+                                key={value}
+                                value={value}
+                                disabled={
+                                    (value === 'existing' && !detail.audio) ||
+                                    (value === 'generated' && !canGenerateMissing)
+                                }
+                            >
                                 {voiceSourceLabel(t, value)}
                             </option>
                         ))}
@@ -205,11 +218,12 @@ export function VoicePanel({
 
                 <Button
                     size="sm"
-                    disabled={!canEdit || pending || !detail.script}
+                    disabled={!canEdit || pending || !detail.script || !canGenerateMissing}
                     onClick={() => choose('generated')}
                 >
                     {generateVoice.isPending && <Loader2 className="me-2 size-4 animate-spin" aria-hidden="true" />}
-                    {generateVoice.isPending ? t('voice.generating') : t('voice.generate')}
+                    {generateLabel ??
+                        (generateVoice.isPending ? t('voice.generating') : t('voice.generate'))}
                 </Button>
 
                 <p className="text-xs text-muted-foreground">

@@ -25,8 +25,8 @@ export function GenerateAnimationVideoButton({ projectId }: { projectId: string 
 
     const generate = async () => {
         if (!packageReady || generateAnimation.isPending) return;
-        await generateAnimation.mutateAsync();
-        router.push(`/projects/${projectId}?tab=video`);
+        const result = await generateAnimation.mutateAsync();
+        router.push(`/advertisements/${result.detail.advertisement.id}`);
     };
 
     let preparationState: string | null = null;

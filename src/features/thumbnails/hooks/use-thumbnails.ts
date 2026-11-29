@@ -4,8 +4,9 @@ import { useTranslations } from 'next-intl';
 import { generationErrorMessage } from '@/features/billing/lib/generation-error';
 import { toast } from '@/lib/toast';
 import type { UnsplashPhoto } from '@/features/images/types';
+import { mediaKeys } from '@/features/media/hooks/use-media';
 import { thumbnailsService } from '../services/thumbnails.service';
-import { CreateThumbnailDTO, UpdateThumbnailDTO } from '../types';
+import { CreateThumbnailDTO, GenerateThumbnailDTO, UpdateThumbnailDTO } from '../types';
 
 export const thumbnailsKeys = {
     all: ['thumbnails'] as const,
@@ -31,6 +32,28 @@ export const useProjectThumbnails = (projectId: string) => {
         queryKey: thumbnailsKeys.list(projectId),
         queryFn: () => thumbnailsService.getProjectThumbnails(projectId),
         enabled: !!projectId,
+    });
+};
+
+/**
+ * WP4 — the billable concept generation hook. It refreshes both the thumbnail
+ * list and the server-owned allowance; it never changes a local credit count.
+ */
+export const useGenerateThumbnail = () => {
+    const queryClient = useQueryClient();
+    const t = useTranslations('thumbnails');
+    const suffixes = useGenerationSuffixes();
+
+    return useMutation({
+        mutationFn: (data: GenerateThumbnailDTO) => thumbnailsService.generateThumbnail(data),
+        onSuccess: (data) => {
+            toast.success(t('toasts.generated'));
+            queryClient.invalidateQueries({ queryKey: thumbnailsKeys.list(data.projectId) });
+            queryClient.invalidateQueries({ queryKey: mediaKeys.allowance(data.projectId) });
+        },
+        onError: (error: unknown) => {
+            toast.error(generationErrorMessage(error, t('toasts.generateFailed'), suffixes));
+        },
     });
 };
 

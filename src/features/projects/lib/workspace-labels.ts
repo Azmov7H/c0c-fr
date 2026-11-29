@@ -102,16 +102,42 @@ export function workspaceTabLabel(t: WorkspaceTranslator, tab: WorkspaceTab): st
     switch (tab) {
         case 'assets':
             return t('tabs.assets');
-        case 'video':
-            return t('tabs.video');
+        case 'content':
+            return t('tabs.content');
         case 'media':
             return t('tabs.media');
+        case 'audio':
+            return t('tabs.audio');
         case 'preview':
             return t('tabs.preview');
         case 'members':
             return t('tabs.members');
         case 'activity':
             return t('tabs.activity');
+    }
+}
+
+/**
+ * WP2 — the shared status vocabulary of the script, thumbnail and audio
+ * records shown in the overview. Unknown server values fall through as the
+ * raw code: the overview never invents a state the backend did not return.
+ */
+export function assetStatusLabel(t: WorkspaceTranslator, status: string): string {
+    switch (status) {
+        case 'draft':
+            return t('assets.overview.status.draft');
+        case 'generating':
+            return t('assets.overview.status.generating');
+        case 'pending':
+            return t('assets.overview.status.pending');
+        case 'analyzing':
+            return t('assets.overview.status.analyzing');
+        case 'completed':
+            return t('assets.overview.status.completed');
+        case 'error':
+            return t('assets.overview.status.error');
+        default:
+            return status;
     }
 }
 

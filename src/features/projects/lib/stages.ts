@@ -31,7 +31,7 @@ export type StageId =
     | 'preview'
     | 'export';
 
-export type StageTab = 'assets' | 'media' | 'preview';
+export type StageTab = 'assets' | 'content' | 'media' | 'audio' | 'preview';
 
 export interface StageDefinition {
     id: StageId;
@@ -140,14 +140,14 @@ export const EN_STAGE_MESSAGES: StageMessages = {
 export const WORKFLOW_STAGES: readonly StageDefinition[] = [
     { id: 'creation', label: EN_STAGE_MESSAGES.labels.creation, tab: 'assets', ready: true },
     { id: 'configuration', label: EN_STAGE_MESSAGES.labels.configuration, tab: 'assets', ready: true },
-    { id: 'script', label: EN_STAGE_MESSAGES.labels.script, tab: 'assets', anchor: 'scripts', ready: true },
-    { id: 'script-edit', label: EN_STAGE_MESSAGES.labels['script-edit'], tab: 'assets', anchor: 'scripts', ready: true },
+    { id: 'script', label: EN_STAGE_MESSAGES.labels.script, tab: 'content', anchor: 'scripts', ready: true },
+    { id: 'script-edit', label: EN_STAGE_MESSAGES.labels['script-edit'], tab: 'content', anchor: 'scripts', ready: true },
     { id: 'thumbnail', label: EN_STAGE_MESSAGES.labels.thumbnail, tab: 'media', anchor: 'thumbnail', ready: true },
     { id: 'scene-images', label: EN_STAGE_MESSAGES.labels['scene-images'], tab: 'media', anchor: 'gallery', ready: true },
-    { id: 'narration', label: EN_STAGE_MESSAGES.labels.narration, tab: 'media', anchor: 'narration', ready: true },
-    { id: 'sfx', label: EN_STAGE_MESSAGES.labels.sfx, tab: 'media', anchor: 'effects', ready: true },
+    { id: 'narration', label: EN_STAGE_MESSAGES.labels.narration, tab: 'audio', anchor: 'narration', ready: true },
+    { id: 'sfx', label: EN_STAGE_MESSAGES.labels.sfx, tab: 'audio', anchor: 'effects', ready: true },
     { id: 'preview', label: EN_STAGE_MESSAGES.labels.preview, tab: 'preview', ready: true },
-    { id: 'export', label: EN_STAGE_MESSAGES.labels.export, tab: 'assets', anchor: 'export', ready: true },
+    { id: 'export', label: EN_STAGE_MESSAGES.labels.export, tab: 'preview', anchor: 'export', ready: true },
 ];
 
 export interface WorkflowSnapshot {
