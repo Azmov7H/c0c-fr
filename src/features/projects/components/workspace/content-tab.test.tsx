@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/features/scripts/hooks/use-scripts', () => ({
     useProjectScripts: () => mocks.scriptsQuery,
+    useGenerateScript: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 vi.mock('@/features/scripts/components/script-editor', () => ({
