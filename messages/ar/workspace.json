@@ -15,8 +15,9 @@
   "tabs": {
     "loading": "جارٍ تحميل التبويب",
     "assets": "الأصول",
-    "video": "الفيديو",
-    "media": "الوسائط",
+    "content": "المحتوى",
+    "media": "مكتبة الوسائط",
+    "audio": "الصوتيات",
     "preview": "معاينة",
     "members": "الأعضاء",
     "activity": "النشاط"
@@ -118,8 +119,19 @@
     "thumbnailTitle": "الصورة المصغّرة",
     "thumbnailDescription": "الصورة الغلافية للمشروع.",
     "thumbnailAlt": "صورة المشروع المصغّرة",
+    "thumbnailNote": "مرشّح للمراجعة فقط — لا توجد صورة مصغّرة أساسية محفوظة.",
     "imagesTitle": "صور المشاهد",
     "imageAlt": "صورة مشهد",
+    "sceneImageAlt": "صورة المشهد {n}",
+    "sceneText": "النص",
+    "sceneDuration": "المدة",
+    "sceneTransition": "الانتقال",
+    "sceneVoiceAria": "تعليق المشهد {n}",
+    "voiceReady": "جاهز",
+    "voiceFailed": "فاشل",
+    "voiceMissing": "مفقود",
+    "voiceStale": "قديم",
+    "seconds": "{seconds} ث",
     "scriptTitle": "النص",
     "scriptVersion": "الإصدار {version}",
     "scriptDetail": "{scenes} مشهد(ًا) · {words} كلمة",
@@ -132,6 +144,26 @@
       "narration": "التعليق الصوتي"
     }
   },
+  "content": {
+    "versionsTitle": "إصدارات النص",
+    "versionAction": "الإصدار {version}",
+    "unsavedMessage": "هذا النص يحتوي تغييرات غير محفوظة. هل تريد المغادرة دون حفظ؟"
+  },
+  "audio": {
+    "scenesTitle": "المشاهد والتعليق الصوتي",
+    "scene": "المشهد {n}",
+    "ready": "جاهز",
+    "failed": "فاشل",
+    "missing": "مفقود",
+    "invalid": "قديم",
+    "duration": "{seconds} ث",
+    "storedVersion": "الإصدار المخزّن {version}",
+    "staleScript": "التعليق الصوتي المخزّن يعود لإصدار نص آخر؛ أعد توليده من النص الحالي.",
+    "noMissing": "لا توجد مقاطع مفقودة لإعادة التوليد",
+    "regenerateMissing": "إعادة توليد المقاطع المفقودة",
+    "sceneNarrationAria": "تعليق المشهد {n}",
+    "layerRecords": "{title}: {count} سجل(ًا)"
+  },
   "assets": {
     "loading": "جارٍ تحميل الأصول",
     "projectTitle": "المشروع",
@@ -143,38 +175,58 @@
     "creditCta": "اشحن الرصيد أو قم بالترقية للمتابعة",
     "viewerNote": "دورك يتيح لك عرض الأصول فقط، دون إنشاءها أو تعديلها.",
     "scripts": {
-      "title": "النصوص",
       "description": "نصوص منظمة لكل مشهد من مشاهد هذا المشروع.",
       "empty": "لا توجد نصوص بعد. {hint}",
       "emptyEditor": "أنشئ النص الأول.",
       "emptyViewer": "يمكن للمحرر إنشاء نص.",
-      "version": "الإصدار {version} · {scenes} مشهد(ًا)",
-      "words": "{count} كلمة"
-    },
-    "thumbnails": {
-      "title": "الصور المصغّرة",
-      "description": "مفاهيم بصرية مولّدة من فكرتك.",
-      "empty": "لا توجد صور مصغّرة بعد."
+      "version": "الإصدار {version} · {scenes} مشهد(ًا)"
     },
     "audio": {
-      "title": "الصوت",
       "description": "اقتراحات للموسيقى والمؤثرات الصوتية.",
-      "empty": "لا يوجد ملف صوتي بعد.",
-      "moodLine": "{mood} · {musicType}",
-      "tracks": "{count} مقطع"
+      "empty": "لا يوجد ملف صوتي بعد."
     },
-    "seo": {
-      "title": "تحسين محركات البحث",
-      "description": "عناوين ووسوم وكلمات مفتاحية.",
-      "empty": "لا يوجد ملف تحسين لمحركات البحث بعد."
-    },
-    "media": {
-      "title": "الوسائط",
-      "description": "صور وفيديوهات ومستندات مرفقة بالمشروع.",
-      "emptyTitle": "لا توجد وسائط بعد",
-      "emptyDescription": "الرفع يحتاج إلى مزوّد تخزين لم يُضبط بعد."
-    },
-    "accessDenied": "ليس لديك صلاحية الوصول إلى وسائط هذا المشروع."
+    "accessDenied": "ليس لديك صلاحية الوصول إلى وسائط هذا المشروع.",
+    "overview": {
+      "status": {
+        "draft": "مسودة",
+        "generating": "قيد الإنشاء",
+        "pending": "قيد الانتظار",
+        "analyzing": "قيد التحليل",
+        "completed": "مكتمل",
+        "error": "فاشل"
+      },
+      "thumbnail": {
+        "title": "الصورة المصغّرة",
+        "empty": "لا توجد صورة مصغّرة بعد.",
+        "alternatives": "{count} بديل(ًا)",
+        "open": "عرض الصورة المصغّرة وتعديلها"
+      },
+      "images": {
+        "title": "الصور",
+        "count": "{count} صورة(ً)",
+        "empty": "لا توجد صور للمشاهد بعد.",
+        "open": "فتح مكتبة الوسائط"
+      },
+      "script": {
+        "title": "النص",
+        "empty": "لا يوجد نص بعد.",
+        "open": "تعديل النص"
+      },
+      "visualDirections": {
+        "title": "التوجيهات البصرية",
+        "empty": "لا توجد توجيهات بصرية بعد."
+      },
+      "transitions": {
+        "title": "الانتقالات",
+        "empty": "لا توجد انتقالات بعد."
+      },
+      "audio": {
+        "title": "الصوتيات",
+        "empty": "لا يوجد صوت بعد.",
+        "count": "{count} طبقة صوتية",
+        "open": "فتح الصوتيات"
+      }
+    }
   },
   "members": {
     "validationEmail": "أدخل عنوان بريد إلكتروني صحيحًا",
@@ -345,7 +397,6 @@
     "unknownTime": "وقت غير معروف"
   },
   "media": {
-    "loading": "جارٍ تحميل الوسائط",
-    "playbackAria": "تشغيل {title}"
+    "loading": "جارٍ تحميل الوسائط"
   }
 }

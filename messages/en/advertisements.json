@@ -40,7 +40,7 @@
   },
   "list": {
     "emptyTitle": "No advertisements yet",
-    "emptyDescription": "Open a project and use Generate Video to create your first composition.",
+    "emptyDescription": "Open a project and use Generate Animation Video to create your first composition.",
     "emptyAction": "Browse projects",
     "filteredEmptyTitle": "No matching advertisements",
     "filteredEmptyDescription": "Try a different search or status.",
@@ -63,10 +63,8 @@
     "project": "Project: {title}",
     "language": "Content language: {language}",
     "plan": "Plan render: {resolution} at {fps} FPS",
-    "notInitialized": "This project has no video workspace yet.",
-    "initialize": "Initialize video workspace",
-    "loadError": "The advertisement could not be loaded.",
-    "retry": "Try again"
+    "notInitialized": "This advertisement has not been generated yet.",
+    "loadError": "The advertisement could not be loaded."
   },
   "languageGate": {
     "title": "Confirm the content language",
@@ -211,18 +209,13 @@
     "renderFailed": "Could not start the render"
   },
   "workspace": {
-    "title": "Advertisement video",
-    "description": "Generate a motion composition from this project's script, images and narration.",
     "generate": "Generate Animation Video",
     "generating": "Preparing…",
     "preparationLoading": "Loading content preparation…",
     "preparationPending": "Content package is still preparing.",
     "preparationFailed": "A resource failed. Retry it in the preparation panel.",
     "preparationGated": "AI voiceover is gated; the other resources are ready.",
-    "preparationLoadFailed": "Content preparation could not be loaded.",
-    "emptyTitle": "No video workspace yet",
-    "emptyDescription": "Initialize the project video state to detect its content language and reuse existing assets.",
-    "openDetail": "Open full detail"
+    "preparationLoadFailed": "Content preparation could not be loaded."
   },
   "preparation": {
     "title": "Content Package Ready",

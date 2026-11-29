@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
     scripts: { data: [] as unknown[], isLoading: false },
     thumbnails: { data: [] as unknown[], isLoading: false },
     media: { data: { data: [] as unknown[] }, isLoading: false },
-    audio: { data: [] as unknown[], isLoading: false },
+    detail: null as Record<string, unknown> | null,
 }));
 
 vi.mock('../../hooks/use-projects', () => ({
@@ -25,16 +25,50 @@ vi.mock('@/features/thumbnails/hooks/use-thumbnails', () => ({
 vi.mock('@/features/media/hooks/use-media', () => ({
     useProjectMedia: () => mocks.media,
 }));
-vi.mock('@/features/audio/hooks/use-audio', () => ({
-    useProjectAudio: () => mocks.audio,
+vi.mock('@/features/advertisements/hooks/use-advertisements', () => ({
+    useProjectVideo: () => ({ data: mocks.detail, isLoading: false }),
 }));
+
+const voiceover = {
+    projectId: 'p1',
+    advertisementId: 'ad1',
+    scriptId: 's1',
+    scriptHash: 'hash',
+    language: 'ar',
+    locale: 'ar-XA',
+    voiceId: 'v1',
+    provider: 'nvidia-audio',
+    model: 'model',
+    format: 'wav',
+    sampleRateHz: 22050,
+    durationSec: 3,
+    fileUrl: 'https://res.cloudinary.com/x/narration.wav',
+    publicId: 'narration',
+    status: 'completed',
+    segments: [
+        {
+            id: 'seg1',
+            index: 0,
+            text: 'Hello there',
+            charStart: 0,
+            charEnd: 11,
+            sha256: 'sha',
+            status: 'completed',
+            fileUrl: 'https://res.cloudinary.com/x/scene1.wav',
+            durationSec: 3,
+            attempts: 1,
+        },
+    ],
+    createdAt: '2026-11-28T00:00:00.000Z',
+    updatedAt: '2026-11-28T00:00:00.000Z',
+};
 
 beforeEach(() => {
     mocks.project = { data: { _id: 'p1', title: 'A project' }, isLoading: false };
     mocks.scripts = { data: [], isLoading: false };
     mocks.thumbnails = { data: [], isLoading: false };
     mocks.media = { data: { data: [] }, isLoading: false };
-    mocks.audio = { data: [], isLoading: false };
+    mocks.detail = null;
 });
 
 afterEach(() => {
@@ -42,7 +76,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
-describe('preview panel (P11.3)', () => {
+describe('preview panel (WP6)', () => {
     it('says plainly that there is nothing to preview yet', () => {
         render(<PreviewPanel projectId="p1" />);
 
@@ -68,19 +102,26 @@ describe('preview panel (P11.3)', () => {
 
         expect(screen.getByText(/Still missing: thumbnail, scene images, narration/i)).toBeTruthy();
         expect(screen.getByText('Hello there')).toBeTruthy();
-        expect(screen.getByText('Hook')).toBeTruthy();
     });
 
-    it('assembles the script, the images and the narration when they exist', () => {
+    it('assembles stored assets and per-scene narration only', () => {
         mocks.scripts = {
             data: [
                 {
                     id: 's1',
                     version: 2,
                     wordCount: 42,
-                    sections: [{ order: 0, label: 'Hook', content: 'Hello there' }],
                     isDeleted: false,
                     createdAt: '2026-11-01T00:00:00.000Z',
+                    sections: [
+                        {
+                            order: 1,
+                            label: 'Hook',
+                            content: 'Hello there',
+                            durationSeconds: 3,
+                            transition: 'cut',
+                        },
+                    ],
                 },
             ],
             isLoading: false,
@@ -110,24 +151,18 @@ describe('preview panel (P11.3)', () => {
             },
             isLoading: false,
         };
-        mocks.audio = {
-            data: [
-                {
-                    id: 'a1',
-                    assetType: 'narration',
-                    fileUrl: 'https://res.cloudinary.com/x/narration.mp3',
-                    isDeleted: false,
-                },
-            ],
-            isLoading: false,
-        };
+        mocks.detail = { detail: { advertisement: { id: 'ad1', projectId: 'p1', voiceover } } };
 
         render(<PreviewPanel projectId="p1" />);
 
         expect(screen.queryByText(/Still missing/i)).toBeNull();
         expect(screen.getByAltText('Project thumbnail')).toBeTruthy();
-        expect(screen.getByAltText('Scene 1')).toBeTruthy();
-        expect(screen.getByLabelText('Narration playback')).toBeTruthy();
+        expect(screen.getAllByAltText('Scene image 1').length).toBeGreaterThan(0);
+        expect(screen.getByLabelText('Scene 1 narration')).toHaveAttribute(
+            'src',
+            'https://res.cloudinary.com/x/scene1.wav'
+        );
+        expect(screen.queryByLabelText('Narration playback')).toBeNull();
     });
 
     it('shows a skeleton while the assets load', () => {

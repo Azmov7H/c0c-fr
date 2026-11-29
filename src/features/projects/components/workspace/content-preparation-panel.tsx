@@ -27,14 +27,77 @@ import type { ProjectRole } from '../../types';
 export function ContentPreparationPanel({
     projectId,
     role,
+    compact = false,
 }: {
     projectId: string;
     role: ProjectRole;
+    /** WP2: the overview shows one honest status line, not the resource table. */
+    compact?: boolean;
 }) {
     const t = useTranslations('advertisements');
     const preparation = useProjectPreparation(projectId);
     const retry = useRetryPreparationResource(projectId);
     const mayEdit = can(role, 'edit');
+
+    if (compact) {
+        if (preparation.isLoading) {
+            return (
+                <div className="h-6 w-64 rounded" role="status" aria-label={t('preparation.loading')}>
+                    <Skeleton className="h-6 w-64 rounded" />
+                </div>
+            );
+        }
+        if (preparation.isError) {
+            return (
+                <p className="flex flex-wrap items-center gap-2 text-xs text-destructive" role="status">
+                    {t('preparation.loadFailed')}
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-8"
+                        disabled={preparation.isFetching}
+                        onClick={() => void preparation.refetch()}
+                    >
+                        {t('preparation.retryLoad')}
+                    </Button>
+                </p>
+            );
+        }
+        if (!preparation.data) return null;
+        const failed = preparation.data.resources.some((r) => r.status === 'failed');
+        const gated = preparation.data.resources.some((r) => r.errorCode === 'AI_VOICE_GATED');
+        return (
+            <section
+                id="preparation"
+                aria-label={t('preparation.title')}
+                className="flex flex-wrap items-center gap-2 text-xs"
+            >
+                <Badge
+                    variant={
+                        preparation.data.contentPackageReady
+                            ? 'success'
+                            : failed
+                              ? 'destructive'
+                              : 'secondary'
+                    }
+                >
+                    {preparation.data.contentPackageReady
+                        ? t('preparation.ready')
+                        : failed
+                          ? t('preparation.failed')
+                          : t('preparation.notReady')}
+                </Badge>
+                <span className="text-muted-foreground" aria-live="polite">
+                    {t('preparation.progress', {
+                        completed: preparation.data.progress.completed,
+                        total: preparation.data.progress.total,
+                        percent: preparation.data.progress.percent,
+                    })}
+                </span>
+                {gated ? <Badge variant="outline">{t('preparation.gated')}</Badge> : null}
+            </section>
+        );
+    }
 
     if (preparation.isLoading) {
         return <Skeleton className="h-64 rounded-2xl" role="status" aria-label={t('preparation.loading')} />;

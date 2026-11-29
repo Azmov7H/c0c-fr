@@ -1,6 +1,7 @@
 'use client';
 
-import { useUrlLocale } from '@/i18n/locale';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import {
@@ -8,136 +9,104 @@ import {
     Image as ImageIcon,
     Loader2,
     Music,
-    Search,
+    PackageOpen,
     Sparkles,
-    Upload,
+    Waypoints,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useProjectAudio, useGenerateAudio } from '@/features/audio/hooks/use-audio';
-import dynamic from 'next/dynamic';
+import { useProjectAudio } from '@/features/audio/hooks/use-audio';
 import { useProjectMedia } from '@/features/media/hooks/use-media';
-import { useProjectScripts, useGenerateScript } from '@/features/scripts/hooks/use-scripts';
-import { ProjectExport } from './project-export';
-
-import { useProjectSEO, useGenerateSEO } from '@/features/seo/hooks/use-seo';
+import { useGenerateScript, useProjectScripts } from '@/features/scripts/hooks/use-scripts';
+import { SCENE_TRANSITION_LABELS } from '@/features/scripts/lib/transition-labels';
+import type { SceneTransition } from '@/features/scripts/types';
 import { useProjectThumbnails } from '@/features/thumbnails/hooks/use-thumbnails';
-import { toApiError } from '@/lib/api-error';
-import { isCreditError, isQuotaError } from '@/features/billing/lib/generation-error';
-import type { ProjectRole } from '../../types';
-import { can } from '../../lib/permissions';
-import { workspaceRelativeTime } from '../../lib/workspace-labels';
-import { ThumbnailGenerator } from '@/features/thumbnails/components/thumbnail-generator';
+import type { Thumbnail } from '@/features/thumbnails/types';
 import { UpgradePrompt } from '@/features/billing/components/upgrade-prompt';
 import { GenerationIndicator } from '@/features/billing/components/generation-indicator';
 import { useBillingSummary } from '@/features/billing/hooks/use-billing';
 import { quotaFor, usageFor } from '@/features/billing/lib/entitlements';
+import { isCreditError, isQuotaError } from '@/features/billing/lib/generation-error';
+import { toApiError } from '@/lib/api-error';
 
-// P11.6: the shared error classifier (402 = credits, 429 = quota).
-// P05.7: the per-scene editor (RHF + Zod) is split out of the Assets first
-// load — visitors without a script never download the form machinery.
-const ScriptEditor = dynamic(
-    () => import('@/features/scripts/components/script-editor').then((m) => m.ScriptEditor),
-    {
-        ssr: false,
-        loading: () => <Skeleton className="h-64 w-full rounded-2xl" />,
-    }
-);
+import { can } from '../../lib/permissions';
+import { assetStatusLabel } from '../../lib/workspace-labels';
+import type { ProjectRole } from '../../types';
 
-// A7: the preparation status panel is not needed to paint the workspace; keep
-// its retry/table machinery out of the page's first-load JavaScript budget.
+// The readiness summary stays server-owned but does not belong in the first
+// paint: it has its own polling and retry machinery.
 const ContentPreparationPanel = dynamic(
     () => import('./content-preparation-panel').then((m) => m.ContentPreparationPanel),
-    {
-        ssr: false,
-        loading: () => <Skeleton className="h-64 w-full rounded-2xl" />,
-    }
+    { ssr: false, loading: () => <Skeleton className="h-6 w-64 rounded" /> }
 );
 
-function AssetRow({
-    title,
-    subtitle,
-    status,
-    createdAt,
-    imageUrl,
-}: {
-    title: string;
-    subtitle?: string;
-    status?: string;
-    createdAt?: string;
-    imageUrl?: string;
-}) {
-    const locale = useUrlLocale();
-    const t = useTranslations('workspace');
-    return (
-        <li className="flex items-center gap-3 py-3">
-            {imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={imageUrl} alt="" className="size-10 rounded-md object-cover" />
-            ) : (
-                <div className="flex size-10 items-center justify-center rounded-md bg-muted">
-                    <FileText className="size-4 text-muted-foreground" aria-hidden="true" />
-                </div>
-            )}
-            <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{title}</p>
-                <p className="text-xs text-muted-foreground">
-                    {[subtitle, createdAt ? workspaceRelativeTime(t, createdAt, locale) : null]
-                        .filter(Boolean)
-                        .join(' · ')}
-                </p>
-            </div>
-            {status && <Badge variant="outline">{status}</Badge>}
-        </li>
-    );
+const byNewest = (a: { createdAt: string }, b: { createdAt: string }) =>
+    new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+
+/** The stored thumbnail may be a concept row with no picture at all. */
+function thumbnailUrlOf(thumbnail: Thumbnail | undefined): string | undefined {
+    if (!thumbnail) return undefined;
+    const cloudinary = thumbnail.metadata?.cloudinary;
+    if (
+        cloudinary &&
+        typeof cloudinary === 'object' &&
+        'secureUrl' in cloudinary &&
+        typeof cloudinary.secureUrl === 'string'
+    ) {
+        return cloudinary.secureUrl;
+    }
+    return thumbnail.imageUrl;
 }
 
-function GroupCard({
+function OverviewCard({
+    id,
     title,
     icon: Icon,
-    count,
-    description,
     action,
-    anchor,
     children,
 }: {
+    id: string;
     title: string;
     icon: typeof FileText;
-    count: number;
-    description: string;
     action?: ReactNode;
-    /** P11.2: the deep-link anchor for the stage that lives here. */
-    anchor?: string;
     children: ReactNode;
 }) {
     return (
-        <Card id={anchor}>
-            <CardHeader className="flex-row items-start justify-between gap-3">
-                <div>
-                    <CardTitle className="flex items-center gap-2 text-base">
-                        <Icon className="size-4" aria-hidden="true" />
-                        {title}
-                        <Badge variant="secondary">{count}</Badge>
-                    </CardTitle>
-                    <CardDescription>{description}</CardDescription>
-                </div>
+        <section
+            id={id}
+            aria-labelledby={`${id}-heading`}
+            className="flex min-w-0 flex-col gap-3 rounded-lg border border-border/60 p-4"
+        >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <h3 id={`${id}-heading`} className="flex items-center gap-2 text-sm font-semibold">
+                    <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
+                    {title}
+                </h3>
                 {action}
-            </CardHeader>
-            <CardContent>{children}</CardContent>
-        </Card>
+            </div>
+            <div className="min-w-0 space-y-2 text-sm">{children}</div>
+        </section>
     );
 }
 
+function destinationLink(projectId: string, tab: string, anchor: string, stage?: string) {
+    const query = new URLSearchParams();
+    query.set('tab', tab);
+    if (stage) query.set('stage', stage);
+    return `/projects/${projectId}?${query.toString()}#${anchor}`;
+}
+
+/**
+ * WP2 — a compact, read-through overview. Every card is a doorway into the
+ * destination that owns the work; no editor, generator, player or full export
+ * panel is mounted here. All counts and statuses come from cached server rows.
+ */
 export function AssetsTab({ projectId, role }: { projectId: string; role: ProjectRole }) {
     const t = useTranslations('workspace');
     const mayEdit = can(role, 'edit');
     const [quotaError, setQuotaError] = useState<string | null>(null);
-    // P11.6: a 402 is money (credits), a 429 is time (quota) — they get
-    // different prompts, and both are upgrade-aware.
     const [creditError, setCreditError] = useState<string | null>(null);
     const billing = useBillingSummary();
     const aiUsage = usageFor(billing.data, 'ai.generation');
@@ -146,12 +115,8 @@ export function AssetsTab({ projectId, role }: { projectId: string; role: Projec
     const scripts = useProjectScripts(projectId);
     const thumbnails = useProjectThumbnails(projectId);
     const audio = useProjectAudio(projectId);
-    const seo = useProjectSEO(projectId);
     const media = useProjectMedia(projectId);
-
     const generateScript = useGenerateScript();
-    const generateAudio = useGenerateAudio();
-    const generateSEO = useGenerateSEO();
 
     const onGenerationError = (error: unknown) => {
         const apiError = toApiError(error, '');
@@ -169,27 +134,63 @@ export function AssetsTab({ projectId, role }: { projectId: string; role: Projec
         setCreditError(null);
     };
 
-    const loading =
-        scripts.isLoading || thumbnails.isLoading || audio.isLoading || seo.isLoading || media.isLoading;
-
-    if (loading) {
+    if (
+        scripts.isLoading ||
+        thumbnails.isLoading ||
+        audio.isLoading ||
+        media.isLoading
+    ) {
         return (
-            <div className="grid gap-6 md:grid-cols-2" role="status" aria-label={t('assets.loading')}>
-                {Array.from({ length: 4 }).map((_, index) => (
-                    <Skeleton key={index} className="h-64 rounded-2xl" />
+            <div
+                className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+                role="status"
+                aria-label={t('assets.loading')}
+            >
+                {Array.from({ length: 6 }).map((_, index) => (
+                    <Skeleton key={index} className="h-24 rounded-lg" />
                 ))}
             </div>
         );
     }
 
+    const script = [...(scripts.data ?? [])]
+        .filter((row) => !row.isDeleted)
+        .sort(byNewest)[0];
+    const thumbnailRows = (thumbnails.data ?? []).filter((row) => !row.isDeleted);
+    const thumbnail = [...thumbnailRows].sort(byNewest)[0];
+    const thumbnailUrl = thumbnailUrlOf(thumbnail);
+    const images = (media.data?.data ?? []).filter(
+        (item) =>
+            item.category === 'image' &&
+            item.metadata &&
+            typeof (item.metadata as { slot?: unknown }).slot === 'number'
+    );
+    const audioRows = (audio.data ?? []).filter((row) => !row.isDeleted);
+    const audioRow = [...audioRows].sort(byNewest)[0];
+
+    const directions = (script?.sections ?? []).filter((section) => section.visualDirection?.trim());
+    const transitions = (script?.sections ?? []).filter(
+        (section): section is typeof section & { transition: SceneTransition } =>
+            Boolean(section.transition) && section.transition !== 'none'
+    );
+    const excerpt = script?.sections.find((section) => section.content.trim())?.content ?? '';
+
     return (
-        <div className="space-y-6">
-            {/* A2/A3/A6/A7: backend-owned readiness before individual assets. */}
-            <ContentPreparationPanel projectId={projectId} role={role} />
-            {/* P11.2: the export stage's panel anchor. */}
-            <div id="export">
-                <ProjectExport projectId={projectId} title={t('assets.projectTitle')} />
+        <div className="space-y-4">
+            {/* The single backend-owned readiness summary, condensed. */}
+            <ContentPreparationPanel projectId={projectId} role={role} compact />
+
+            <div className="flex flex-wrap items-center gap-2">
+                <Link
+                    href={destinationLink(projectId, 'preview', 'export', 'export')}
+                    aria-label={t('export.aria')}
+                    className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-xs font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                    <PackageOpen className="size-3.5" aria-hidden="true" />
+                    {t('export.export')}
+                </Link>
             </div>
+
             {quotaError && (
                 <UpgradePrompt
                     title={t('assets.quotaTitle')}
@@ -202,7 +203,6 @@ export function AssetsTab({ projectId, role }: { projectId: string; role: Projec
                     className="items-start text-start"
                 />
             )}
-            {/* P11.6: 402 — the operation needs credits, not time. */}
             {creditError && (
                 <UpgradePrompt
                     title={t('assets.creditTitle')}
@@ -213,17 +213,128 @@ export function AssetsTab({ projectId, role }: { projectId: string; role: Projec
                 />
             )}
 
-            <div className="grid gap-6 md:grid-cols-2">
-                <GroupCard
-                    title={t('assets.scripts.title')}
-                    icon={FileText}
-                    count={scripts.data?.length ?? 0}
-                    description={t('assets.scripts.description')}
-                    anchor="scripts"
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <OverviewCard
+                    id="asset-thumbnail"
+                    title={t('assets.overview.thumbnail.title')}
+                    icon={ImageIcon}
                     action={
-                        <div className="flex flex-col items-end gap-1">
+                        <Link
+                            className="text-xs font-medium underline-offset-4 hover:underline"
+                            href={destinationLink(projectId, 'media', 'thumbnail')}
+                        >
+                            {t('assets.overview.thumbnail.open')}
+                        </Link>
+                    }
+                >
+                    {thumbnail ? (
+                        <>
+                            {thumbnailUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                    src={thumbnailUrl}
+                                    alt={t('preview.thumbnailAlt')}
+                                    className="aspect-video w-full rounded-md object-cover"
+                                />
+                            ) : null}
+                            <Badge variant="outline">
+                                {assetStatusLabel(t, thumbnail.status)}
+                            </Badge>
+                            <p className="text-xs text-muted-foreground">
+                                {t('assets.overview.thumbnail.alternatives', {
+                                    count: Math.max(0, thumbnailRows.length - 1),
+                                })}
+                            </p>
+                        </>
+                    ) : (
+                        <p className="text-xs text-muted-foreground">
+                            {t('assets.overview.thumbnail.empty')}
+                        </p>
+                    )}
+                </OverviewCard>
+
+                <OverviewCard
+                    id="asset-images"
+                    title={t('assets.overview.images.title')}
+                    icon={ImageIcon}
+                    action={
+                        <Link
+                            className="text-xs font-medium underline-offset-4 hover:underline"
+                            href={destinationLink(projectId, 'media', 'gallery')}
+                        >
+                            {t('assets.overview.images.open')}
+                        </Link>
+                    }
+                >
+                    <p className="text-xs text-muted-foreground">
+                        {t('assets.overview.images.count', { count: images.length })}
+                    </p>
+                    {images.length > 0 ? (
+                        <ul className="flex gap-2 overflow-x-auto">
+                            {images.slice(0, 3).map((item) => (
+                                <li key={item._id} className="shrink-0">
+                                    {item.fileUrl ? (
+                                        // eslint-disable-next-line @next/next/no-img-element
+                                        <img
+                                            src={item.fileUrl}
+                                            alt={item.title || t('preview.imageAlt')}
+                                            className="size-14 rounded-md object-cover"
+                                        />
+                                    ) : null}
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="text-xs text-muted-foreground">
+                            {t('assets.overview.images.empty')}
+                        </p>
+                    )}
+                </OverviewCard>
+
+                <OverviewCard
+                    id="asset-script"
+                    title={t('assets.overview.script.title')}
+                    icon={FileText}
+                    action={
+                        <Link
+                            className="text-xs font-medium underline-offset-4 hover:underline"
+                            href={destinationLink(projectId, 'content', 'scripts')}
+                        >
+                            {t('assets.overview.script.open')}
+                        </Link>
+                    }
+                >
+                    {script ? (
+                        <>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Badge variant="outline">{assetStatusLabel(t, script.status)}</Badge>
+                                <span className="text-xs text-muted-foreground">
+                                    {t('assets.scripts.version', {
+                                        version: script.version,
+                                        scenes: script.sections.length,
+                                    })}
+                                </span>
+                            </div>
+                            {excerpt ? (
+                                <p dir="auto" className="line-clamp-2 text-xs text-muted-foreground">
+                                    {excerpt}
+                                </p>
+                            ) : null}
+                        </>
+                    ) : (
+                        <>
+                            <p className="text-xs text-muted-foreground">
+                                {t('assets.overview.script.empty')}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                                {t('assets.scripts.empty', {
+                                    hint: mayEdit
+                                        ? t('assets.scripts.emptyEditor')
+                                        : t('assets.scripts.emptyViewer'),
+                                })}
+                            </p>
                             <Button
-                                className="h-11"
+                                className="h-9"
                                 disabled={!mayEdit || generateScript.isPending}
                                 onClick={() =>
                                     generateScript.mutate(projectId, { onError: onGenerationError })
@@ -236,184 +347,103 @@ export function AssetsTab({ projectId, role }: { projectId: string; role: Projec
                                 )}
                                 {t('assets.generate')}
                             </Button>
-                            {/* P11.4: the server's remaining allowance on the control. */}
                             <GenerationIndicator />
-                        </div>
-                    }
-                >
-                    {(scripts.data ?? []).length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
-                            {t('assets.scripts.empty', {
-                                hint: mayEdit
-                                    ? t('assets.scripts.emptyEditor')
-                                    : t('assets.scripts.emptyViewer'),
-                            })}
-                        </p>
-                    ) : (
-                        <>
-                            <ul>{(scripts.data ?? []).slice(0, 5).map((script) => (
-                                <AssetRow
-                                    key={script.id}
-                                    title={t('assets.scripts.version', {
-                                        version: script.version,
-                                        scenes: script.sections.length,
-                                    })}
-                                    subtitle={t('assets.scripts.words', { count: script.wordCount })}
-                                    status={script.status}
-                                    createdAt={script.createdAt}
-                                />
-                            ))}</ul>
-                            {mayEdit && (scripts.data ?? []).length > 0 && (
-                                <div className="border-t border-border/50 pt-4">
-                                    <ScriptEditor scriptId={String((scripts.data ?? [])[0]!.id)} />
-                                </div>
-                            )}
                         </>
                     )}
-                </GroupCard>
+                </OverviewCard>
 
-                <GroupCard
-                    title={t('assets.thumbnails.title')}
-                    icon={ImageIcon}
-                    count={thumbnails.data?.length ?? 0}
-                    description={t('assets.thumbnails.description')}
+                <OverviewCard
+                    id="asset-visual-directions"
+                    title={t('assets.overview.visualDirections.title')}
+                    icon={Waypoints}
+                    action={
+                        <Link
+                            className="text-xs font-medium underline-offset-4 hover:underline"
+                            href={destinationLink(projectId, 'content', 'scripts')}
+                        >
+                            {t('assets.overview.script.open')}
+                        </Link>
+                    }
                 >
-                    {(thumbnails.data ?? []).length === 0 ? (
-                        mayEdit ? (
-                            <ThumbnailGenerator projectId={projectId} />
-                        ) : (
-                            <p className="text-sm text-muted-foreground">{t('assets.thumbnails.empty')}</p>
-                        )
+                    {directions.length > 0 ? (
+                        <ul className="space-y-1">
+                            {directions.slice(0, 3).map((section) => (
+                                <li
+                                    key={section.order}
+                                    dir="auto"
+                                    className="line-clamp-2 text-xs text-muted-foreground"
+                                >
+                                    {section.visualDirection}
+                                </li>
+                            ))}
+                        </ul>
                     ) : (
-                        <ul>{(thumbnails.data ?? []).slice(0, 5).map((thumbnail) => (
-                            <AssetRow
-                                key={thumbnail.id}
-                                title={thumbnail.prompt}
-                                subtitle={thumbnail.stylePreset}
-                                status={thumbnail.status}
-                                createdAt={thumbnail.createdAt}
-                                imageUrl={thumbnail.imageUrl}
-                            />
-                        ))}</ul>
+                        <p className="text-xs text-muted-foreground">
+                            {t('assets.overview.visualDirections.empty')}
+                        </p>
                     )}
-                </GroupCard>
+                </OverviewCard>
 
-                <GroupCard
-                    title={t('assets.audio.title')}
+                <OverviewCard
+                    id="asset-transitions"
+                    title={t('assets.overview.transitions.title')}
+                    icon={Waypoints}
+                    action={
+                        <Link
+                            className="text-xs font-medium underline-offset-4 hover:underline"
+                            href={destinationLink(projectId, 'content', 'scripts')}
+                        >
+                            {t('assets.overview.script.open')}
+                        </Link>
+                    }
+                >
+                    {transitions.length > 0 ? (
+                        <ul className="flex flex-wrap gap-2">
+                            {transitions.map((section) => (
+                                <li
+                                    key={section.order}
+                                    className="rounded-md border border-border/60 px-2 py-1 text-xs"
+                                >
+                                    <bdi dir="ltr">{section.transition}</bdi> ·{' '}
+                                    <span>{SCENE_TRANSITION_LABELS[section.transition]}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="text-xs text-muted-foreground">
+                            {t('assets.overview.transitions.empty')}
+                        </p>
+                    )}
+                </OverviewCard>
+
+                <OverviewCard
+                    id="asset-audio"
+                    title={t('assets.overview.audio.title')}
                     icon={Music}
-                    count={audio.data?.length ?? 0}
-                    description={t('assets.audio.description')}
                     action={
-                        <div className="flex flex-col items-end gap-1">
-                            <Button
-                                className="h-11"
-                                disabled={!mayEdit || generateAudio.isPending}
-                                onClick={() =>
-                                    generateAudio.mutate(
-                                        { projectId },
-                                        { onError: onGenerationError }
-                                    )
-                                }
-                            >
-                                {generateAudio.isPending ? (
-                                    <Loader2 className="me-2 size-4 animate-spin" aria-hidden="true" />
-                                ) : (
-                                    <Sparkles className="me-2 size-4" aria-hidden="true" />
-                                )}
-                                {t('assets.generate')}
-                            </Button>
-                            <GenerationIndicator />
-                        </div>
+                        <Link
+                            className="text-xs font-medium underline-offset-4 hover:underline"
+                            href={destinationLink(projectId, 'audio', 'narration')}
+                        >
+                            {t('assets.overview.audio.open')}
+                        </Link>
                     }
                 >
-                    {(audio.data ?? []).length === 0 ? (
-                        <p className="text-sm text-muted-foreground">{t('assets.audio.empty')}</p>
+                    <p className="text-xs text-muted-foreground">
+                        {t('assets.overview.audio.count', { count: audioRows.length })}
+                    </p>
+                    {audioRow ? (
+                        <Badge variant="outline">{assetStatusLabel(t, audioRow.status)}</Badge>
                     ) : (
-                        <ul>{(audio.data ?? []).slice(0, 5).map((suggestion) => (
-                            <AssetRow
-                                key={suggestion.id}
-                                title={t('assets.audio.moodLine', {
-                                    mood: suggestion.mood,
-                                    musicType: suggestion.musicType,
-                                })}
-                                subtitle={t('assets.audio.tracks', { count: suggestion.tracks.length })}
-                                status={suggestion.status}
-                                createdAt={suggestion.createdAt}
-                            />
-                        ))}</ul>
+                        <p className="text-xs text-muted-foreground">
+                            {t('assets.overview.audio.empty')}
+                        </p>
                     )}
-                </GroupCard>
-
-                <GroupCard
-                    title={t('assets.seo.title')}
-                    icon={Search}
-                    count={seo.data ? 1 : 0}
-                    description={t('assets.seo.description')}
-                    action={
-                        <div className="flex flex-col items-end gap-1">
-                            <Button
-                                className="h-11"
-                                disabled={!mayEdit || generateSEO.isPending}
-                                onClick={() =>
-                                    generateSEO.mutate(projectId, { onError: onGenerationError })
-                                }
-                            >
-                                {generateSEO.isPending ? (
-                                    <Loader2 className="me-2 size-4 animate-spin" aria-hidden="true" />
-                                ) : (
-                                    <Sparkles className="me-2 size-4" aria-hidden="true" />
-                                )}
-                                {t('assets.generate')}
-                            </Button>
-                            <GenerationIndicator />
-                        </div>
-                    }
-                >
-                    {seo.data ? (
-                        <div className="space-y-2">
-                            <p className="text-sm font-medium">{seo.data.description}</p>
-                            <div className="flex flex-wrap gap-1">
-                                {seo.data.hashtags.slice(0, 12).map((tag) => (
-                                    <Badge key={tag} variant="secondary">{tag}</Badge>
-                                ))}
-                            </div>
-                        </div>
-                    ) : (
-                        <p className="text-sm text-muted-foreground">{t('assets.seo.empty')}</p>
-                    )}
-                </GroupCard>
-
-                <GroupCard
-                    title={t('assets.media.title')}
-                    icon={Upload}
-                    count={media.data?.meta?.total ?? media.data?.data.length ?? 0}
-                    description={t('assets.media.description')}
-                >
-                    {(media.data?.data ?? []).length === 0 ? (
-                        <EmptyState
-                            className="min-h-0 border-0 bg-transparent p-0"
-                            icon={Upload}
-                            title={t('assets.media.emptyTitle')}
-                            description={t('assets.media.emptyDescription')}
-                        />
-                    ) : (
-                        <ul>{(media.data?.data ?? []).slice(0, 5).map((item) => (
-                            <AssetRow
-                                key={item._id}
-                                title={item.title}
-                                subtitle={item.category}
-                                createdAt={item.createdAt}
-                                imageUrl={item.thumbnailUrl}
-                            />
-                        ))}</ul>
-                    )}
-                </GroupCard>
+                </OverviewCard>
             </div>
 
             {!mayEdit && (
-                <p className="text-sm text-muted-foreground">
-                    {t('assets.viewerNote')}
-                </p>
+                <p className="text-sm text-muted-foreground">{t('assets.viewerNote')}</p>
             )}
         </div>
     );

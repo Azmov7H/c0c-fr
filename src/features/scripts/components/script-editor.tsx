@@ -1,14 +1,16 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Clock, FileText, Link2, Save, Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useScript, useUpdateScript, useGenerateScript } from '../hooks/use-scripts';
-import type { ScriptSection } from '../types';
+import type { SceneTransition, ScriptSection } from '../types';
 import { scriptSceneLabel } from '../lib/script-labels';
+import { SCENE_TRANSITIONS, SCENE_TRANSITION_LABELS } from '../lib/transition-labels';
+import { useUnsavedChangesBlock } from '../../projects/components/workspace/unsaved-changes';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -20,14 +22,12 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
-const TRANSITIONS = ['cut', 'fade', 'dissolve', 'slide', 'zoom', 'none'] as const;
-
 type SectionForm = {
     label: string;
     content: string;
     narration?: string;
     visualDirection?: string;
-    transition?: (typeof TRANSITIONS)[number];
+    transition?: SceneTransition;
     durationSeconds?: number;
     assetIds?: string[];
 };
@@ -45,11 +45,10 @@ const toFormSection = (section: ScriptSection): SectionForm => ({
 });
 
 /**
- * P05.7 — per-scene editing. Every scene is editable (content, narration,
- * visual direction, transition, duration, asset links read-only until
- * P06/P07 wire them); saving replaces the list verbatim so untouched
- * scenes are preserved byte-for-byte (P05.6). RHF + Zod, no raw state
- * per field.
+ * WP3 — per-scene editing. Every scene is editable (content, narration,
+ * visual direction, transition, duration; asset links are read-only and
+ * managed in Media Library); saving replaces the list verbatim so untouched
+ * scenes are preserved byte-for-byte. RHF + Zod, no raw state per field.
  *
  * AR-032: UI chrome reads the `scripts` catalog; scene labels are rendered
  * through a label→key map while the stored label value is never rewritten.
@@ -60,6 +59,11 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
     const { data: script, isLoading } = useScript(scriptId);
     const { mutate: updateScript, isPending: isUpdating } = useUpdateScript();
     const { mutate: generateScript, isPending: isGenerating } = useGenerateScript();
+    // The server increments `version` on a sections patch. The editor displays
+    // the returned version instead of computing one locally. A per-script map
+    // avoids an effect that writes state during render synchronisation.
+    const [savedVersions, setSavedVersions] = useState<Record<string, number>>({});
+    const savedVersion = savedVersions[scriptId] ?? script?.version ?? 0;
 
     const sectionSchema = useMemo(
         () =>
@@ -68,7 +72,7 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
                 content: z.string().max(5000),
                 narration: z.string().max(5000).optional(),
                 visualDirection: z.string().max(2000).optional(),
-                transition: z.enum(TRANSITIONS).optional(),
+                transition: z.enum(SCENE_TRANSITIONS).optional(),
                 durationSeconds: z.number().int().min(0).max(3600).optional(),
                 assetIds: z.array(z.string()).max(20).optional(),
             }),
@@ -80,13 +84,18 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
         resolver: zodResolver(formSchema),
         defaultValues: { sections: [] },
     });
-    const { fields, replace } = useFieldArray({ control: form.control, name: 'sections' });
+    const { fields } = useFieldArray({ control: form.control, name: 'sections' });
+    const isDirty = form.formState.isDirty;
+    const reset = form.reset;
+    useUnsavedChangesBlock(isDirty);
 
     useEffect(() => {
         if (script) {
-            replace((script.sections ?? []).map(toFormSection));
+            // `replace` would mark the freshly loaded server document dirty.
+            // `reset` seeds the baseline so the dirty badge means a real edit.
+            reset({ sections: (script.sections ?? []).map(toFormSection) });
         }
-    }, [script, replace]);
+    }, [script, reset]);
 
     const sections = useWatch({ control: form.control, name: 'sections' }) ?? [];
     const totalDuration = sections.reduce((sum, s) => sum + (s.durationSeconds ?? 0), 0);
@@ -94,23 +103,31 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
 
     const handleSave = (values: FormValues) => {
         if (!script) return;
-        updateScript({
-            id: scriptId,
-            data: {
-                sections: values.sections.map((s, index) => ({
-                    order: index + 1,
-                    label: s.label,
-                    content: s.content,
-                    narration: s.narration ?? '',
-                    visualDirection: s.visualDirection ?? '',
-                    transition: s.transition ?? 'cut',
-                    durationSeconds: s.durationSeconds ?? 0,
-                    assetIds: s.assetIds ?? [],
-                })),
-                wordCount,
-                status: 'draft',
+        updateScript(
+            {
+                id: scriptId,
+                data: {
+                    sections: values.sections.map((s, index) => ({
+                        order: index + 1,
+                        label: s.label,
+                        content: s.content,
+                        narration: s.narration ?? '',
+                        visualDirection: s.visualDirection ?? '',
+                        transition: s.transition ?? 'cut',
+                        durationSeconds: s.durationSeconds ?? 0,
+                        assetIds: s.assetIds ?? [],
+                    })),
+                    wordCount,
+                    status: 'draft',
+                },
             },
-        });
+            {
+                onSuccess: (saved) => {
+                    setSavedVersions((current) => ({ ...current, [scriptId]: saved.version }));
+                    form.reset(values);
+                },
+            }
+        );
     };
 
     if (isLoading || !script) {
@@ -130,7 +147,7 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
                 <div>
                     <CardTitle className="flex items-center gap-2 text-xl font-bold">
                         <FileText className="h-5 w-5 text-primary" aria-hidden="true" />
-                        {t('editor.title', { version: script.version })}
+                        {t('editor.title', { version: savedVersion })}
                     </CardTitle>
                     <CardDescription className="mt-1">
                         {t('editor.summary', {
@@ -139,6 +156,11 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
                             seconds: totalDuration,
                         })}
                     </CardDescription>
+                    {isDirty ? (
+                        <Badge variant="outline" role="status" className="mt-2">
+                            {t('editor.dirty')}
+                        </Badge>
+                    ) : null}
                 </div>
                 <div className="flex items-center gap-3">
                     <Button
@@ -152,7 +174,7 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
                     </Button>
                     <Button
                         className="h-11 rounded-xl"
-                        disabled={isUpdating || !form.formState.isDirty}
+                        disabled={isUpdating || !isDirty}
                         onClick={form.handleSubmit(handleSave)}
                     >
                         <Save className="me-2 h-4 w-4" aria-hidden="true" />
@@ -170,17 +192,24 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
             {fields.map((field, index) => {
                 const errors = form.formState.errors.sections?.[index];
                 const sceneLabel = field.label ? scriptSceneLabel(t, field.label) : t('editor.untitled');
+                const transition: SceneTransition = field.transition ?? 'cut';
                 return (
                     <Card key={field.id} className="rounded-2xl border-border/60">
                         <CardHeader className="pb-3">
-                            <CardTitle className="flex items-center gap-2 text-base">
+                            <CardTitle className="flex flex-wrap items-center gap-2 text-base">
                                 <span dir="auto">
                                     {t('editor.sceneHeading', {
                                         number: index + 1,
                                         label: sceneLabel,
                                     })}
                                 </span>
-                                <Badge variant="outline">{field.transition ?? 'cut'}</Badge>
+                                <span className="text-xs font-normal text-muted-foreground">
+                                    {t('editor.order', { number: index + 1 })}
+                                </span>
+                                <Badge variant="outline">
+                                    <bdi dir="ltr">{transition}</bdi>
+                                    <span className="ms-1">{SCENE_TRANSITION_LABELS[transition]}</span>
+                                </Badge>
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
@@ -254,15 +283,22 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
                                     <Select
                                         value={field.transition ?? 'cut'}
                                         onValueChange={(v) =>
-                                            form.setValue(`sections.${index}.transition`, v as (typeof TRANSITIONS)[number], { shouldDirty: true })
+                                            form.setValue(`sections.${index}.transition`, v as SceneTransition, {
+                                                shouldDirty: true,
+                                            })
                                         }
                                     >
                                         <SelectTrigger id={`scene-${index}-transition`} className="mt-2 h-11">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {TRANSITIONS.map((tr) => (
-                                                <SelectItem key={tr} value={tr}>{tr}</SelectItem>
+                                            {SCENE_TRANSITIONS.map((tr) => (
+                                                <SelectItem key={tr} value={tr}>
+                                                    <span>{SCENE_TRANSITION_LABELS[tr]}</span>
+                                                    <bdi dir="ltr" className="ms-1 text-muted-foreground">
+                                                        {tr}
+                                                    </bdi>
+                                                </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
@@ -273,7 +309,7 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
                                     <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                                         <Link2 className="h-4 w-4" aria-hidden="true" />
                                         {(field.assetIds ?? []).length === 0
-                                            ? t('editor.noLinkedAssets')
+                                            ? t('editor.linkedAssetsNote')
                                             : (field.assetIds ?? []).join(', ')}
                                     </p>
                                     <FormHint error={errors?.assetIds?.message} />

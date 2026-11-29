@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { Activity, Clapperboard, Eye, FileImage as ImageIcon, FolderKanban, Users } from 'lucide-react';
+import { Activity, Eye, FileImage as ImageIcon, FileText, FolderKanban, Users, Volume2 } from 'lucide-react';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -10,6 +10,7 @@ import type { ProjectRole } from '../../types';
 import { workspaceTabLabel } from '../../lib/workspace-labels';
 import { AssetsTab } from './assets-tab';
 import { PreviewPanel } from './preview-panel';
+import { UnsavedChangesProvider, useUnsavedChanges } from './unsaved-changes';
 
 /**
  * T20: only the selected tab renders (Radix unmounts the rest), so the other
@@ -34,10 +35,22 @@ const MediaTab = dynamic(
     { ssr: false, loading: () => <TabSkeleton /> },
 );
 
-// Advertisements: the project-first Generate Video surface stays out of the
-// workspace's initial bundle until the tab is opened.
-const VideoTab = dynamic(
-    () => import('@/features/advertisements/components/video-tab').then((mod) => mod.VideoTab),
+// WP1: the scene editor and the project-scoped audio surface stay out of the
+// workspace's initial bundle until their own destination is opened.
+const ContentTab = dynamic(
+    () => import('./content-tab').then((mod) => mod.ContentTab),
+    { ssr: false, loading: () => <TabSkeleton /> },
+);
+
+const AudioTab = dynamic(
+    () => import('./audio-tab').then((mod) => mod.AudioTab),
+    { ssr: false, loading: () => <TabSkeleton /> },
+);
+
+// WP2: the authenticated ZIP surface lives with the review destination; the
+// Assets overview links to it instead of mounting a second export panel.
+const ProjectExport = dynamic(
+    () => import('./project-export').then((mod) => mod.ProjectExport),
     { ssr: false, loading: () => <TabSkeleton /> },
 );
 
@@ -51,57 +64,79 @@ function TabSkeleton() {
     );
 }
 
-export type WorkspaceTab = 'assets' | 'video' | 'media' | 'preview' | 'members' | 'activity';
+export type WorkspaceTab =
+    | 'assets'
+    | 'content'
+    | 'media'
+    | 'audio'
+    | 'preview'
+    | 'members'
+    | 'activity';
 
 export const WORKSPACE_TABS: readonly WorkspaceTab[] = [
     'assets',
-    'video',
+    'content',
     'media',
+    'audio',
     'preview',
     'members',
     'activity',
 ];
 
 export function isWorkspaceTab(value: string | null): value is WorkspaceTab {
-    return (
-        value === 'assets' ||
-        value === 'video' ||
-        value === 'media' ||
-        value === 'preview' ||
-        value === 'members' ||
-        value === 'activity'
-    );
+    return WORKSPACE_TABS.some((tab) => tab === value);
 }
 
-export function WorkspaceTabs({
-    projectId,
-    role,
-    tab,
-    onTabChange,
-}: {
+/**
+ * `video` was a workspace-only shortcut into the advertisement pipeline. The
+ * standalone detail route now owns that pipeline; an old deep link lands on
+ * Preview, which is a review surface, instead of being silently swapped for
+ * Assets.
+ */
+export function resolveWorkspaceTab(value: string | null): WorkspaceTab {
+    if (isWorkspaceTab(value)) return value;
+    if (value === 'video') return 'preview';
+    return 'assets';
+}
+
+interface WorkspaceTabsProps {
     projectId: string;
     role: ProjectRole;
     tab: WorkspaceTab;
     onTabChange: (tab: WorkspaceTab) => void;
-}) {
+}
+
+function WorkspaceTabsInner({ projectId, role, tab, onTabChange }: WorkspaceTabsProps) {
     const t = useTranslations('workspace');
+    const { isDirty, confirmLeave } = useUnsavedChanges();
+
+    const handleTabChange = (value: string) => {
+        if (!isWorkspaceTab(value) || value === tab) return;
+        if (isDirty && !confirmLeave()) return;
+        onTabChange(value);
+    };
+
     return (
-        <Tabs value={tab} onValueChange={(value) => isWorkspaceTab(value) && onTabChange(value)}>
+        <Tabs value={tab} onValueChange={handleTabChange}>
             <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto bg-transparent p-0">
                 <TabsTrigger value="assets" className="h-11 gap-2 px-4">
                     <FolderKanban className="size-4" aria-hidden="true" />
                     {workspaceTabLabel(t, 'assets')}
                 </TabsTrigger>
-                <TabsTrigger value="video" className="h-11 gap-2 px-4">
-                    <Clapperboard className="size-4" aria-hidden="true" />
-                    {workspaceTabLabel(t, 'video')}
+                <TabsTrigger value="content" className="h-11 gap-2 px-4">
+                    <FileText className="size-4" aria-hidden="true" />
+                    {workspaceTabLabel(t, 'content')}
                 </TabsTrigger>
                 <TabsTrigger value="media" className="h-11 gap-2 px-4">
                     <ImageIcon className="size-4" aria-hidden="true" />
                     {workspaceTabLabel(t, 'media')}
                 </TabsTrigger>
+                <TabsTrigger value="audio" className="h-11 gap-2 px-4">
+                    <Volume2 className="size-4" aria-hidden="true" />
+                    {workspaceTabLabel(t, 'audio')}
+                </TabsTrigger>
                 {/* P11.3: the Preview stage — a read-only assembly of what the
-                    project has. The other tabs stay exactly as they were. */}
+                    project has. WP1 keeps it review-only. */}
                 <TabsTrigger value="preview" className="h-11 gap-2 px-4">
                     <Eye className="size-4" aria-hidden="true" />
                     {workspaceTabLabel(t, 'preview')}
@@ -119,14 +154,22 @@ export function WorkspaceTabs({
             <TabsContent value="assets" className="mt-6">
                 <AssetsTab projectId={projectId} role={role} />
             </TabsContent>
-            <TabsContent value="video" className="mt-6">
-                <VideoTab projectId={projectId} role={role} />
+            <TabsContent value="content" className="mt-6">
+                <ContentTab projectId={projectId} role={role} />
             </TabsContent>
             <TabsContent value="media" className="mt-6">
                 <MediaTab projectId={projectId} role={role} />
             </TabsContent>
+            <TabsContent value="audio" className="mt-6">
+                <AudioTab projectId={projectId} role={role} />
+            </TabsContent>
             <TabsContent value="preview" className="mt-6">
-                <PreviewPanel projectId={projectId} />
+                <div className="space-y-6">
+                    <PreviewPanel projectId={projectId} />
+                    <div id="export">
+                        <ProjectExport projectId={projectId} title={t('assets.projectTitle')} />
+                    </div>
+                </div>
             </TabsContent>
             <TabsContent value="members" className="mt-6">
                 <MembersTab projectId={projectId} role={role} />
@@ -135,5 +178,13 @@ export function WorkspaceTabs({
                 <ActivityTab projectId={projectId} />
             </TabsContent>
         </Tabs>
+    );
+}
+
+export function WorkspaceTabs(props: WorkspaceTabsProps) {
+    return (
+        <UnsavedChangesProvider>
+            <WorkspaceTabsInner {...props} />
+        </UnsavedChangesProvider>
     );
 }

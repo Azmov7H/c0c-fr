@@ -21,6 +21,14 @@ export interface Thumbnail {
     updatedAt: string;
 }
 
+/** WP4 — the billable AI concept route. Prompt and photo are optional. */
+export interface GenerateThumbnailDTO {
+    projectId: string;
+    prompt?: string;
+    stylePreset?: ThumbnailStyle;
+    image?: UnsplashPhoto;
+}
+
 export interface CreateThumbnailDTO {
     projectId: string;
     prompt: string;

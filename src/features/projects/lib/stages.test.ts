@@ -11,6 +11,7 @@ import {
     deriveStages,
     stageHref,
     workflowProgress,
+    type StageId,
     type WorkflowSnapshot,
 } from './stages';
 
@@ -289,17 +290,23 @@ describe('deriveStages (P11.1)', () => {
         expect(currentStageId(stages)).toBe('scene-images');
     });
 
-    it('every stage deep-links into the tab that performs it', () => {
+    it('every stage deep-links into the destination that performs it', () => {
         const stages = deriveStages(snapshot());
-        expect(stageHref('p1', stage(stages, 'script'))).toBe(
-            '/projects/p1?stage=script#scripts'
-        );
-        expect(stageHref('p1', stage(stages, 'narration'))).toBe(
-            '/projects/p1?tab=media&stage=narration#narration'
-        );
-        expect(stageHref('p1', stage(stages, 'preview'))).toBe('/projects/p1?tab=preview&stage=preview');
-        // The creation stage lives in the header — no tab, no anchor.
-        expect(stageHref('p1', stage(stages, 'creation'))).toBe('/projects/p1?stage=creation');
+        const expected: Record<string, string> = {
+            creation: '/projects/p1?stage=creation',
+            configuration: '/projects/p1?stage=configuration',
+            script: '/projects/p1?tab=content&stage=script#scripts',
+            'script-edit': '/projects/p1?tab=content&stage=script-edit#scripts',
+            thumbnail: '/projects/p1?tab=media&stage=thumbnail#thumbnail',
+            'scene-images': '/projects/p1?tab=media&stage=scene-images#gallery',
+            narration: '/projects/p1?tab=audio&stage=narration#narration',
+            sfx: '/projects/p1?tab=audio&stage=sfx#effects',
+            preview: '/projects/p1?tab=preview&stage=preview',
+            export: '/projects/p1?tab=preview&stage=export#export',
+        };
+        for (const [id, href] of Object.entries(expected)) {
+            expect(stageHref('p1', stage(stages, id as StageId)), id).toBe(href);
+        }
     });
 
     it('a project that is not loaded yet derives no completed stage', () => {

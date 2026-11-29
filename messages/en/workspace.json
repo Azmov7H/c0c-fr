@@ -15,8 +15,9 @@
   "tabs": {
     "loading": "Loading tab",
     "assets": "Assets",
-    "video": "Video",
-    "media": "Media",
+    "content": "Content",
+    "media": "Media Library",
+    "audio": "Audio",
     "preview": "Preview",
     "members": "Members",
     "activity": "Activity"
@@ -118,8 +119,19 @@
     "thumbnailTitle": "Thumbnail",
     "thumbnailDescription": "The project's cover image.",
     "thumbnailAlt": "Project thumbnail",
+    "thumbnailNote": "Review selection only — no saved primary thumbnail.",
     "imagesTitle": "Scene images",
     "imageAlt": "Scene image",
+    "sceneImageAlt": "Scene image {n}",
+    "sceneText": "Text",
+    "sceneDuration": "Duration",
+    "sceneTransition": "Transition",
+    "sceneVoiceAria": "Scene {n} narration",
+    "voiceReady": "Ready",
+    "voiceFailed": "Failed",
+    "voiceMissing": "Missing",
+    "voiceStale": "Stale",
+    "seconds": "{seconds}s",
     "scriptTitle": "Script",
     "scriptVersion": "v{version}",
     "scriptDetail": "{scenes} scene(s) · {words} words",
@@ -132,6 +144,26 @@
       "narration": "narration"
     }
   },
+  "content": {
+    "versionsTitle": "Script versions",
+    "versionAction": "Version {version}",
+    "unsavedMessage": "This script has unsaved changes. Leave without saving?"
+  },
+  "audio": {
+    "scenesTitle": "Scenes and narration",
+    "scene": "Scene {n}",
+    "ready": "Ready",
+    "failed": "Failed",
+    "missing": "Missing",
+    "invalid": "Stale",
+    "duration": "{seconds}s",
+    "storedVersion": "Stored version {version}",
+    "staleScript": "Stored narration belongs to another script version; regenerate it from the current script.",
+    "noMissing": "No missing segments to regenerate",
+    "regenerateMissing": "Regenerate missing segments",
+    "sceneNarrationAria": "Scene {n} narration",
+    "layerRecords": "{title}: {count} record(s)"
+  },
   "assets": {
     "loading": "Loading assets",
     "projectTitle": "Project",
@@ -143,38 +175,58 @@
     "creditCta": "Top up or upgrade to continue",
     "viewerNote": "Your role can view assets but not generate or change them.",
     "scripts": {
-      "title": "Scripts",
       "description": "Structured per-scene scripts for this project.",
       "empty": "No scripts yet. {hint}",
       "emptyEditor": "Generate the first one.",
       "emptyViewer": "An editor can generate one.",
-      "version": "Version {version} · {scenes} scene(s)",
-      "words": "{count} words"
-    },
-    "thumbnails": {
-      "title": "Thumbnails",
-      "description": "Visual concepts generated from your idea.",
-      "empty": "No thumbnails yet."
+      "version": "Version {version} · {scenes} scene(s)"
     },
     "audio": {
-      "title": "Audio",
       "description": "Music and sound-effect suggestions.",
-      "empty": "No audio profile yet.",
-      "moodLine": "{mood} · {musicType}",
-      "tracks": "{count} tracks"
+      "empty": "No audio profile yet."
     },
-    "seo": {
-      "title": "SEO",
-      "description": "Titles, hashtags and keywords.",
-      "empty": "No SEO profile yet."
-    },
-    "media": {
-      "title": "Media",
-      "description": "Images, video and documents attached to the project.",
-      "emptyTitle": "No media yet",
-      "emptyDescription": "Uploads need a storage provider, which is not configured yet."
-    },
-    "accessDenied": "You do not have access to this project's media."
+    "accessDenied": "You do not have access to this project's media.",
+    "overview": {
+      "status": {
+        "draft": "Draft",
+        "generating": "Generating",
+        "pending": "Pending",
+        "analyzing": "Analyzing",
+        "completed": "Completed",
+        "error": "Failed"
+      },
+      "thumbnail": {
+        "title": "Thumbnail",
+        "empty": "No thumbnail yet.",
+        "alternatives": "{count} alternative(s)",
+        "open": "View and edit thumbnail"
+      },
+      "images": {
+        "title": "Images",
+        "count": "{count} image(s)",
+        "empty": "No scene images yet.",
+        "open": "Open Media Library"
+      },
+      "script": {
+        "title": "Script",
+        "empty": "No script yet.",
+        "open": "Edit script"
+      },
+      "visualDirections": {
+        "title": "Visual Directions",
+        "empty": "No visual directions yet."
+      },
+      "transitions": {
+        "title": "Transitions",
+        "empty": "No transitions yet."
+      },
+      "audio": {
+        "title": "Audio",
+        "empty": "No audio yet.",
+        "count": "{count} audio layer(s)",
+        "open": "Open Audio"
+      }
+    }
   },
   "members": {
     "validationEmail": "Enter a valid email address",
@@ -345,7 +397,6 @@
     "unknownTime": "Unknown time"
   },
   "media": {
-    "loading": "Loading media",
-    "playbackAria": "{title} playback"
+    "loading": "Loading media"
   }
 }

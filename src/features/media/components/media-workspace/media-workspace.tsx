@@ -7,11 +7,9 @@ import dynamic from 'next/dynamic';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useProjectAudio, useGenerateAudio, useUpdateAudioSuggestion } from '@/features/audio/hooks/use-audio';
-import { audioLayerOf, type AudioSuggestion } from '@/features/audio/types';
+import { useProjectAudio } from '@/features/audio/hooks/use-audio';
+import { audioLayerOf, type AudioAssetType, type AudioSuggestion } from '@/features/audio/types';
 import { GenerationIndicator } from '@/features/billing/components/generation-indicator';
 import {
     useCreateMedia,
@@ -20,9 +18,12 @@ import {
     useProjectMedia,
     useRegenerateMedia,
 } from '@/features/media/hooks/use-media';
-import { useProjectThumbnails } from '@/features/thumbnails/hooks/use-thumbnails';
+import {
+    useGenerateThumbnail,
+    useProjectThumbnails,
+    useRegenerateThumbnail,
+} from '@/features/thumbnails/hooks/use-thumbnails';
 import { useProjects } from '@/features/projects/hooks/use-projects';
-import { useRegenerateThumbnail } from '@/features/thumbnails/hooks/use-thumbnails';
 import { UnsplashAttribution } from '@/features/images/components/unsplash-attribution';
 import { useTrackImageDownload } from '@/features/images/hooks/use-images';
 import {
@@ -30,19 +31,19 @@ import {
     unsplashMetadataOf,
     type UnsplashPhoto,
 } from '@/features/images/types';
+import type { MediaItem } from '@/features/media/services/media.service';
+import type { Thumbnail, ThumbnailStatus } from '@/features/thumbnails/types';
 
 /**
- * The picker is loaded on demand (the P05.7 pattern): the dialog, the
- * orientation select and the search machinery are only needed once somebody
- * actually opens it, and the project page has a first-load budget.
+ * The Unsplash dialog is loaded only when someone picks a photo; the project
+ * page has a first-load budget and the library is not the default tab.
  */
 const ImagePicker = dynamic(
     () => import('@/features/images/components/image-picker').then((m) => m.ImagePicker),
-    {
-        ssr: false,
-        loading: () => <Skeleton className="h-8 w-32 rounded-md" />,
-    }
+    { ssr: false, loading: () => <Skeleton className="h-8 w-32 rounded-md" /> }
 );
+
+const MEDIA_SLOTS = [0, 1, 2] as const;
 
 function formatDuration(seconds: number): string {
     const m = Math.floor(seconds / 60);
@@ -50,146 +51,110 @@ function formatDuration(seconds: number): string {
     return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-function LayerCard({
-    title,
+function ThumbnailStatusText({ status }: { status: ThumbnailStatus }) {
+    const t = useTranslations('media');
+    switch (status) {
+        case 'pending':
+            return t('thumbnail.status.pending');
+        case 'generating':
+            return t('thumbnail.status.generating');
+        case 'completed':
+            return t('thumbnail.status.completed');
+        case 'error':
+            return t('thumbnail.status.error');
+    }
+}
+
+function AudioStatusText({ status }: { status: string }) {
+    const t = useTranslations('media');
+    switch (status) {
+        case 'pending':
+            return t('audio.status.pending');
+        case 'analyzing':
+            return t('audio.status.analyzing');
+        case 'completed':
+            return t('audio.status.completed');
+        case 'error':
+            return t('audio.status.error');
+        default:
+            return t('audio.unknown');
+    }
+}
+
+/** Read-only record summary. Playback and generation belong to the Audio tab. */
+function AudioSummary({
+    layer,
     rows,
     projectId,
-    description,
-    anchor,
-    canGenerate = true,
-    hint,
 }: {
-    title: string;
+    layer: AudioAssetType;
     rows: AudioSuggestion[];
     projectId: string;
-    description: string;
-    /** P11.2: the deep-link anchor for this stage panel. */
-    anchor?: string;
-    /** Sound Mail has a dedicated upload/generate flow, not generic regeneration. */
-    canGenerate?: boolean;
-    hint?: string;
 }) {
     const t = useTranslations('media');
-    const tw = useTranslations('workspace');
-    const generate = useGenerateAudio();
-    const update = useUpdateAudioSuggestion();
-    const current = rows.find((a) => a.isCurrent) ?? rows[0];
+    const title =
+        layer === 'narration'
+            ? t('audio.narration')
+            : layer === 'music'
+              ? t('audio.music')
+              : layer === 'sfx'
+                ? t('audio.sfx')
+                : t('audio.soundMail');
+    const current = rows.find((row) => row.isCurrent) ?? rows[0];
 
     return (
-        <Card id={anchor}>
+        <Card id={`audio-${layer}`}>
             <CardHeader className="flex-row items-center justify-between gap-3">
                 <div>
                     <CardTitle className="flex items-center gap-2">
                         <Music className="size-4" aria-hidden="true" /> {title}
                     </CardTitle>
-                    <p className="mt-1 text-xs text-muted-foreground">{description}</p>
-                    {/* P11.4: the server's remaining allowance on the control. */}
                     <GenerationIndicator className="mt-1" />
                 </div>
-                {canGenerate ? (
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        className="h-11"
-                        disabled={generate.isPending}
-                        onClick={() => generate.mutate({ projectId })}
-                    >
-                        <RefreshCw className="me-1 size-4" aria-hidden={generate.isPending} />
-                        {t('regenerate')}
-                    </Button>
-                ) : null}
+                <span className="text-xs text-muted-foreground">
+                    {t('audio.records', { count: rows.length })}
+                </span>
             </CardHeader>
             <CardContent>
-                {hint ? <p className="mb-3 text-xs text-muted-foreground">{hint}</p> : null}
                 {current ? (
-                    <div className="space-y-3">
-                        {current.fileUrl ? (
-                            <>
-                                <audio
-                                    controls
-                                    dir="ltr"
-                                    preload="none"
-                                    src={current.fileUrl}
-                                    className="w-full"
-                                    aria-label={tw('media.playbackAria', { title })}
-                                />
-                                <p className="text-xs text-muted-foreground">
-                                    {t('audio.duration', {
-                                        duration: current.durationSeconds
-                                            ? formatDuration(current.durationSeconds)
-                                            : t('audio.unknown'),
-                                        source: current.source ?? t('audio.generated'),
-                                    })}
-                                </p>
-                                <div className="flex gap-2">
-                                    <Button asChild variant="outline" size="sm" className="h-11">
-                                        <a href={current.fileUrl} download={`audio.${current.format ?? 'mp3'}`} rel="noreferrer">
-                                            <Download className="me-1 size-4" aria-hidden="true" /> {t('download')}
-                                        </a>
-                                    </Button>
-                                </div>
-                            </>
-                        ) : (
-                            <p className="text-sm text-muted-foreground">{t('audio.suggestionsOnly')}</p>
-                        )}
-                        <div className="grid gap-4 border-t border-border/50 pt-3 sm:grid-cols-2">
-                            <div>
-                                <Label htmlFor={`volume-${current.id}`}>
-                                    {t('audio.volume', {
-                                        percent: Math.round((current.volume ?? 1) * 100),
-                                    })}
-                                </Label>
-                                <Input
-                                    id={`volume-${current.id}`}
-                                    type="number"
-                                    inputMode="decimal"
-                                    min={0}
-                                    max={1}
-                                    step={0.1}
-                                    value={current.volume ?? 1}
-                                    onChange={(e) => {
-                                        const value = Number(e.target.value);
-                                        if (Number.isFinite(value) && value >= 0 && value <= 1) {
-                                            update.mutate({ id: current.id, data: { volume: value } });
-                                        }
-                                    }}
-                                    className="mt-2 h-11 text-base"
-                                />
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <input
-                                    id={`enabled-${current.id}`}
-                                    type="checkbox"
-                                    checked={current.enabled ?? true}
-                                    onChange={(e) => update.mutate({ id: current.id, data: { enabled: e.target.checked } })}
-                                    className="size-5"
-                                    aria-label={t('audio.enable', { title })}
-                                />
-                                <Label htmlFor={`enabled-${current.id}`}>{t('audio.enable', { title })}</Label>
-                            </div>
-                        </div>
-                        {rows.filter((a) => a.id !== current.id).map((row) => (
-                            <p key={row.id} className="text-xs text-muted-foreground">
-                                {t('audio.history', {
-                                    title: title.toLowerCase(),
-                                    duration: formatDuration(row.durationSeconds ?? 0),
-                                })}
-                            </p>
-                        ))}
-                    </div>
+                    <p className="text-sm text-muted-foreground">
+                        <AudioStatusText status={current.status} />
+                        {' · '}
+                        {t('audio.duration', {
+                            duration: current.durationSeconds
+                                ? formatDuration(current.durationSeconds)
+                                : t('audio.unknown'),
+                            source: current.fileUrl
+                                ? current.source ?? t('audio.generated')
+                                : t('audio.unknown'),
+                        })}
+                    </p>
                 ) : (
-                    <p className="text-sm text-muted-foreground">{t('audio.empty', { title: title.toLowerCase() })}</p>
+                    <p className="text-sm text-muted-foreground">
+                        {t('audio.empty', { title: title.toLowerCase() })}
+                    </p>
                 )}
+                {!current?.fileUrl && current ? (
+                    <p className="mt-1 text-xs text-muted-foreground">{t('audio.suggestionsOnly')}</p>
+                ) : null}
+                <p className="mt-2 text-xs text-muted-foreground">
+                    {t('audio.manage', { projectId })}
+                </p>
             </CardContent>
         </Card>
     );
+}
+
+function slotOf(item: MediaItem | undefined): number | undefined {
+    const slot = (item?.metadata as { slot?: unknown } | undefined)?.slot;
+    return typeof slot === 'number' ? slot : undefined;
 }
 
 export function MediaWorkspace({ projectId }: { projectId: string }) {
     const t = useTranslations('media');
     const tw = useTranslations('workspace');
     const projects = useProjects({ limit: 100 });
-    const project = projects.data?.data.find((p) => p._id === projectId);
+    const project = projects.data?.data.find((candidate) => candidate._id === projectId);
     const thumbnails = useProjectThumbnails(projectId);
     const media = useProjectMedia(projectId);
     const audio = useProjectAudio(projectId);
@@ -198,8 +163,10 @@ export function MediaWorkspace({ projectId }: { projectId: string }) {
     const createMedia = useCreateMedia(projectId);
     const deleteMedia = useDeleteMedia(projectId);
     const regenThumb = useRegenerateThumbnail();
+    const generateThumb = useGenerateThumbnail();
     const trackDownload = useTrackImageDownload();
     const [imgError, setImgError] = useState<Record<string, boolean>>({});
+    const [reviewId, setReviewId] = useState<string | null>(null);
 
     const loading = thumbnails.isLoading || media.isLoading || audio.isLoading;
     if (loading) {
@@ -211,25 +178,25 @@ export function MediaWorkspace({ projectId }: { projectId: string }) {
         );
     }
 
-    // Documented precedence: Project.thumbnailUrl, else latest completed Thumbnail.
-    const latestThumb = (thumbnails.data ?? [])
-        .filter((t2) => t2.status === 'completed' && t2.imageUrl)
-        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
-    const thumbUrl = project?.thumbnailUrl ?? latestThumb?.imageUrl;
+    // WP4: all server rows are candidates. A highlight is a local review aid;
+    // no backend field accepts a persisted "primary" selection.
+    const candidates = (thumbnails.data ?? [])
+        .filter((row) => !row.isDeleted)
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    const reviewed = candidates.find((row) => row.id === reviewId);
+    const thumbnailUsed = allowance.data?.thumbnail.used ?? 0;
+    const thumbnailLimit = allowance.data?.thumbnail.limit ?? null;
+    const thumbnailAtCap = thumbnailLimit !== null && thumbnailUsed >= thumbnailLimit;
 
-    const bySlot = (slot: number) =>
-        (media.data?.data ?? []).find(
-            (m) => m.category === 'image' && m.metadata && (m.metadata as { slot?: unknown }).slot === slot,
-        );
+    const imageRows = (media.data?.data ?? [])
+        .filter((row) => row.category === 'image' && slotOf(row) !== undefined)
+        .sort((a, b) => (slotOf(a) ?? 0) - (slotOf(b) ?? 0));
+    const imagesUsed = allowance.data?.images.used ?? 0;
+    const imagesLimit = allowance.data?.images.limit ?? null;
+    const imagesAtCap = imagesLimit !== null && imagesUsed >= imagesLimit;
+    const freeSlot = MEDIA_SLOTS.find((slot) => !imageRows.some((row) => slotOf(row) === slot));
 
-    /**
-     * The user picked a photo for this slot.
-     *
-     * A slot that already holds an asset is replaced in place (the siblings
-     * are untouched); an empty slot gets a new asset. Either way the photo's
-     * provenance travels with it, so the credit is always available.
-     */
-    const applyPhoto = (slot: number, item: ReturnType<typeof bySlot>, photo: UnsplashPhoto) => {
+    const applyPhoto = (slot: number, item: MediaItem | undefined, photo: UnsplashPhoto) => {
         const metadata = { ...unsplashMetadataFromPhoto(photo), slot };
         if (item) {
             regenMedia.mutate({
@@ -258,238 +225,273 @@ export function MediaWorkspace({ projectId }: { projectId: string }) {
         });
     };
 
-    // P06.7: narration vs music/SFX are separate panels. Legacy rows (no
-    // assetType) are narration bytes + suggestions in one — they show under
-    // Narration with an upgrade note (regenerate to split them).
-    const narrationRows = (audio.data ?? []).filter((a) => audioLayerOf(a) === 'narration');
-    const musicRows = (audio.data ?? []).filter((a) => audioLayerOf(a) === 'music');
-    const sfxRows = (audio.data ?? []).filter((a) => audioLayerOf(a) === 'sfx');
-    const soundMailRows = (audio.data ?? []).filter((a) => audioLayerOf(a) === 'soundmail');
-    const hasLegacy = (audio.data ?? []).some((a) => a.assetType === undefined);
+    const track = (item: Thumbnail | MediaItem) => {
+        const unsplash = unsplashMetadataOf(item.metadata);
+        if (!unsplash) return;
+        trackDownload.mutate({
+            photoId: unsplash.photoId,
+            downloadLocation: unsplash.downloadLocation,
+        });
+    };
+
+    const audioRows = audio.data ?? [];
+    const grouped = (layer: AudioAssetType) => audioRows.filter((row) => audioLayerOf(row) === layer);
+    const hasLegacy = audioRows.some((row) => row.assetType === undefined);
 
     return (
         <div className="grid gap-6">
             <Card id="thumbnail">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <FileImage className="size-4" aria-hidden="true" /> {t('thumbnail.title')}
-                    </CardTitle>
-                    {/* P11.4: the server's remaining allowance on the control. */}
-                    <GenerationIndicator className="mt-1" />
+                <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <CardTitle className="flex items-center gap-2">
+                            <FileImage className="size-4" aria-hidden="true" /> {t('thumbnail.title')}
+                        </CardTitle>
+                        <GenerationIndicator className="mt-1" />
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            {t('thumbnail.candidates', { count: candidates.length })}
+                        </p>
+                    </div>
+                    <Button
+                        size="sm"
+                        className="h-11"
+                        disabled={thumbnailAtCap || generateThumb.isPending}
+                        onClick={() => generateThumb.mutate({ projectId })}
+                    >
+                        <RefreshCw className="me-1 size-4" aria-hidden={generateThumb.isPending} />
+                        {t('thumbnail.generate')}
+                    </Button>
                 </CardHeader>
                 <CardContent>
-                    {thumbUrl ? (
-                        <div className="space-y-3">
-                            <div className="overflow-hidden rounded-xl border border-border/50">
-                                {imgError.thumbnail ? (
-                                    <p className="p-6 text-sm text-muted-foreground">{t('thumbnail.expired')}</p>
-                                ) : (
-                                    // eslint-disable-next-line @next/next/no-img-element
-                                    <img
-                                        src={thumbUrl}
-                                        alt={t('thumbnail.alt')}
-                                        className="aspect-video w-full object-cover"
-                                        onError={() => setImgError((e) => ({ ...e, thumbnail: true }))}
-                                    />
-                                )}
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                                <Button asChild variant="outline" size="sm" className="h-11">
-                                    <a
-                                        href={thumbUrl}
-                                        download={`thumbnail.png`}
-                                        rel="noreferrer"
-                                        // Downloading the photo IS a download:
-                                        // the guidelines ask for the event.
-                                        onClick={() => {
-                                            const unsplash = unsplashMetadataOf(latestThumb?.metadata);
-                                            if (!unsplash) return;
-                                            trackDownload.mutate({
-                                                photoId: unsplash.photoId,
-                                                downloadLocation: unsplash.downloadLocation,
-                                            });
-                                        }}
+                    {candidates.length ? (
+                        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {candidates.map((candidate, index) => {
+                                const unsplash = unsplashMetadataOf(candidate.metadata);
+                                const url = candidate.imageUrl;
+                                return (
+                                    <li
+                                        key={candidate.id}
+                                        className={
+                                            reviewed?.id === candidate.id
+                                                ? 'space-y-2 rounded-xl border border-primary p-3'
+                                                : 'space-y-2 rounded-xl border border-border/50 p-3'
+                                        }
                                     >
-                                        <Download className="me-1 size-4" aria-hidden="true" /> {t('download')}
-                                    </a>
-                                </Button>
-                                {latestThumb && (
-                                    <>
-                                        <ImagePicker
-                                            selected={unsplashMetadataOf(latestThumb.metadata)}
-                                            triggerLabel={t('thumbnail.replace')}
-                                            orientation="landscape"
-                                            onSelect={(photo) =>
-                                                regenThumb.mutate({ id: latestThumb.id, image: photo })
-                                            }
-                                        />
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            className="h-11"
-                                            disabled={regenThumb.isPending}
-                                            onClick={() => regenThumb.mutate({ id: latestThumb.id })}
-                                        >
-                                            <RefreshCw className="me-1 size-4" aria-hidden={regenThumb.isPending} /> {t('regenerate')}
-                                        </Button>
-                                    </>
-                                )}
-                            </div>
-                            {latestThumb && unsplashMetadataOf(latestThumb.metadata) && (
-                                <UnsplashAttribution photo={unsplashMetadataOf(latestThumb.metadata)!} />
-                            )}
-                            {allowance.data?.thumbnail && (
-                                <p className="text-xs text-muted-foreground">
-                                    {t('thumbnail.usage', {
-                                        used: allowance.data.thumbnail.used,
-                                        limit: allowance.data.thumbnail.limit ?? '∞',
-                                    })}
-                                    {allowance.data.thumbnail.limit !== null && allowance.data.thumbnail.used >= allowance.data.thumbnail.limit
-                                        ? ` ${t('thumbnail.atLimit')}`
-                                        : ''}
-                                </p>
-                            )}
-                        </div>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                                                {t('gallery.imageAlt', { n: index + 1 })}
+                                            </span>
+                                            <span className="text-xs text-muted-foreground">
+                                                <ThumbnailStatusText status={candidate.status} />
+                                            </span>
+                                        </div>
+                                        {url ? (
+                                            imgError[candidate.id] ? (
+                                                <p className="p-4 text-sm text-muted-foreground">
+                                                    {t('thumbnail.expired')}
+                                                </p>
+                                            ) : (
+                                                // eslint-disable-next-line @next/next/no-img-element
+                                                <img
+                                                    src={url}
+                                                    alt={t('thumbnail.alt')}
+                                                    className="aspect-video w-full rounded-lg object-cover"
+                                                    onError={() =>
+                                                        setImgError((state) => ({ ...state, [candidate.id]: true }))
+                                                    }
+                                                />
+                                            )
+                                        ) : (
+                                            <div className="aspect-video rounded-lg bg-muted" aria-hidden="true" />
+                                        )}
+                                        <p className="text-xs text-muted-foreground">
+                                            {t('thumbnail.dimensions', {
+                                                width: candidate.dimensions?.width ?? 0,
+                                                height: candidate.dimensions?.height ?? 0,
+                                            })}
+                                        </p>
+                                        {unsplash ? <UnsplashAttribution photo={unsplash} /> : null}
+                                        <div className="flex flex-wrap gap-2">
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                className="h-11"
+                                                aria-pressed={reviewed?.id === candidate.id}
+                                                onClick={() => setReviewId(candidate.id)}
+                                            >
+                                                {t('thumbnail.review')}
+                                            </Button>
+                                            {url ? (
+                                                <Button asChild size="sm" variant="ghost" className="h-11">
+                                                    <a
+                                                        href={url}
+                                                        download="thumbnail.png"
+                                                        rel="noreferrer"
+                                                        onClick={() => track(candidate)}
+                                                    >
+                                                        <Download className="me-1 size-4" aria-hidden="true" />
+                                                        {t('download')}
+                                                    </a>
+                                                </Button>
+                                            ) : null}
+                                            <ImagePicker
+                                                selected={unsplash}
+                                                triggerLabel={t('thumbnail.replace')}
+                                                orientation="landscape"
+                                                onSelect={(photo) =>
+                                                    regenThumb.mutate({ id: candidate.id, image: photo })
+                                                }
+                                            />
+                                            <Button
+                                                size="sm"
+                                                variant="ghost"
+                                                className="h-11"
+                                                disabled={regenThumb.isPending}
+                                                onClick={() => regenThumb.mutate({ id: candidate.id })}
+                                            >
+                                                <RefreshCw className="me-1 size-4" aria-hidden={regenThumb.isPending} />
+                                                {t('regenerate')}
+                                            </Button>
+                                        </div>
+                                        {reviewed?.id === candidate.id ? (
+                                            <p role="status" className="text-xs font-semibold">
+                                                {t('thumbnail.reviewSelected')}
+                                            </p>
+                                        ) : null}
+                                    </li>
+                                );
+                            })}
+                        </ul>
                     ) : (
                         <p className="text-sm text-muted-foreground">{t('thumbnail.empty')}</p>
                     )}
+                    {reviewed ? (
+                        <p role="note" className="mt-3 text-xs text-muted-foreground">
+                            {t('thumbnail.primaryBlocked')}
+                        </p>
+                    ) : null}
+                    {project?.thumbnailUrl ? (
+                        <p role="note" className="mt-1 text-xs text-muted-foreground">
+                            {t('thumbnail.projectCover')}
+                        </p>
+                    ) : null}
+                    {allowance.data?.thumbnail ? (
+                        <p className="mt-3 text-xs text-muted-foreground">
+                            {t('thumbnail.usage', { used: thumbnailUsed, limit: thumbnailLimit ?? '∞' })}
+                            {thumbnailAtCap ? ` ${t('thumbnail.atLimit')}` : ''}
+                        </p>
+                    ) : null}
                 </CardContent>
             </Card>
 
             <Card id="gallery">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <FileImage className="size-4" aria-hidden="true" /> {t('gallery.title')}
-                    </CardTitle>
+                <CardHeader className="flex-row items-center justify-between gap-3">
+                    <div>
+                        <CardTitle className="flex items-center gap-2">
+                            <FileImage className="size-4" aria-hidden="true" /> {t('gallery.title')}
+                        </CardTitle>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            {t('gallery.count', { count: imageRows.length })}
+                        </p>
+                    </div>
+                    {imagesAtCap || freeSlot === undefined ? null : (
+                        <ImagePicker
+                            selected={undefined}
+                            triggerLabel={t('gallery.pick')}
+                            orientation="squarish"
+                            onSelect={(photo) => applyPhoto(freeSlot, undefined, photo)}
+                        />
+                    )}
                 </CardHeader>
                 <CardContent>
-                    <div className="grid gap-4 sm:grid-cols-3">
-                        {[0, 1, 2].map((slot) => {
-                            const item = bySlot(slot);
-                            const key = `slot-${slot}`;
-                            const imagesAtCap =
-                                allowance.data?.images.limit !== null &&
-                                allowance.data?.images.limit !== undefined &&
-                                allowance.data.images.used >= allowance.data.images.limit;
-                            const sceneRef =
-                                item?.metadata &&
-                                typeof (item.metadata as { sceneRef?: unknown }).sceneRef === 'string'
-                                    ? String((item.metadata as { sceneRef: string }).sceneRef)
-                                    : undefined;
-                            const unsplash = unsplashMetadataOf(item?.metadata);
-                            return (
-                                <div key={key} className="space-y-2">
-                                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                                        {t('gallery.slot', { n: slot + 1 })}
-                                    </p>
-                                    <div className="overflow-hidden rounded-xl border border-border/50">
-                                        {item?.fileUrl ? (
-                                            imgError[key] ? (
-                                                <p className="p-4 text-sm text-muted-foreground">{t('gallery.expired')}</p>
-                                            ) : (
+                    {imageRows.length ? (
+                        <ul className="flex snap-x gap-4 overflow-x-auto pb-2">
+                            {imageRows.map((item) => {
+                                const slot = slotOf(item) ?? 0;
+                                const key = `slot-${slot}`;
+                                const unsplash = unsplashMetadataOf(item.metadata);
+                                const sceneRef =
+                                    typeof (item.metadata as { sceneRef?: unknown } | undefined)?.sceneRef === 'string'
+                                        ? String((item.metadata as { sceneRef: string }).sceneRef)
+                                        : undefined;
+                                return (
+                                    <li key={item._id} className="w-56 shrink-0 snap-start space-y-2">
+                                        <div className="overflow-hidden rounded-xl border border-border/50">
+                                            {item.fileUrl && !imgError[key] ? (
                                                 // eslint-disable-next-line @next/next/no-img-element
                                                 <img
                                                     src={item.fileUrl}
                                                     alt={unsplash?.altDescription || t('gallery.imageAlt', { n: slot + 1 })}
                                                     className="aspect-square w-full object-cover"
-                                                    onError={() => setImgError((e) => ({ ...e, [key]: true }))}
+                                                    onError={() =>
+                                                        setImgError((state) => ({ ...state, [key]: true }))
+                                                    }
                                                 />
-                                            )
-                                        ) : (
-                                            <p className="flex aspect-square items-center justify-center text-sm text-muted-foreground">
-                                                {t('gallery.empty')}
-                                            </p>
-                                        )}
-                                    </div>
-                                    {/* The credit the Unsplash guidelines require. */}
-                                    {unsplash && <UnsplashAttribution photo={unsplash} />}
-                                    {sceneRef && (
+                                            ) : (
+                                                <p className="flex aspect-square items-center justify-center p-4 text-sm text-muted-foreground">
+                                                    {t('gallery.expired')}
+                                                </p>
+                                            )}
+                                        </div>
                                         <p className="text-xs text-muted-foreground">
-                                            {t('gallery.scene', { ref: sceneRef })}
+                                            {t('gallery.slot', { n: slot + 1 })}
+                                            {item.width && item.height
+                                                ? ` · ${t('gallery.dimensions', { width: item.width, height: item.height })}`
+                                                : ''}
                                         </p>
-                                    )}
-                                    <div className="flex flex-wrap gap-2">
-                                        <ImagePicker
-                                            selected={unsplash}
-                                            triggerLabel={item ? t('gallery.replace') : t('gallery.pick')}
-                                            orientation="squarish"
-                                            onSelect={(photo) => applyPhoto(slot, item, photo)}
-                                            onClear={item ? () => deleteMedia.mutate(item._id) : undefined}
-                                        />
-                                        {item?.fileUrl && (
-                                            <Button asChild variant="ghost" size="sm" className="h-11">
-                                                <a
-                                                    href={item.fileUrl}
-                                                    download={`image-${slot + 1}.jpg`}
-                                                    rel="noreferrer"
-                                                    // Downloading the photo IS a
-                                                    // download: the guidelines ask
-                                                    // for the event to be recorded.
-                                                    onClick={() => {
-                                                        if (!unsplash) return;
-                                                        trackDownload.mutate({
-                                                            photoId: unsplash.photoId,
-                                                            downloadLocation: unsplash.downloadLocation,
-                                                        });
-                                                    }}
-                                                >
-                                                    <Download className="me-1 size-4" aria-hidden="true" /> {t('download')}
-                                                </a>
-                                            </Button>
-                                        )}
-                                    </div>
-                                    <p className="text-xs text-muted-foreground">
-                                        {imagesAtCap
-                                            ? t('gallery.atLimit', {
-                                                used: allowance.data?.images.used ?? 0,
-                                                limit: allowance.data?.images.limit ?? 0,
-                                            })
-                                            : t('gallery.usage', {
-                                                used: allowance.data?.images.used ?? 0,
-                                                limit: allowance.data?.images.limit ?? '∞',
-                                            })}
-                                    </p>
-                                </div>
-                            );
-                        })}
-                    </div>
+                                        {sceneRef ? (
+                                            <p className="text-xs text-muted-foreground">
+                                                {t('gallery.scene', { ref: sceneRef })}
+                                            </p>
+                                        ) : null}
+                                        {unsplash ? <UnsplashAttribution photo={unsplash} /> : null}
+                                        <div className="flex flex-wrap gap-2">
+                                            <ImagePicker
+                                                selected={unsplash}
+                                                triggerLabel={t('gallery.replace')}
+                                                orientation="squarish"
+                                                onSelect={(photo) => applyPhoto(slot, item, photo)}
+                                                onClear={() => deleteMedia.mutate(item._id)}
+                                            />
+                                            {item.fileUrl ? (
+                                                <Button asChild size="sm" variant="ghost" className="h-11">
+                                                    <a
+                                                        href={item.fileUrl}
+                                                        download={`image-${slot + 1}.jpg`}
+                                                        rel="noreferrer"
+                                                        onClick={() => track(item)}
+                                                    >
+                                                        <Download className="me-1 size-4" aria-hidden="true" />
+                                                        {t('download')}
+                                                    </a>
+                                                </Button>
+                                            ) : null}
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    ) : (
+                        <p className="text-sm text-muted-foreground">{t('gallery.emptyGallery')}</p>
+                    )}
+                    {allowance.data?.images ? (
+                        <p className="mt-3 text-xs text-muted-foreground">
+                            {imagesAtCap
+                                ? t('gallery.atLimit', { used: imagesUsed, limit: imagesLimit ?? 0 })
+                                : t('gallery.usage', { used: imagesUsed, limit: imagesLimit ?? '∞' })}
+                        </p>
+                    ) : null}
                 </CardContent>
             </Card>
 
-            <LayerCard
-                title={t('audio.narration')}
-                rows={narrationRows}
-                projectId={projectId}
-                description={t('audio.narrationDescription')}
-                anchor="narration"
-            />
-            {hasLegacy && narrationRows.length > 0 && (
+            <AudioSummary layer="narration" rows={grouped('narration')} projectId={projectId} />
+            <AudioSummary layer="music" rows={grouped('music')} projectId={projectId} />
+            <AudioSummary layer="sfx" rows={grouped('sfx')} projectId={projectId} />
+            <AudioSummary layer="soundmail" rows={grouped('soundmail')} projectId={projectId} />
+            {hasLegacy ? (
                 <p role="note" className="text-sm text-muted-foreground">
                     {t('audio.legacyNote')}
                 </p>
-            )}
-            <LayerCard
-                title={t('audio.music')}
-                rows={musicRows}
-                projectId={projectId}
-                description={t('audio.musicDescription')}
-            />
-            <LayerCard
-                title={t('audio.sfx')}
-                rows={sfxRows}
-                projectId={projectId}
-                description={t('audio.sfxDescription')}
-                anchor="effects"
-            />
-            <LayerCard
-                title={t('audio.soundMail')}
-                rows={soundMailRows}
-                projectId={projectId}
-                description={t('audio.soundMailDescription')}
-                anchor="sound-mail"
-                canGenerate={false}
-                hint={t('audio.soundMailHint')}
-            />
+            ) : null}
         </div>
     );
 }

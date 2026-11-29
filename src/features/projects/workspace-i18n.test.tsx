@@ -50,6 +50,9 @@ vi.mock('@/features/audio/hooks/use-audio', () => ({
     useProjectAudio: () => mocks.audio,
     useGenerateAudio: () => ({ mutate: vi.fn(), isPending: false }),
 }));
+vi.mock('@/features/advertisements/hooks/use-advertisements', () => ({
+    useProjectVideo: () => ({ data: null, isLoading: false }),
+}));
 vi.mock('@/features/seo/hooks/use-seo', () => ({
     useProjectSEO: () => ({ data: null, isLoading: false }),
     useGenerateSEO: () => ({ mutate: vi.fn(), isPending: false }),
@@ -125,7 +128,9 @@ describe('AR-031 the workspace surface in Arabic', () => {
     it('the tabs and the not-found state speak Arabic', () => {
         renderArabic(<WorkspaceTabs projectId="p1" role="owner" tab="assets" onTabChange={vi.fn()} />);
         expect(screen.getByRole('tab', { name: 'الأصول' })).toBeVisible();
-        expect(screen.getByRole('tab', { name: 'الوسائط' })).toBeVisible();
+        expect(screen.getByRole('tab', { name: 'المحتوى' })).toBeVisible();
+        expect(screen.getByRole('tab', { name: 'مكتبة الوسائط' })).toBeVisible();
+        expect(screen.getByRole('tab', { name: 'الصوتيات' })).toBeVisible();
         expect(screen.getByRole('tab', { name: 'النشاط' })).toBeVisible();
         cleanup();
 

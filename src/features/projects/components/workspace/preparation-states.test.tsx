@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 
 import { render, renderArabic } from '../../../../../tests/helpers/workspace-intl';
 import {
@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
     preparation: vi.fn(),
     refetch: vi.fn(),
     retry: vi.fn(),
-    generate: vi.fn(async () => undefined),
+    generate: vi.fn(async (): Promise<unknown> => undefined),
     push: vi.fn(),
 }));
 
@@ -173,5 +173,26 @@ describe('content preparation UI states', () => {
         expect(
             screen.getByText('AI voiceover is gated; the other resources are ready.')
         ).toBeVisible();
+    });
+
+    it('opens the standalone advertisement after generation instead of the removed workspace tab', async () => {
+        mocks.preparation.mockReturnValue({
+            isLoading: false,
+            isFetching: false,
+            isError: false,
+            data: state(),
+            refetch: mocks.refetch,
+        });
+        mocks.generate.mockResolvedValueOnce({
+            detail: { advertisement: { id: 'ad-1' } },
+        });
+
+        render(<GenerateAnimationVideoButton projectId="project-1" />);
+        fireEvent.click(screen.getByRole('button', { name: 'Generate Animation Video' }));
+
+        await waitFor(() => {
+            expect(mocks.push).toHaveBeenCalledWith('/advertisements/ad-1');
+        });
+        expect(mocks.push).not.toHaveBeenCalledWith('/projects/project-1?tab=video');
     });
 });

@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
+/**
+ * AR-033 / WP4 — the Media destination keeps real audio records readable,
+ * but playback, volume and generation are owned by the Audio destination.
+ */
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -9,9 +13,6 @@ import enMedia from '../../../../../messages/en/media.json';
 
 const mocks = vi.hoisted(() => ({
     audio: [] as Array<Record<string, unknown>>,
-    update: vi.fn(),
-    generate: vi.fn(),
-    setGenerate: vi.fn(),
     createMedia: vi.fn(),
     deleteMedia: vi.fn(),
     regenerateMedia: vi.fn(),
@@ -30,31 +31,16 @@ vi.mock('@/features/media/hooks/use-media', () => ({
 vi.mock('@/features/thumbnails/hooks/use-thumbnails', () => ({
     useProjectThumbnails: () => ({ data: [], isLoading: false }),
     useRegenerateThumbnail: () => ({ mutate: vi.fn(), isPending: false }),
+    useGenerateThumbnail: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 vi.mock('@/features/audio/hooks/use-audio', () => ({
     useProjectAudio: () => ({ data: mocks.audio, isLoading: false }),
-    useGenerateAudio: () => ({ mutate: mocks.setGenerate, isPending: false }),
-    useUpdateAudioSuggestion: () => ({ mutate: mocks.update, isPending: false }),
 }));
-// P11.4: the generation indicator on the layer/thumbnail controls reads the
-// server's quota + credit position.
 vi.mock('@/features/billing/hooks/use-billing', () => ({
-    useBillingSummary: () => ({
-        data: {
-            usage: [{ feature: 'ai.generation', used: 2, limit: 50, remaining: 48 }],
-            quota: { 'ai.generation': 50 },
-        },
-    }),
-    useCredits: () => ({
-        data: { balance: 120, held: 0, period: '2026-11', resetAt: null, plan: 'pro' },
-        isLoading: false,
-        error: null,
-        refetch: vi.fn(),
-    }),
+    useBillingSummary: () => ({ data: undefined }),
+    useCredits: () => ({ data: undefined, isLoading: false, error: null, refetch: vi.fn() }),
 }));
 
-// The workspace reads its copy from the catalog (AR-011), so the suite
-// renders it inside the same providers the app uses.
 const renderWorkspace = () =>
     render(
         <NextIntlClientProvider locale="en" messages={{ media: enMedia }}>
@@ -68,19 +54,30 @@ const row = (overrides: object = {}) =>
     ({
         id: 'a1',
         projectId: 'p1',
+        userId: 'u1',
         assetType: 'narration',
+        mood: 'neutral',
+        musicType: '',
+        tracks: [],
+        sfxSuggestions: [],
+        timelinePlacements: [],
+        analysisConfidence: 1,
+        status: 'completed',
         fileUrl: 'https://dashscope-intl.aliyuncs.com/n.mp3',
         durationSeconds: 30,
         format: 'mp3',
         source: 'generated',
         isCurrent: true,
+        isDeleted: false,
         volume: 1,
         enabled: true,
+        createdAt: '2026-11-28T00:00:00.000Z',
+        updatedAt: '2026-11-28T00:00:00.000Z',
         ...overrides,
     }) as never;
 
-describe('MediaWorkspace audio layers (P06.7)', () => {
-    it('splits narration / music / sfx into separate panels', () => {
+describe('MediaWorkspace audio records (WP4)', () => {
+    it('splits narration / music / sfx into separate read-only panels', () => {
         mocks.audio = [
             row({ id: 'n1', assetType: 'narration' }),
             row({ id: 'm1', assetType: 'music', fileUrl: undefined }),
@@ -90,9 +87,10 @@ describe('MediaWorkspace audio layers (P06.7)', () => {
         expect(screen.getByText('Narration')).toBeTruthy();
         expect(screen.getByText('Music')).toBeTruthy();
         expect(screen.getByText('Sound effects')).toBeTruthy();
-        expect(screen.getAllByLabelText(/Volume/).length).toBe(3);
-        // Regenerate exists per panel.
-        expect(screen.getAllByRole('button', { name: /Regenerate/i }).length).toBe(3);
+        expect(screen.getAllByText('1 record(s)')).toHaveLength(3);
+        expect(screen.queryByLabelText(/Volume/)).toBeNull();
+        expect(screen.queryByLabelText(/Enable/)).toBeNull();
+        expect(screen.getAllByText('Playback and generation live in Audio.')).toHaveLength(4);
         mocks.audio = [];
     });
 
@@ -100,20 +98,16 @@ describe('MediaWorkspace audio layers (P06.7)', () => {
         mocks.audio = [row({ id: 'legacy1', assetType: undefined })];
         renderWorkspace();
         expect(screen.getByText('Narration')).toBeTruthy();
-        expect(screen.getByText(/regenerate to split them/)).toBeTruthy();
+        expect(screen.getByText(/regenerating in Audio splits it/)).toBeTruthy();
         mocks.audio = [];
     });
 
-    it('volume + enable persist via update (P06.4)', () => {
+    it('does not duplicate audio players or generation buttons in Media', () => {
         mocks.audio = [row({ id: 'n1' })];
-        renderWorkspace();
-        const volume = screen.getByLabelText('Volume (100%)');
-        fireEvent.change(volume, { target: { value: '0.5' } });
-        expect(mocks.update).toHaveBeenCalledWith({ id: 'n1', data: { volume: 0.5 } });
-        const toggle = screen.getByLabelText('Enable Narration');
-        fireEvent.click(toggle);
-        expect(mocks.update).toHaveBeenCalledWith({ id: 'n1', data: { enabled: false } });
+        const { container } = renderWorkspace();
+        expect(container.querySelector('audio')).toBeNull();
+        expect(screen.queryByRole('button', { name: /Regenerate$/ })).toBeNull();
+        expect(screen.getByRole('button', { name: 'Generate concept' })).toBeTruthy();
         mocks.audio = [];
-        mocks.update.mockClear();
     });
 });

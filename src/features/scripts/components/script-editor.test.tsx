@@ -53,8 +53,8 @@ describe('ScriptEditor (P05.7)', () => {
         expect(screen.getAllByLabelText('Visual direction').length).toBe(2);
         expect(screen.getAllByLabelText('Transition').length).toBe(2);
         expect(screen.getAllByLabelText('Section title').length).toBe(2);
-        // Asset links stay read-only with the P06/P07 note.
-        expect(screen.getAllByText(/P06\/P07/).length).toBeGreaterThan(0);
+        // Asset links stay read-only; media is managed in its own destination.
+        expect(screen.getAllByText(/manage media in Media Library/i).length).toBeGreaterThan(0);
         mocks.script = undefined;
     });
 

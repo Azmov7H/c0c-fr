@@ -17,7 +17,7 @@ import type { ProjectRole } from '../../types';
 import { WorkspaceHeader } from './workspace-header';
 import { WorkspaceNotFound } from './workspace-not-found';
 import { WorkspaceSkeleton } from './workspace-skeleton';
-import { isWorkspaceTab, WorkspaceTabs, type WorkspaceTab } from './workspace-tabs';
+import { resolveWorkspaceTab, WorkspaceTabs, type WorkspaceTab } from './workspace-tabs';
 
 const isMissingProject = (error: unknown): boolean =>
     error instanceof ApiError &&
@@ -38,7 +38,17 @@ export function ProjectWorkspace() {
     const members = useProjectMembers(projectId);
 
     const requestedTab = searchParams.get('tab');
-    const tab: WorkspaceTab = isWorkspaceTab(requestedTab) ? requestedTab : 'assets';
+    const tab: WorkspaceTab = resolveWorkspaceTab(requestedTab);
+
+    useEffect(() => {
+        // The removed Video tab used to own the workspace's generated
+        // composition. Rewrite old links to the review destination while
+        // preserving project context and any stage parameter.
+        if (requestedTab !== 'video') return;
+        const query = new URLSearchParams(searchParams.toString());
+        query.set('tab', 'preview');
+        router.replace(`${pathname}?${query.toString()}`, { scroll: false });
+    }, [pathname, requestedTab, router, searchParams]);
 
     useEffect(() => {
         if (project.data) setBreadcrumb(projectId, project.data.title);
