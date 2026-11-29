@@ -1,16 +1,9 @@
-import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { redirect } from 'next/navigation';
 
-import { ThumbnailStudio } from '@/features/thumbnails/components/thumbnail-studio';
-
-export async function generateMetadata(): Promise<Metadata> {
-    const t = await getTranslations('thumbnails');
-    return {
-        title: t('page.title'),
-        description: t('page.description'),
-    };
-}
-
+// The standalone Thumbnail Studio only faked a render and showed
+// /placeholder.png (a 404) while implying a thumbnail had been made.
+// Thumbnails are generated per project (project > Media tab), so send the
+// legacy URL to /projects, the same way the legacy /media URL used to.
 export default function ThumbnailsPage() {
-    return <ThumbnailStudio />;
+    redirect('/projects');
 }
