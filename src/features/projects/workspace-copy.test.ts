@@ -359,7 +359,9 @@ const FLOOR = {
         "script": "Script",
         "images": "Images",
         "audio": "Audio",
-        "media": "Media + script"
+        "media": "Media + script",
+        "video": "Video",
+        "seo": "SEO analysis"
       }
     },
     "collab": {

@@ -210,8 +210,20 @@ export interface RenderJob {
     output: {
         mp4Url?: string;
         posterUrl?: string;
+        sizeBytes?: number;
         durationSec?: number;
-        bytes?: number;
+        width?: number;
+        height?: number;
+        fps?: number;
+        verification?: {
+            source: 'cloudinary';
+            codec: string;
+            localSha256: string;
+            remoteSha256: string;
+            finalUrl: string;
+            frameSamples: Array<{ timeSec: number; sha256: string }>;
+            remoteBytes: number;
+        };
     } | null;
     error: { code?: string; message?: string; retryable?: boolean } | null;
     cancelRequested: boolean;

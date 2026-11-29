@@ -195,6 +195,10 @@ export function exportScopeLabel(t: WorkspaceTranslator, scope: ExportScope): st
             return t('export.scopes.audio');
         case 'media':
             return t('export.scopes.media');
+        case 'video':
+            return t('export.scopes.video');
+        case 'seo':
+            return t('export.scopes.seo');
     }
 }
 

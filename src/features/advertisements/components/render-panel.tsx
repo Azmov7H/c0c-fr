@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Download, Loader2, OctagonX, Video } from 'lucide-react';
 
@@ -28,8 +28,73 @@ import {
 } from '../hooks/use-advertisements';
 import { renderPollIntervalMs, isActiveRenderStatus } from '../lib/render-status';
 import { renderStatusLabel } from '../lib/labels';
+import { advertisementsService } from '../services/advertisements.service';
 import type { AdvertisementDetail } from '../types';
 import { GateError } from './gate-error';
+
+/**
+ * The MP4 lives behind the authenticated download route, so playback uses the
+ * same blob fetch as the download button — never a bare Cloudinary URL.
+ */
+function FinalVideoPlayer({
+    id,
+    mp4Url,
+}: {
+    id: string;
+    mp4Url: string | null | undefined;
+}) {
+    const t = useTranslations('advertisements');
+    // Track the URL each result belongs to so a changed MP4 cannot briefly show
+    // the previous blob. Resetting is derived from `mp4Url`, never a synchronous
+    // setState in the effect body.
+    const [loaded, setLoaded] = useState<{ url: string; src: string } | null>(null);
+    const [failedUrl, setFailedUrl] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!mp4Url) return;
+        let cancelled = false;
+        let objectUrl: string | null = null;
+        void advertisementsService
+            .download(id)
+            .then(({ blob }) => {
+                if (cancelled) return;
+                objectUrl = URL.createObjectURL(blob);
+                setLoaded({ url: mp4Url, src: objectUrl });
+            })
+            .catch(() => {
+                if (!cancelled) setFailedUrl(mp4Url);
+            });
+        return () => {
+            cancelled = true;
+            if (objectUrl) URL.revokeObjectURL(objectUrl);
+        };
+    }, [id, mp4Url]);
+
+    if (!mp4Url) return null;
+    if (failedUrl === mp4Url) {
+        return (
+            <Alert variant="destructive">
+                <AlertDescription>{t('render.playerError')}</AlertDescription>
+            </Alert>
+        );
+    }
+    if (loaded?.url !== mp4Url) {
+        return (
+            <p className="text-xs text-muted-foreground" role="status">
+                {t('render.playerLoading')}
+            </p>
+        );
+    }
+    return (
+        <video
+            className="w-full rounded-lg border border-border/60 bg-black"
+            controls
+            preload="metadata"
+            src={loaded.src}
+            aria-label={t('render.player')}
+        />
+    );
+}
 
 export function RenderPanel({
     detail,
@@ -187,6 +252,10 @@ export function RenderPanel({
                         {job.status === 'completed' ? (
                             <div className="space-y-3">
                                 <p className="text-sm">{t('render.completed')}</p>
+                                <FinalVideoPlayer
+                                    id={id}
+                                    mp4Url={job.output?.mp4Url ?? detail.advertisement.mp4Url}
+                                />
                                 <Button
                                     size="sm"
                                     disabled={download.isPending}

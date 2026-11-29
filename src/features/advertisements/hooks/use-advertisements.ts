@@ -72,9 +72,15 @@ export function useProjectPreparation(projectId: string) {
         queryKey: advertisementKeys.preparation(projectId),
         queryFn: () => advertisementsService.getProjectPreparation(projectId),
         enabled: !!projectId,
-        // The worker emits preparation:updated; polling only covers a missed socket.
+        // The worker emits preparation:updated; polling only covers a missed
+        // socket while work can still change. Terminal failed/skipped packages
+        // stay quiet until the user retries a resource.
         refetchInterval: (query) =>
-            query.state.data?.contentPackageReady === false ? 5_000 : false,
+            query.state.data?.resources?.some((resource) =>
+                ['pending', 'queued', 'processing'].includes(resource.status)
+            )
+                ? 5_000
+                : false,
     });
 }
 

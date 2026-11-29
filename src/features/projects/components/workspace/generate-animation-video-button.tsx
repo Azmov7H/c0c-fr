@@ -20,6 +20,7 @@ export function GenerateAnimationVideoButton({ projectId }: { projectId: string 
     const t = useTranslations('advertisements');
     const preparation = useProjectPreparation(projectId);
     const generateAnimation = useGenerateAnimationVideo(projectId);
+    const resources = preparation.data?.resources ?? [];
     const packageReady = preparation.data?.contentPackageReady === true;
 
     const generate = async () => {
@@ -28,18 +29,47 @@ export function GenerateAnimationVideoButton({ projectId }: { projectId: string 
         router.push(`/projects/${projectId}?tab=video`);
     };
 
+    let preparationState: string | null = null;
+    if (preparation.isError) preparationState = t('workspace.preparationLoadFailed');
+    else if (resources.some((resource) => resource.status === 'failed')) {
+        preparationState = t('workspace.preparationFailed');
+    } else if (
+        packageReady &&
+        resources.some((resource) => resource.errorCode === 'AI_VOICE_GATED')
+    ) {
+        preparationState = t('workspace.preparationGated');
+    } else if (preparation.isLoading) preparationState = t('workspace.preparationLoading');
+    else if (!packageReady) preparationState = t('workspace.preparationPending');
+
+    const stateRole =
+        preparation.isError || preparationState === t('workspace.preparationFailed')
+            ? 'alert'
+            : 'status';
+
     return (
-        <Button
-            className="h-11"
-            disabled={!packageReady || preparation.isLoading || generateAnimation.isPending}
-            onClick={() => void generate()}
-        >
-            {generateAnimation.isPending ? (
-                <Loader2 className="me-2 size-4 animate-spin" aria-hidden="true" />
-            ) : (
-                <Clapperboard className="me-2 size-4" aria-hidden="true" />
-            )}
-            {generateAnimation.isPending ? t('workspace.generating') : t('workspace.generate')}
-        </Button>
+        <>
+            <Button
+                className="h-11"
+                aria-describedby={preparationState ? 'generate-preparation-state' : undefined}
+                disabled={!packageReady || preparation.isLoading || generateAnimation.isPending}
+                onClick={() => void generate()}
+            >
+                {generateAnimation.isPending ? (
+                    <Loader2 className="me-2 size-4 animate-spin" aria-hidden="true" />
+                ) : (
+                    <Clapperboard className="me-2 size-4" aria-hidden="true" />
+                )}
+                {generateAnimation.isPending ? t('workspace.generating') : t('workspace.generate')}
+            </Button>
+            {preparationState ? (
+                <span
+                    id="generate-preparation-state"
+                    className="max-w-40 text-xs text-muted-foreground"
+                    role={stateRole}
+                >
+                    {preparationState}
+                </span>
+            ) : null}
+        </>
     );
 }
