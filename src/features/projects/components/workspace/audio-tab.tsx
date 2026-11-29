@@ -8,7 +8,6 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { SoundMailPanel } from '@/features/audio/components/sound-mail-panel';
 import { useProjectAudio } from '@/features/audio/hooks/use-audio';
 import { audioLayerOf, type AudioAssetType } from '@/features/audio/types';
 import { useProjectVideo } from '@/features/advertisements/hooks/use-advertisements';
@@ -171,8 +170,6 @@ export function AudioTab({ projectId, role }: { projectId: string; role: Project
                     </ul>
                 </section>
             ) : null}
-
-            {canEdit ? <SoundMailPanel projectId={projectId} /> : null}
 
             <div id="effects" className="grid gap-3 sm:grid-cols-2">
                 {(['narration', 'music', 'sfx', 'soundmail'] as const).map((layer) => (
