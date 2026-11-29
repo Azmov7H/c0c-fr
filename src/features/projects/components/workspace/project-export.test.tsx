@@ -65,12 +65,12 @@ const record = (overrides: Partial<ExportRecordView> = {}): ExportRecordView => 
     ...overrides,
 });
 
-function renderExport() {
+function renderExport(locale: 'en' | 'ar' = 'en') {
     const client = new QueryClient({
         defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     });
     return render(
-        <WorkspaceIntlProvider>
+        <WorkspaceIntlProvider locale={locale}>
             <QueryClientProvider client={client}>
                 <ProjectExport projectId="project-1" title="My Project" />
             </QueryClientProvider>
@@ -163,6 +163,20 @@ describe('project export', () => {
         expect(screen.getByText('Completed')).toBeTruthy();
         expect(screen.getByText('Failed')).toBeTruthy();
         expect(screen.getByText(/cancelled — nothing was charged/i)).toBeTruthy();
+    });
+
+    it('localizes export-history scopes using the workspace catalog', async () => {
+        mocks.history.mockResolvedValue({
+            records: [record({ scope: 'seo' })],
+            meta: { page: 1, limit: 10, total: 1 },
+        });
+
+        renderExport('ar');
+
+        expect(await screen.findByText('سجل التصدير', {}, { timeout: 5000 })).toBeTruthy();
+        // Once in the scope selector, once in the localized history row.
+        expect(screen.getAllByText('تحليل مُحسّنات محرّكات البحث')).toHaveLength(2);
+        expect(screen.queryByText('seo')).toBeNull();
     });
 
     it('surfaces a refused export as a message, not a crash', async () => {

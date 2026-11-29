@@ -9,11 +9,15 @@ import { detailFixture, renderJobFixture } from '../../../../tests/helpers/adver
 import { RenderPanel } from './render-panel';
 
 const MP4_URL = 'https://res.cloudinary.com/example/video/upload/v1/ad-job-1.mp4';
+const MP4_URL_2 = 'https://res.cloudinary.com/example/video/upload/v1/ad-job-2.mp4';
 
 const mocks = vi.hoisted(() => ({
     download: vi.fn(),
     createObjectURL: vi.fn(() => 'blob:verified-mp4'),
     revokeObjectURL: vi.fn(),
+    jobMp4Url: vi.fn(
+        () => 'https://res.cloudinary.com/example/video/upload/v1/ad-job-1.mp4'
+    ),
 }));
 
 vi.mock('../services/advertisements.service', () => ({
@@ -29,7 +33,7 @@ vi.mock('../hooks/use-advertisements', () => ({
                 status: 'completed',
                 progress: { percent: 100, stage: 'completed', frame: 15, totalFrames: 15 },
                 output: {
-                    mp4Url: 'https://res.cloudinary.com/example/video/upload/v1/ad-job-1.mp4',
+                    mp4Url: mocks.jobMp4Url(),
                     sizeBytes: 12_345,
                     verification: {
                         source: 'cloudinary',
@@ -57,25 +61,27 @@ vi.mock('../hooks/use-advertisements', () => ({
 vi.mock('./gate-error', () => ({ GateError: () => null }));
 vi.mock('@/i18n/locale', () => ({ useUrlLocale: () => 'en' }));
 
-const renderPanel = () =>
-    render(
-        <NextIntlClientProvider locale="en" messages={{ advertisements: enAdvertisements }}>
-            <RenderPanel
-                detail={detailFixture({
-                    advertisement: {
-                        ...detailFixture().advertisement,
-                        mp4Url: MP4_URL,
-                        latestRenderJobId: 'job-1',
-                    },
-                    renderJobs: [],
-                })}
-                canEdit
-            />
-        </NextIntlClientProvider>
-    );
+const panel = (mp4Url: string) => (
+    <NextIntlClientProvider locale="en" messages={{ advertisements: enAdvertisements }}>
+        <RenderPanel
+            detail={detailFixture({
+                advertisement: {
+                    ...detailFixture().advertisement,
+                    mp4Url,
+                    latestRenderJobId: 'job-1',
+                },
+                renderJobs: [],
+            })}
+            canEdit
+        />
+    </NextIntlClientProvider>
+);
+
+const renderPanel = () => render(panel(MP4_URL));
 
 beforeEach(() => {
     mocks.download.mockReset();
+    mocks.jobMp4Url.mockReturnValue(MP4_URL);
     mocks.createObjectURL.mockClear();
     mocks.revokeObjectURL.mockClear();
     vi.stubGlobal('URL', {
@@ -117,5 +123,32 @@ describe('final render playback', () => {
             ).toBeVisible()
         );
         expect(screen.queryByLabelText('Final MP4 preview')).toBeNull();
+    });
+
+    it('clears a previous playback failure when a new MP4 is available', async () => {
+        mocks.download
+            .mockRejectedValueOnce(new Error('download failed'))
+            .mockResolvedValueOnce({
+                blob: new Blob(['mp4-2'], { type: 'video/mp4' }),
+                filename: 'ad-job-2.mp4',
+            });
+
+        const view = renderPanel();
+        await waitFor(() =>
+            expect(
+                screen.getByText('The final MP4 could not be loaded for playback. Use Download MP4 instead.')
+            ).toBeVisible()
+        );
+
+        mocks.jobMp4Url.mockReturnValue(MP4_URL_2);
+        view.rerender(panel(MP4_URL_2));
+
+        await waitFor(() => expect(screen.getByLabelText('Final MP4 preview')).toBeVisible());
+        expect(
+            screen.queryByText('The final MP4 could not be loaded for playback. Use Download MP4 instead.')
+        ).toBeNull();
+        expect(document.body.innerHTML).not.toContain(MP4_URL);
+        expect(document.body.innerHTML).not.toContain(MP4_URL_2);
+        expect(mocks.download).toHaveBeenCalledTimes(2);
     });
 });

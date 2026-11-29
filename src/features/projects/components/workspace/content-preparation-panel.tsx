@@ -12,7 +12,10 @@ import {
     useProjectPreparation,
     useRetryPreparationResource,
 } from '@/features/advertisements/hooks/use-advertisements';
-import type { PreparationResourceStatus } from '@/features/advertisements/types';
+import type {
+    PreparationResourceKind,
+    PreparationResourceStatus,
+} from '@/features/advertisements/types';
 import { can } from '../../lib/permissions';
 import type { ProjectRole } from '../../types';
 
@@ -67,6 +70,15 @@ export function ContentPreparationPanel({
         failed: t('preparation.status.failed'),
         skipped: t('preparation.status.skipped'),
     };
+    // The backend label is a canonical wire value; the visible name is localized.
+    const resourceLabels: Record<PreparationResourceKind, string> = {
+        script: t('preparation.resourceLabel.script'),
+        voiceover: t('preparation.resourceLabel.voiceover'),
+        music: t('preparation.resourceLabel.music'),
+        images: t('preparation.resourceLabel.images'),
+        sfx: t('preparation.resourceLabel.sfx'),
+        seo: t('preparation.resourceLabel.seo'),
+    };
 
     return (
         <Card id="preparation">
@@ -110,7 +122,9 @@ export function ContentPreparationPanel({
                     {resources.map((resource) => (
                         <li key={resource.kind} className="flex flex-wrap items-center gap-2 py-3">
                             <div className="min-w-0 flex-1">
-                                <bdi className="block truncate text-sm font-medium">{resource.label}</bdi>
+                                <bdi className="block truncate text-sm font-medium">
+                                    {resourceLabels[resource.kind] ?? resource.label}
+                                </bdi>
                                 <p className="text-xs text-muted-foreground">
                                     {statusLabels[resource.status]}
                                     {resource.errorMessage ? ` · ${resource.errorMessage}` : ''}

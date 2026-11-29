@@ -5,6 +5,7 @@ import {
     TERMINAL_RENDER_STATUSES,
     isActiveRenderStatus,
     isTerminalRenderStatus,
+    renderJobListPollInterval,
     renderPollIntervalMs,
 } from './render-status';
 
@@ -31,5 +32,17 @@ describe('advertisement render polling', () => {
         for (const status of TERMINAL_RENDER_STATUSES) {
             expect(renderPollIntervalMs(status), status).toBe(false);
         }
+    });
+
+    it('polls the job list while any job is active and stops when all are terminal', () => {
+        expect(renderJobListPollInterval([])).toBe(false);
+        expect(renderJobListPollInterval([{ status: 'completed' }])).toBe(false);
+        expect(
+            renderJobListPollInterval([
+                { status: 'completed' },
+                { status: 'rendering' },
+                { status: 'failed' },
+            ])
+        ).toBe(2_000);
     });
 });

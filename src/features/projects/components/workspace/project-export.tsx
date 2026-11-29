@@ -111,7 +111,7 @@ export function ProjectExport({ projectId, title }: { projectId: string; title: 
             const a = document.createElement('a');
             a.href = url;
             const date = new Date().toISOString().slice(0, 10);
-            a.download = `c0c-${title.replace(/[^\w-]+/g, '-').slice(0, 40) || t('export.filenameFallback')}-${date}.zip`;
+            a.download = `c0c-${title.replace(/[^\p{L}\p{N}-]+/gu, '-').slice(0, 40) || t('export.filenameFallback')}-${date}.zip`;
             a.click();
             URL.revokeObjectURL(url);
             // A new key for the NEXT export: this one is spent.
@@ -215,7 +215,7 @@ export function ProjectExport({ projectId, title }: { projectId: string; title: 
                                         day: 'numeric',
                                         year: 'numeric',
                                     })}</bdi> ·{' '}
-                                    <bdi dir="ltr">{record.scope}</bdi>
+                                    <bdi>{exportScopeLabel(t, record.scope)}</bdi>
                                 </span>
                                 <span className="flex items-center gap-2">
                                     {exportFailureNote(t, record) ? (
