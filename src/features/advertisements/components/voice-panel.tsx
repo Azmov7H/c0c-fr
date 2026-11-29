@@ -64,6 +64,7 @@ export function VoicePanel({
     const selectedLocale =
         locales.find((locale) => locale.code === localeCode) ??
         locales.find((locale) => locale.code === detail.advertisement.voiceLanguage) ??
+        locales.find((locale) => locale.language === detail.advertisement.contentLanguage) ??
         locales[0];
     const voices = useMemo(
         () =>
