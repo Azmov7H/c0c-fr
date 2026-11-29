@@ -9,7 +9,7 @@ import type { ApiResponse, PaginatedMeta } from '@/types';
  * history. The client never computes a price or a balance.
  */
 
-export type ExportScope = 'full' | 'script' | 'images' | 'audio' | 'media';
+export type ExportScope = 'full' | 'script' | 'images' | 'audio' | 'media' | 'video' | 'seo';
 
 export type ExportBlockedReason = 'allowance_reached' | 'pricing_pending';
 

@@ -30,7 +30,7 @@ import {
 
 type Scope = ExportScope;
 /** Stable wire values — the visible labels come from the catalog. */
-const SCOPES: readonly Scope[] = ['full', 'script', 'images', 'audio', 'media'];
+const SCOPES: readonly Scope[] = ['full', 'script', 'images', 'audio', 'media', 'video', 'seo'];
 
 const newIdempotencyKey = () =>
     typeof crypto !== 'undefined' && 'randomUUID' in crypto

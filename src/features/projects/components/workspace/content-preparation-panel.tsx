@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Loader2, PackageCheck } from 'lucide-react';
 
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -35,9 +36,29 @@ export function ContentPreparationPanel({
     if (preparation.isLoading) {
         return <Skeleton className="h-64 rounded-2xl" role="status" aria-label={t('preparation.loading')} />;
     }
+    if (preparation.isError) {
+        return (
+            <Card id="preparation">
+                <CardContent className="space-y-3 pt-6">
+                    <Alert variant="destructive">
+                        <AlertDescription>{t('preparation.loadFailed')}</AlertDescription>
+                    </Alert>
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={preparation.isFetching}
+                        onClick={() => void preparation.refetch()}
+                    >
+                        {t('preparation.retryLoad')}
+                    </Button>
+                </CardContent>
+            </Card>
+        );
+    }
     if (!preparation.data) return null;
 
     const { contentPackageReady, progress, resources } = preparation.data;
+    const hasFailed = resources.some((resource) => resource.status === 'failed');
     const statusLabels: Record<PreparationResourceStatus, string> = {
         pending: t('preparation.status.pending'),
         queued: t('preparation.status.queued'),
@@ -54,10 +75,16 @@ export function ContentPreparationPanel({
                     <CardTitle className="flex items-center gap-2 text-base">
                         <PackageCheck className="size-4" aria-hidden="true" />
                         {t('preparation.title')}
-                        <Badge variant={contentPackageReady ? 'default' : 'outline'}>
+                        <Badge
+                            variant={
+                                contentPackageReady ? 'default' : hasFailed ? 'destructive' : 'outline'
+                            }
+                        >
                             {contentPackageReady
                                 ? t('preparation.ready')
-                                : t('preparation.notReady')}
+                                : hasFailed
+                                  ? t('preparation.failed')
+                                  : t('preparation.notReady')}
                         </Badge>
                     </CardTitle>
                     <CardDescription>{t('preparation.description')}</CardDescription>

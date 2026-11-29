@@ -1,0 +1,155 @@
+// @vitest-environment jsdom
+import * as React from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
+
+import { render } from '../../../../../tests/helpers/workspace-intl';
+import {
+    type PreparationResource,
+    type ProjectPreparationState,
+} from '@/features/advertisements/types';
+import { ContentPreparationPanel } from './content-preparation-panel';
+import { GenerateAnimationVideoButton } from './generate-animation-video-button';
+
+const mocks = vi.hoisted(() => ({
+    preparation: vi.fn(),
+    refetch: vi.fn(),
+    retry: vi.fn(),
+    generate: vi.fn(async () => undefined),
+    push: vi.fn(),
+}));
+
+vi.mock('@/features/advertisements/hooks/use-advertisements', () => ({
+    useProjectPreparation: () => mocks.preparation(),
+    useRetryPreparationResource: () => ({ mutate: mocks.retry, isPending: false }),
+    useGenerateAnimationVideo: () => ({
+        mutateAsync: mocks.generate,
+        isPending: false,
+    }),
+}));
+
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push: mocks.push }),
+}));
+
+const resource = (
+    kind: PreparationResource['kind'],
+    overrides: Partial<PreparationResource> = {}
+): PreparationResource => ({
+    kind,
+    label: kind === 'script' ? 'Script' : 'SEO',
+    status: 'completed',
+    dependsOn: [],
+    attempts: 1,
+    resultIds: [`${kind}-asset`],
+    ...overrides,
+});
+
+const state = (
+    overrides: Partial<ProjectPreparationState> = {}
+): ProjectPreparationState => ({
+    id: 'prep-1',
+    projectId: 'project-1',
+    userId: 'user-1',
+    status: 'completed',
+    context: {
+        title: 'Project',
+        idea: 'Idea',
+        language: 'ar',
+        direction: 'rtl',
+        generatedAt: '2026-11-29T00:00:00.000Z',
+    },
+    contentPackageReady: true,
+    progress: { percent: 100, completed: 6, total: 6 },
+    resources: [
+        resource('script'),
+        resource('seo'),
+    ],
+    updatedAt: '2026-11-29T00:00:00.000Z',
+    ...overrides,
+});
+
+beforeEach(() => {
+    mocks.preparation.mockReset();
+    mocks.refetch.mockReset();
+    mocks.retry.mockReset();
+    mocks.generate.mockClear();
+    mocks.push.mockClear();
+});
+
+afterEach(() => {
+    cleanup();
+});
+
+describe('content preparation UI states', () => {
+    it('shows a retryable fetch error instead of an empty panel', () => {
+        mocks.preparation.mockReturnValue({
+            isLoading: false,
+            isFetching: false,
+            isError: true,
+            data: undefined,
+            refetch: mocks.refetch,
+        });
+
+        render(<ContentPreparationPanel projectId="project-1" role="owner" />);
+
+        expect(screen.getByText('Content preparation could not be loaded.')).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: 'Retry loading preparation' }));
+        expect(mocks.refetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('marks a failed resource as a destructive package state with retry', () => {
+        mocks.preparation.mockReturnValue({
+            isLoading: false,
+            isFetching: false,
+            isError: false,
+            data: state({
+                contentPackageReady: false,
+                status: 'completed',
+                progress: { percent: 83, completed: 5, total: 6 },
+                resources: [
+                    resource('script'),
+                    resource('seo', {
+                        status: 'failed',
+                        errorCode: 'SEO_DOWN',
+                        errorMessage: 'provider unavailable',
+                    }),
+                ],
+            }),
+            refetch: mocks.refetch,
+        });
+
+        render(<ContentPreparationPanel projectId="project-1" role="owner" />);
+
+        expect(screen.getByText('Preparation failed')).toBeVisible();
+        expect(screen.getByText(/provider unavailable/)).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: 'Retry resource' }));
+        expect(mocks.retry).toHaveBeenCalledWith('seo');
+    });
+
+    it('keeps a D8-gated package ready and explains the gate on the generate action', () => {
+        mocks.preparation.mockReturnValue({
+            isLoading: false,
+            isFetching: false,
+            isError: false,
+            data: state({
+                resources: [
+                    resource('script'),
+                    resource('seo', {
+                        status: 'skipped',
+                        errorCode: 'AI_VOICE_GATED',
+                        label: 'Voiceover/TTS',
+                    }),
+                ],
+            }),
+            refetch: mocks.refetch,
+        });
+
+        render(<GenerateAnimationVideoButton projectId="project-1" />);
+
+        expect(screen.getByRole('button', { name: 'Generate Animation Video' })).toBeEnabled();
+        expect(
+            screen.getByText('AI voiceover is gated; the other resources are ready.')
+        ).toBeVisible();
+    });
+});
