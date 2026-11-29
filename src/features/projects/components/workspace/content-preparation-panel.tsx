@@ -95,6 +95,27 @@ export function ContentPreparationPanel({
                     })}
                 </span>
                 {gated ? <Badge variant="outline">{t('preparation.gated')}</Badge> : null}
+                {mayEdit
+                    ? preparation.data.resources
+                          .filter((r) => r.status === 'failed')
+                          .map((r) => (
+                              <Button
+                                  key={r.kind}
+                                  size="sm"
+                                  variant="outline"
+                                  className="h-8"
+                                  disabled={retry.isPending}
+                                  onClick={() => retry.mutate(r.kind)}
+                              >
+                                  {retry.isPending ? (
+                                      <Loader2 className="me-2 size-4 animate-spin" aria-hidden="true" />
+                                  ) : null}
+                                  {t('preparation.retry')}
+                                  {' · '}
+                                  {t(`preparation.resourceLabel.${r.kind}`)}
+                              </Button>
+                          ))
+                    : null}
             </section>
         );
     }
