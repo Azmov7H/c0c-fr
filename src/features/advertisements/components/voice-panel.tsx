@@ -48,6 +48,7 @@ export function VoicePanel({
     const optionsQuery = useVoiceoverOptions();
     const [localeCode, setLocaleCode] = useState('');
     const [voiceId, setVoiceId] = useState('');
+    const [speed, setSpeed] = useState(1);
     // The server-owned voice source is the single source of truth. React Query
     // invalidations refresh it after a mutation, so no mirrored state/effect.
     const active = detail.advertisement.voiceSource;
@@ -82,8 +83,9 @@ export function VoicePanel({
             locale: selectedLocale.code,
             ...(selectedLocale.dialectId ? { dialect: selectedLocale.dialectId } : {}),
             voiceId: selectedVoice.id,
+            ...(speed !== 1 ? { speed } : {}),
         };
-    }, [selectedLocale, selectedVoice]);
+    }, [selectedLocale, selectedVoice, speed]);
 
     const choose = (next: VoiceSource) => {
         if (next === 'generated') {
@@ -178,6 +180,22 @@ export function VoicePanel({
                                         {voice.id}
                                     </option>
                                 ))}
+                            </select>
+                        </label>
+                        <label className="block space-y-1.5">
+                            <span className="text-xs font-medium">Speed / السرعة</span>
+                            <select
+                                value={String(speed)}
+                                onChange={(event) => setSpeed(Number(event.target.value))}
+                                disabled={!canEdit || pending}
+                                aria-label="Voice speed"
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                            >
+                                <option value="0.8">0.8x</option>
+                                <option value="0.9">0.9x</option>
+                                <option value="1">1x</option>
+                                <option value="1.1">1.1x</option>
+                                <option value="1.2">1.2x</option>
                             </select>
                         </label>
                     </div>
