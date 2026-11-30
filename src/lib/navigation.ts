@@ -112,6 +112,7 @@ export const NAV_URLS: string[] = NAV_ITEMS.map((item) => item.url);
 export const ROUTE_LABELS: Record<string, string> = {
     ...Object.fromEntries(NAV_ITEMS.map((item) => [item.url.split('/').pop()!, item.title])),
     new: 'New',
+    create: 'Create',
     // M2-T22: redirect stubs keep their labels so breadcrumb coverage
     // (navigation.test.ts enforces every dashboard segment) still holds.
     scripts: 'Scripts',
@@ -132,6 +133,7 @@ export const ROUTE_LABELS: Record<string, string> = {
 export const ROUTE_LABEL_KEYS: Record<string, string> = {
     ...Object.fromEntries(NAV_ITEMS.map((item) => [item.url.split('/').pop()!, item.titleKey])),
     new: 'routes.new',
+    create: 'routes.create',
     scripts: 'routes.scripts',
     titles: 'routes.titles',
     hashtags: 'routes.hashtags',
