@@ -56,6 +56,7 @@ const FLOOR = {
     },
     routes: {
         new: 'New',
+        create: 'Create',
         scripts: 'Scripts',
         titles: 'Titles',
         hashtags: 'Hashtags',
