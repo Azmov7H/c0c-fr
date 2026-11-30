@@ -1,0 +1,86 @@
+import type { useTranslations } from 'next-intl';
+
+import type { GenerationPlatform, GenerationStyle, RunStatus } from '../types';
+
+export type GenerationTranslator = ReturnType<typeof useTranslations<'generation'>>;
+
+/**
+ * Enum → catalog switches stay literal so `scripts/i18n/extract-usage.mjs` can
+ * prove every label exists. The wire codes the backend sends are never
+ * translated: an unknown step or status falls through as its own code.
+ */
+export function platformLabel(t: GenerationTranslator, platform: GenerationPlatform): string {
+    switch (platform) {
+        case 'youtube': return t('platform.youtube');
+        case 'tiktok': return t('platform.tiktok');
+        case 'instagram': return t('platform.instagram');
+        case 'facebook': return t('platform.facebook');
+        case 'x': return t('platform.x');
+        case 'linkedin': return t('platform.linkedin');
+        case 'other': return t('platform.other');
+    }
+}
+
+export function styleLabel(t: GenerationTranslator, style: GenerationStyle): string {
+    switch (style) {
+        case 'explainer': return t('style.explainer');
+        case 'promo': return t('style.promo');
+        case 'story': return t('style.story');
+        case 'minimal': return t('style.minimal');
+        case 'energetic': return t('style.energetic');
+    }
+}
+
+export function languageLabel(t: GenerationTranslator, language: string): string {
+    switch (language) {
+        case 'ar-EG': return t('language.arEG');
+        case 'ar': return t('language.ar');
+        case 'en': return t('language.en');
+        default: return language;
+    }
+}
+
+/** `null` is "no limit" — the workflow decides the length. */
+export function durationLabel(t: GenerationTranslator, durationSec: number | null): string {
+    switch (durationSec) {
+        case 15: return t('duration.s15');
+        case 30: return t('duration.s30');
+        case 60: return t('duration.s60');
+        case 90: return t('duration.s90');
+        case 180: return t('duration.s180');
+        case null: return t('duration.none');
+        default: return String(durationSec);
+    }
+}
+
+export function stepLabel(t: GenerationTranslator, step: string): string {
+    switch (step) {
+        case 'context': return t('steps.context');
+        case 'images': return t('steps.images');
+        case 'script': return t('steps.script');
+        case 'voiceover': return t('steps.voiceover');
+        case 'sfx': return t('steps.sfx');
+        case 'storyboard': return t('steps.storyboard');
+        default: return step;
+    }
+}
+
+export function stepStatusLabel(t: GenerationTranslator, status: string): string {
+    switch (status) {
+        case 'pending': return t('stepStatus.pending');
+        case 'running': return t('stepStatus.running');
+        case 'done': return t('stepStatus.done');
+        case 'failed': return t('stepStatus.failed');
+        case 'skipped': return t('stepStatus.skipped');
+        default: return status;
+    }
+}
+
+export function runStatusLabel(t: GenerationTranslator, status: RunStatus): string {
+    switch (status) {
+        case 'queued': return t('status.queued');
+        case 'running': return t('status.running');
+        case 'ready': return t('status.ready');
+        case 'failed': return t('status.failed');
+    }
+}
