@@ -17,19 +17,22 @@ export type GenerationLanguage = (typeof GENERATION_LANGUAGES)[number];
 
 /** Duration choices in seconds; `null` means no limit. */
 /**
- * Languages the voiceover step can actually narrate today.
+ * The speech locale each choice asks the provider for.
  *
- * Mirrors the backend's verified-dialect list (c0c-bake `VERIFIED_DIALECTS`:
- * only Modern Standard Arabic has a real, listened-to voice, at ar-XA). The
- * backend stays the authority; this list only keeps a run from spending the
- * earlier steps on a failure we already know about. Egyptian stays selectable
- * because it is what the user asked for — the surface says plainly that
- * narration is not ready for it yet instead of quietly narrating in MSA.
+ * The frontend does not decide what the provider can say: the backend's
+ * `GET /projects/configuration-options` reports `speech.enabled` (the D8 gate)
+ * and the locales it has verified. This map only translates the user's choice
+ * into the locale to look up. Egyptian maps to `ar-EG` — never to `ar-XA` — so
+ * an unverified dialect is refused by name instead of narrated in MSA.
  */
-export const VOICEOVER_VERIFIED_LANGUAGES = ['ar', 'en'] as const;
+export const SPEECH_LOCALE_BY_LANGUAGE: Record<string, string> = {
+    'ar-EG': 'ar-EG',
+    ar: 'ar-XA',
+    en: 'en-US',
+};
 
-export function isVoiceoverLanguageVerified(language: string): boolean {
-    return (VOICEOVER_VERIFIED_LANGUAGES as readonly string[]).includes(language);
+export function speechLocaleFor(language: string): string {
+    return SPEECH_LOCALE_BY_LANGUAGE[language] ?? language;
 }
 
 export const GENERATION_DURATIONS = [15, 30, 60, 90, 180, null] as const;
