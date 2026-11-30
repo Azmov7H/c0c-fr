@@ -59,7 +59,10 @@ export function GenerationWorkflow() {
     const narrationOff = capability.status === 'ready' && !capability.enabled;
     const languageUnsupported =
         capability.status === 'ready' && capability.enabled && !capability.locales.includes(speechLocale);
-    const voiceoverBlocked = narrationOff || languageUnsupported;
+    // Unknown is not the same as fine: until the deployment says narration works,
+    // starting a run would spend the earlier steps on a failure we cannot rule out.
+    const voiceoverBlocked =
+        narrationOff || languageUnsupported || capability.status === 'loading' || capability.status === 'error';
     const canSubmit = projectName.trim().length > 0 && !busy && !voiceoverBlocked;
     // Only offered when narration is on and some other choice is actually covered.
     const switchTarget = languageUnsupported
@@ -174,9 +177,13 @@ export function GenerationWorkflow() {
                             <p>
                                 {narrationOff
                                     ? t('voiceover.disabledNotice')
-                                    : t('voiceover.dialectNotice', {
-                                          language: languageLabel(t, language),
-                                      })}
+                                    : capability.status === 'error'
+                                      ? t('voiceover.capabilityUnknown')
+                                      : languageUnsupported
+                                        ? t('voiceover.dialectNotice', {
+                                              language: languageLabel(t, language),
+                                          })
+                                        : t('voiceover.checkingNotice')}
                             </p>
                             {switchTarget ? (
                                 <Button
