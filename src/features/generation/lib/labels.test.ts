@@ -84,6 +84,13 @@ describe('generation labels', () => {
         });
     });
 
+    it('explains a deployment-wide narration gate without asking for a language', () => {
+        expect(stepErrorDescription(t, 'AI_VOICE_GATED: narration is off', 'ar-EG')).toEqual({
+            code: 'AI_VOICE_GATED',
+            explanation: 'errors.voiceoverDisabled',
+        });
+    });
+
     it('leaves an unknown step error with its code and no invented explanation', () => {
         expect(stepErrorDescription(t, 'SOMETHING_NEW: detail', 'en')).toEqual({
             code: 'SOMETHING_NEW',
