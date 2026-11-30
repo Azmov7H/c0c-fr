@@ -136,8 +136,8 @@ describe('GenerationWorkflow', () => {
         renderWorkflow();
         nameTheProject();
 
-        // Arabic (Egypt) stays selectable and stays the choice; it is not renamed MSA.
-        expect(screen.getByRole('option', { name: arGeneration.language.arEG })).toBeInTheDocument();
+        // Arabic (Egypt) stays in the list, labelled as unavailable, and stays the choice.
+        expect(screen.getByRole('option', { name: /العربية \(مصر\)/ })).toBeInTheDocument();
         expect(screen.getByRole('status')).toHaveTextContent(
             arGeneration.voiceover.dialectNotice.replace('{language}', arGeneration.language.arEG)
         );
@@ -152,6 +152,33 @@ describe('GenerationWorkflow', () => {
         expect(screen.queryByRole('status')).not.toBeInTheDocument();
         expect(screen.getByLabelText(arGeneration.form.languageLabel)).toHaveValue('ar');
         expect(screen.getByRole('button', { name: arGeneration.form.submit })).toBeEnabled();
+    });
+
+    it('keeps an unavailable language visible but unselectable, labelled as such', () => {
+        narrationReady();
+        renderWorkflow();
+
+        const egyptian = screen.getByRole('option', { name: /العربية \(مصر\)/ }) as HTMLOptionElement;
+        expect(egyptian.disabled).toBe(true);
+        expect(egyptian.textContent).toContain(arGeneration.language.unavailable);
+
+        // The languages the deployment does report stay selectable and unlabelled.
+        const msa = screen.getByRole('option', { name: arGeneration.language.ar }) as HTMLOptionElement;
+        const english = screen.getByRole('option', { name: arGeneration.language.en }) as HTMLOptionElement;
+        expect(msa.disabled).toBe(false);
+        expect(english.disabled).toBe(false);
+        expect(msa.textContent).not.toContain(arGeneration.language.unavailable);
+    });
+
+    it('labels every language unavailable when the deployment has narration off', () => {
+        mock.capability = { status: 'ready', enabled: false, locales: [] };
+        renderWorkflow();
+
+        const languageSelect = screen.getByLabelText(arGeneration.form.languageLabel);
+        for (const option of within(languageSelect).getAllByRole('option') as HTMLOptionElement[]) {
+            expect(option.disabled).toBe(true);
+            expect(option.textContent).toContain(arGeneration.language.unavailable);
+        }
     });
 
     it('says nothing when the deployment verified the chosen language', () => {
