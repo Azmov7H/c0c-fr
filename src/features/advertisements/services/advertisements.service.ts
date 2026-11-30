@@ -36,6 +36,8 @@ export interface VoiceoverGenerationRequest {
     voiceId?: string;
     scriptVersion?: number;
     retrySegmentId?: string;
+    /** Narration speed multiplier, 0.7 (slower) to 1.3 (faster); omitted means 1. */
+    speed?: number;
 }
 
 const idempotencyKey = (operation: string): string => {
