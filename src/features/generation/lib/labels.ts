@@ -115,6 +115,10 @@ export function stepErrorDescription(
                     language: languageLabel(t, language),
                 }),
             };
+        // Not a language problem: narration is off for the whole deployment, so
+        // no language choice would have helped and a retry will not either.
+        case 'AI_VOICE_GATED':
+            return { code, explanation: t('errors.voiceoverDisabled') };
         default:
             return { code, explanation: null };
     }
