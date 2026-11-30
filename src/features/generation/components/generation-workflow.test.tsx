@@ -98,7 +98,7 @@ describe('GenerationWorkflow', () => {
             canGenerateVideo: false,
             steps: [
                 { step: 'context', status: 'done' },
-                { step: 'images', status: 'failed' },
+                { step: 'images', status: 'failed', error: 'VOICE_LOCALE_UNSUPPORTED: ar-EG' },
                 { step: 'script', status: 'running' },
                 { step: 'voiceover', status: 'pending' },
                 { step: 'render', status: 'paused' },
@@ -116,6 +116,8 @@ describe('GenerationWorkflow', () => {
         // An unknown step or status keeps its wire code instead of vanishing.
         expect(screen.getByText('render')).toBeInTheDocument();
         expect(screen.getByText('paused')).toBeInTheDocument();
+        // A refused step shows the backend's own reason, not just "failed".
+        expect(screen.getByText('VOICE_LOCALE_UNSUPPORTED: ar-EG')).toBeInTheDocument();
     });
 
     it('announces a failed run and offers a restart', () => {
