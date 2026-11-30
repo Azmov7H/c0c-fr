@@ -11,6 +11,7 @@ import { NextIntlClientProvider } from 'next-intl';
 
 import arGeneration from '../../../../messages/ar/generation.json';
 import type { GenerationPhase } from '../hooks/use-generation-run';
+import type { VoiceoverCapability } from '../hooks/use-voiceover-capability';
 import type { RunProgress } from '../types';
 import { GenerationWorkflow } from './generation-workflow';
 
@@ -22,10 +23,15 @@ const mock = vi.hoisted(() => ({
         start: vi.fn(async () => {}),
         reset: vi.fn(),
     },
+    capability: { status: 'loading', enabled: false, locales: [] } as VoiceoverCapability,
 }));
 
 vi.mock('../hooks/use-generation-run', () => ({
     useGenerationRun: () => mock.state,
+}));
+
+vi.mock('../hooks/use-voiceover-capability', () => ({
+    useVoiceoverCapability: () => mock.capability,
 }));
 
 const renderWorkflow = () =>
@@ -38,10 +44,31 @@ const renderWorkflow = () =>
 const nameTheProject = (value = 'Launch teaser') =>
     fireEvent.change(screen.getByLabelText(arGeneration.form.nameLabel), { target: { value } });
 
+/** A deployment with narration on and both Arabic and English verified. */
+const narrationReady = () => {
+    mock.capability = { status: 'ready', enabled: true, locales: ['en-US', 'ar-XA'] };
+};
+
+const failedVoiceover = (error: string): RunProgress => ({
+    id: 'run-1',
+    status: 'failed',
+    progress: 55,
+    canGenerateVideo: false,
+    steps: [
+        { step: 'context', status: 'done' },
+        { step: 'images', status: 'done' },
+        { step: 'script', status: 'done' },
+        { step: 'voiceover', status: 'failed', error },
+        { step: 'sfx', status: 'pending' },
+        { step: 'storyboard', status: 'pending' },
+    ],
+});
+
 beforeEach(() => {
     mock.state.phase = 'idle';
     mock.state.progress = null;
     mock.state.errorCode = null;
+    mock.capability = { status: 'loading', enabled: false, locales: [] };
 });
 
 afterEach(() => {
@@ -61,8 +88,9 @@ describe('GenerationWorkflow', () => {
     });
 
     it('keeps submit disabled until the project has a name', () => {
+        narrationReady();
         renderWorkflow();
-        // A language with a verified voice, so only the name is in question here.
+        // A language the deployment verified, so only the name is in question.
         fireEvent.change(screen.getByLabelText(arGeneration.form.languageLabel), { target: { value: 'en' } });
         const submit = screen.getByRole('button', { name: arGeneration.form.submit });
         expect(submit).toBeDisabled();
@@ -71,32 +99,61 @@ describe('GenerationWorkflow', () => {
         expect(submit).toBeEnabled();
     });
 
-    it('says before submission that Egyptian narration is not ready, and keeps the choice', () => {
+    it('does not block a run while the deployment answer is still loading', () => {
         renderWorkflow();
-        // Arabic (Egypt) is the default: the notice has to be there without a click.
-        expect(screen.getByRole('status')).toHaveTextContent(
-            arGeneration.voiceover.unverifiedNotice.replace('{language}', arGeneration.language.arEG)
-        );
-        // The option itself is untouched — the user asked for Egyptian, not MSA.
-        expect(screen.getByRole('option', { name: arGeneration.language.arEG })).toBeInTheDocument();
-
         nameTheProject();
+        // Nothing is claimed before the deployment answers; the backend still refuses safely.
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: arGeneration.form.submit })).toBeEnabled();
+    });
+
+    it('blocks the run and says narration is off when the deployment has it off', () => {
+        mock.capability = { status: 'ready', enabled: false, locales: [] };
+        renderWorkflow();
+        nameTheProject();
+
+        expect(screen.getByRole('status')).toHaveTextContent(arGeneration.voiceover.disabledNotice);
+        // No language choice would help, so no "use another language" button is offered.
+        expect(screen.queryByRole('button', { name: /استخدم/ })).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: arGeneration.form.submit })).toBeDisabled();
         expect(mock.state.start).not.toHaveBeenCalled();
     });
 
-    it('switches to a verified voice from the notice and then allows the run', () => {
+    it('names the language that cannot be narrated and offers one that can', () => {
+        narrationReady();
         renderWorkflow();
         nameTheProject();
 
-        fireEvent.click(screen.getByRole('button', { name: arGeneration.voiceover.useVerified }));
+        // Arabic (Egypt) stays selectable and stays the choice; it is not renamed MSA.
+        expect(screen.getByRole('option', { name: arGeneration.language.arEG })).toBeInTheDocument();
+        expect(screen.getByRole('status')).toHaveTextContent(
+            arGeneration.voiceover.dialectNotice.replace('{language}', arGeneration.language.arEG)
+        );
+        expect(screen.getByRole('button', { name: arGeneration.form.submit })).toBeDisabled();
+
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: arGeneration.voiceover.useVerified.replace('{language}', arGeneration.language.ar),
+            })
+        );
 
         expect(screen.queryByRole('status')).not.toBeInTheDocument();
         expect(screen.getByLabelText(arGeneration.form.languageLabel)).toHaveValue('ar');
         expect(screen.getByRole('button', { name: arGeneration.form.submit })).toBeEnabled();
     });
 
+    it('says nothing when the deployment verified the chosen language', () => {
+        narrationReady();
+        renderWorkflow();
+        fireEvent.change(screen.getByLabelText(arGeneration.form.languageLabel), { target: { value: 'ar' } });
+        nameTheProject();
+
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: arGeneration.form.submit })).toBeEnabled();
+    });
+
     it('starts a run with the five inputs, duration "no limit" included', () => {
+        narrationReady();
         renderWorkflow();
         nameTheProject('Launch teaser');
         fireEvent.change(screen.getByLabelText(arGeneration.form.platformLabel), { target: { value: 'tiktok' } });
@@ -116,6 +173,7 @@ describe('GenerationWorkflow', () => {
     });
 
     it('shows the workflow progress with each step status', () => {
+        narrationReady();
         mock.state.phase = 'running';
         mock.state.progress = {
             id: 'run-1',
@@ -145,25 +203,11 @@ describe('GenerationWorkflow', () => {
     });
 
     it('explains a refused voiceover in Arabic and keeps the code as the reference', () => {
+        narrationReady();
         mock.state.phase = 'failed';
-        mock.state.progress = {
-            id: 'run-1',
-            status: 'failed',
-            progress: 55,
-            canGenerateVideo: false,
-            steps: [
-                { step: 'context', status: 'done' },
-                { step: 'images', status: 'done' },
-                { step: 'script', status: 'done' },
-                {
-                    step: 'voiceover',
-                    status: 'failed',
-                    error: 'VOICE_LOCALE_UNSUPPORTED: ar-EG is not a verified voice locale (verified: en-US, ar-XA)',
-                },
-                { step: 'sfx', status: 'pending' },
-                { step: 'storyboard', status: 'pending' },
-            ],
-        };
+        mock.state.progress = failedVoiceover(
+            'VOICE_LOCALE_UNSUPPORTED: ar-EG is not a verified voice locale (verified: en-US, ar-XA)'
+        );
         renderWorkflow();
 
         // The heading stops claiming the video is being generated.
@@ -171,23 +215,33 @@ describe('GenerationWorkflow', () => {
         expect(screen.queryByText(arGeneration.progress.title)).not.toBeInTheDocument();
 
         const alert = screen.getByRole('alert');
-        // Which step stopped, then a wrapped Arabic explanation naming the language…
         expect(alert).toHaveTextContent(arGeneration.steps.voiceover);
         expect(alert).toHaveTextContent(
             arGeneration.errors.voiceLocaleUnsupported.replace('{language}', arGeneration.language.arEG)
         );
-        // …the backend's English prose is gone, the code stays as the reference.
+        // The backend's English prose is gone; the code stays as the reference.
         expect(alert).toHaveTextContent('VOICE_LOCALE_UNSUPPORTED');
         expect(alert).not.toHaveTextContent('is not a verified voice locale');
         // The generic "try again" line is not repeated under a specific reason.
         expect(alert).not.toHaveTextContent(arGeneration.errors.runFailed);
-        // The way out is offered once, in the notice above the form, not as a
-        // second identical button inside the failure and never as a blind retry.
-        expect(screen.getAllByRole('button', { name: arGeneration.voiceover.useVerified })).toHaveLength(1);
         expect(alert).not.toHaveTextContent(/حاول مرة أخرى/);
+        // No second, duplicate "use another language" button inside the failure.
+        expect(within(alert).queryByRole('button')).not.toBeInTheDocument();
+    });
+
+    it('explains a deployment-wide narration gate without blaming the language', () => {
+        mock.capability = { status: 'ready', enabled: false, locales: [] };
+        mock.state.phase = 'failed';
+        mock.state.progress = failedVoiceover('AI_VOICE_GATED: narration is off');
+        renderWorkflow();
+
+        const alert = screen.getByRole('alert');
+        expect(alert).toHaveTextContent(arGeneration.errors.voiceoverDisabled);
+        expect(alert).toHaveTextContent('AI_VOICE_GATED');
     });
 
     it('falls back to the generic wording when the failing step gives no reason', () => {
+        narrationReady();
         mock.state.phase = 'failed';
         mock.state.errorCode = null;
         mock.state.progress = {
@@ -204,10 +258,11 @@ describe('GenerationWorkflow', () => {
 
         const alert = screen.getByRole('alert');
         expect(alert).toHaveTextContent(arGeneration.errors.runFailed);
-        expect(within(alert).queryByRole('button', { name: arGeneration.voiceover.useVerified })).not.toBeInTheDocument();
+        expect(within(alert).queryByRole('button')).not.toBeInTheDocument();
     });
 
     it('announces a failed start and offers a restart', () => {
+        narrationReady();
         mock.state.phase = 'failed';
         mock.state.errorCode = 'QUOTA_EXCEEDED';
         renderWorkflow();
