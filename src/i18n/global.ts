@@ -28,6 +28,7 @@ import notifications from '../../messages/en/notifications.json';
 import errors from '../../messages/en/errors.json';
 // Admin Panel (AP-016) — the operations-console catalog.
 import admin from '../../messages/en/admin.json';
+import generation from '../../messages/en/generation.json';
 
 /**
  * AR-003/AR-010 — type augmentation for the i18n surface.
@@ -78,6 +79,7 @@ declare module 'next-intl' {
             notifications: typeof notifications;
             errors: typeof errors;
             admin: typeof admin;
+            generation: typeof generation;
         };
     }
 }
