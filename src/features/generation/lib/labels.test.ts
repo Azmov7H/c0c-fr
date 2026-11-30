@@ -7,6 +7,8 @@ import {
     platformLabel,
     runStatusLabel,
     stepLabel,
+    stepErrorCode,
+    stepErrorDescription,
     stepStatusLabel,
     styleLabel,
 } from './labels';
@@ -64,5 +66,28 @@ describe('generation labels', () => {
         for (const status of ['queued', 'running', 'ready', 'failed'] as const) {
             expect(runStatusLabel(t, status)).toBe(`status.${status}`);
         }
+    });
+
+    it('reads the code off a step error and keeps the detail out of it', () => {
+        expect(stepErrorCode('VOICE_LOCALE_UNSUPPORTED: ar-EG is not a verified voice locale')).toBe(
+            'VOICE_LOCALE_UNSUPPORTED'
+        );
+        expect(stepErrorCode('PROVIDER_OFF')).toBe('PROVIDER_OFF');
+    });
+
+    it('explains a known step error in the language the reader chose', () => {
+        expect(
+            stepErrorDescription(t, 'VOICE_LOCALE_UNSUPPORTED: ar-EG is not verified', 'ar-EG')
+        ).toEqual({
+            code: 'VOICE_LOCALE_UNSUPPORTED',
+            explanation: 'errors.voiceLocaleUnsupported:{"language":"language.arEG"}',
+        });
+    });
+
+    it('leaves an unknown step error with its code and no invented explanation', () => {
+        expect(stepErrorDescription(t, 'SOMETHING_NEW: detail', 'en')).toEqual({
+            code: 'SOMETHING_NEW',
+            explanation: null,
+        });
     });
 });
