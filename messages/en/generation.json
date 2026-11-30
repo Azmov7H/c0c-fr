@@ -38,7 +38,8 @@
   "language": {
     "arEG": "Arabic (Egypt)",
     "ar": "Arabic",
-    "en": "English"
+    "en": "English",
+    "unavailable": "unavailable"
   },
   "style": {
     "explainer": "Explainer",
@@ -70,10 +71,20 @@
   },
   "progress": {
     "title": "Generating your video",
+    "titleFailed": "The video could not be generated",
     "percent": "{value}% complete"
   },
   "errors": {
     "startFailed": "The run could not start. Try again.",
-    "runFailed": "The run stopped before it finished. Try again."
+    "runFailed": "The run stopped before it finished. Try again.",
+    "voiceLocaleUnsupported": "Voiceover in {language} is not available yet, so the run stopped before recording the voice. Choose a language with a verified voice, then generate again.",
+    "voiceoverDisabled": "AI narration is turned off on this deployment, so the run stopped before recording the voice. Narration did not run."
+  },
+  "voiceover": {
+    "dialectNotice": "Voiceover in {language} is not available yet. Choose a language the provider can narrate to generate now.",
+    "disabledNotice": "AI narration is turned off on this deployment, so this form has not started a run. An operator has to turn it on first.",
+    "useVerified": "Use {language}",
+    "checkingNotice": "Checking what narration this deployment supports before starting.",
+    "capabilityUnknown": "Narration support could not be checked, so this form has not started a run. Reload the page to try again."
   }
 }

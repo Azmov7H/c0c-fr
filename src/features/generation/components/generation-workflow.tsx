@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, Clapperboard, Loader2, RotateCcw, X } from 'lucide-react';
+import { AlertTriangle, Check, Clapperboard, Info, Loader2, RotateCcw, X } from 'lucide-react';
 
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,11 +12,13 @@ import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 
 import { useGenerationRun } from '../hooks/use-generation-run';
+import { useVoiceoverCapability } from '../hooks/use-voiceover-capability';
 import {
     durationLabel,
     languageLabel,
     platformLabel,
     runStatusLabel,
+    stepErrorDescription,
     stepLabel,
     stepStatusLabel,
     styleLabel,
@@ -26,7 +29,9 @@ import {
     GENERATION_PLATFORMS,
     GENERATION_STEPS,
     GENERATION_STYLES,
+    speechLocaleFor,
     type GenerationPlatform,
+    type RunStepView,
     type GenerationStyle,
 } from '../types';
 
@@ -36,6 +41,7 @@ const DEFAULT_DURATION = 30;
 export function GenerationWorkflow() {
     const t = useTranslations('generation');
     const run = useGenerationRun();
+    const capability = useVoiceoverCapability();
 
     const [projectName, setProjectName] = useState('');
     const [platform, setPlatform] = useState<GenerationPlatform>('youtube');
@@ -44,8 +50,36 @@ export function GenerationWorkflow() {
     const [style, setStyle] = useState<GenerationStyle>('explainer');
 
     const busy = run.phase === 'creating' || run.phase === 'running';
-    const canSubmit = projectName.trim().length > 0 && !busy;
-    const steps = run.progress?.steps ?? GENERATION_STEPS.map((step) => ({ step, status: 'pending' }));
+    // The language the user asked for is kept as-is. What we refuse is starting a
+    // run whose voiceover step the deployment already told us cannot narrate it —
+    // either because narration is off entirely (the D8 gate) or because this
+    // language has no verified voice. While the answer is still loading, nothing
+    // is blocked: the backend refuses safely on the step.
+    const speechLocale = speechLocaleFor(language);
+    const narrationOff = capability.status === 'ready' && !capability.enabled;
+    const languageUnsupported =
+        capability.status === 'ready' && capability.enabled && !capability.locales.includes(speechLocale);
+    // Unknown is not the same as fine: until the deployment says narration works,
+    // starting a run would spend the earlier steps on a failure we cannot rule out.
+    const voiceoverBlocked =
+        narrationOff || languageUnsupported || capability.status === 'loading' || capability.status === 'error';
+    const canSubmit = projectName.trim().length > 0 && !busy && !voiceoverBlocked;
+    // An option stays in the list but cannot be chosen while this deployment has no
+    // voice for it: the user sees what they asked for, labelled, instead of picking
+    // it and being stopped afterwards.
+    const optionUnavailable = (value: string): boolean =>
+        capability.status === 'ready' &&
+        (!capability.enabled || !capability.locales.includes(speechLocaleFor(value)));
+    // Only offered when narration is on and some other choice is actually covered.
+    const switchTarget = languageUnsupported
+        ? GENERATION_LANGUAGES.find(
+              (candidate) => candidate !== language && capability.locales.includes(speechLocaleFor(candidate))
+          )
+        : undefined;
+    const steps: RunStepView[] =
+        run.progress?.steps ?? GENERATION_STEPS.map((step) => ({ step, status: 'pending' }));
+    const failedStep = steps.find((entry) => entry.status === 'failed' && entry.error);
+    const failure = failedStep?.error ? stepErrorDescription(t, failedStep.error, language) : null;
 
     const submit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -117,8 +151,10 @@ export function GenerationWorkflow() {
                             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                         >
                             {GENERATION_LANGUAGES.map((value) => (
-                                <option key={value} value={value}>
-                                    {languageLabel(t, value)}
+                                <option key={value} value={value} disabled={optionUnavailable(value)}>
+                                    {optionUnavailable(value)
+                                        ? `${languageLabel(t, value)} — ${t('language.unavailable')}`
+                                        : languageLabel(t, value)}
                                 </option>
                             ))}
                         </select>
@@ -142,6 +178,38 @@ export function GenerationWorkflow() {
                     </label>
                 </div>
 
+                {voiceoverBlocked ? (
+                    <Alert role="status" className="bg-warning/10">
+                        <Info className="size-4" aria-hidden="true" />
+                        <AlertDescription className="space-y-2">
+                            <p>
+                                {narrationOff
+                                    ? t('voiceover.disabledNotice')
+                                    : capability.status === 'error'
+                                      ? t('voiceover.capabilityUnknown')
+                                      : languageUnsupported
+                                        ? t('voiceover.dialectNotice', {
+                                              language: languageLabel(t, language),
+                                          })
+                                        : t('voiceover.checkingNotice')}
+                            </p>
+                            {switchTarget ? (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setLanguage(switchTarget)}
+                                    disabled={busy}
+                                >
+                                    {t('voiceover.useVerified', {
+                                        language: languageLabel(t, switchTarget),
+                                    })}
+                                </Button>
+                            ) : null}
+                        </AlertDescription>
+                    </Alert>
+                ) : null}
+
                 <div className="flex flex-wrap items-center gap-3">
                     <Button type="submit" className="h-11 gap-2" disabled={!canSubmit}>
                         {busy ? (
@@ -163,7 +231,9 @@ export function GenerationWorkflow() {
             {run.phase !== 'idle' ? (
                 <section className="space-y-4 rounded-xl border border-border/60 bg-card/50 p-4">
                     <div className="flex items-center justify-between gap-3">
-                        <h2 className="text-sm font-medium">{t('progress.title')}</h2>
+                        <h2 className="text-sm font-medium">
+                            {run.phase === 'failed' ? t('progress.titleFailed') : t('progress.title')}
+                        </h2>
                         {run.progress ? (
                             <span className="text-xs text-muted-foreground">
                                 {runStatusLabel(t, run.progress.status)}
@@ -202,12 +272,32 @@ export function GenerationWorkflow() {
                     </ol>
 
                     {run.phase === 'failed' ? (
-                        <p className="text-sm text-destructive" role="alert">
-                            {run.errorCode ? t('errors.startFailed') : t('errors.runFailed')}
-                        </p>
+                        // One explanation, not two: a step that refused something (an
+                        // unverified dialect, a provider that is off) says what happened
+                        // in the reader's language, and the backend's own code stays
+                        // underneath as the technical reference.
+                        <Alert variant="destructive">
+                            <AlertTriangle className="size-4" aria-hidden="true" />
+                            <AlertTitle>
+                                {failedStep ? stepLabel(t, failedStep.step) : t('progress.titleFailed')}
+                            </AlertTitle>
+                            <AlertDescription className="space-y-2">
+                                {/* The title carries the red; a full sentence of body copy
+                                    stays in the reader's text color so it is read, not shouted. */}
+                                <p className="text-foreground">
+                                    {failure?.explanation ??
+                                        (run.errorCode ? t('errors.startFailed') : t('errors.runFailed'))}
+                                </p>
+                                {failure ? (
+                                    <p className="font-mono text-xs text-muted-foreground" dir="ltr">
+                                        {failure.code}
+                                    </p>
+                                ) : null}
+                            </AlertDescription>
+                        </Alert>
                     ) : null}
                 </section>
             ) : null}
         </div>
     );
-                          }
+}

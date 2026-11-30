@@ -16,6 +16,25 @@ export const GENERATION_LANGUAGES = ['ar-EG', 'ar', 'en'] as const;
 export type GenerationLanguage = (typeof GENERATION_LANGUAGES)[number];
 
 /** Duration choices in seconds; `null` means no limit. */
+/**
+ * The speech locale each choice asks the provider for.
+ *
+ * The frontend does not decide what the provider can say: the backend's
+ * `GET /projects/configuration-options` reports `speech.enabled` (the D8 gate)
+ * and the locales it has verified. This map only translates the user's choice
+ * into the locale to look up. Egyptian maps to `ar-EG` — never to `ar-XA` — so
+ * an unverified dialect is refused by name instead of narrated in MSA.
+ */
+export const SPEECH_LOCALE_BY_LANGUAGE: Record<string, string> = {
+    'ar-EG': 'ar-EG',
+    ar: 'ar-XA',
+    en: 'en-US',
+};
+
+export function speechLocaleFor(language: string): string {
+    return SPEECH_LOCALE_BY_LANGUAGE[language] ?? language;
+}
+
 export const GENERATION_DURATIONS = [15, 30, 60, 90, 180, null] as const;
 export type GenerationDuration = (typeof GENERATION_DURATIONS)[number];
 
