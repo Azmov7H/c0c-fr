@@ -6,7 +6,7 @@
  */
 import * as React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 
 import arGeneration from '../../../../messages/ar/generation.json';
@@ -35,6 +35,9 @@ const renderWorkflow = () =>
         </NextIntlClientProvider>
     );
 
+const nameTheProject = (value = 'Launch teaser') =>
+    fireEvent.change(screen.getByLabelText(arGeneration.form.nameLabel), { target: { value } });
+
 beforeEach(() => {
     mock.state.phase = 'idle';
     mock.state.progress = null;
@@ -59,20 +62,43 @@ describe('GenerationWorkflow', () => {
 
     it('keeps submit disabled until the project has a name', () => {
         renderWorkflow();
+        // A language with a verified voice, so only the name is in question here.
+        fireEvent.change(screen.getByLabelText(arGeneration.form.languageLabel), { target: { value: 'en' } });
         const submit = screen.getByRole('button', { name: arGeneration.form.submit });
         expect(submit).toBeDisabled();
 
-        fireEvent.change(screen.getByLabelText(arGeneration.form.nameLabel), {
-            target: { value: '  Launch teaser  ' },
-        });
+        nameTheProject('  Launch teaser  ');
         expect(submit).toBeEnabled();
+    });
+
+    it('says before submission that Egyptian narration is not ready, and keeps the choice', () => {
+        renderWorkflow();
+        // Arabic (Egypt) is the default: the notice has to be there without a click.
+        expect(screen.getByRole('status')).toHaveTextContent(
+            arGeneration.voiceover.unverifiedNotice.replace('{language}', arGeneration.language.arEG)
+        );
+        // The option itself is untouched — the user asked for Egyptian, not MSA.
+        expect(screen.getByRole('option', { name: arGeneration.language.arEG })).toBeInTheDocument();
+
+        nameTheProject();
+        expect(screen.getByRole('button', { name: arGeneration.form.submit })).toBeDisabled();
+        expect(mock.state.start).not.toHaveBeenCalled();
+    });
+
+    it('switches to a verified voice from the notice and then allows the run', () => {
+        renderWorkflow();
+        nameTheProject();
+
+        fireEvent.click(screen.getByRole('button', { name: arGeneration.voiceover.useVerified }));
+
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+        expect(screen.getByLabelText(arGeneration.form.languageLabel)).toHaveValue('ar');
+        expect(screen.getByRole('button', { name: arGeneration.form.submit })).toBeEnabled();
     });
 
     it('starts a run with the five inputs, duration "no limit" included', () => {
         renderWorkflow();
-        fireEvent.change(screen.getByLabelText(arGeneration.form.nameLabel), {
-            target: { value: 'Launch teaser' },
-        });
+        nameTheProject('Launch teaser');
         fireEvent.change(screen.getByLabelText(arGeneration.form.platformLabel), { target: { value: 'tiktok' } });
         fireEvent.change(screen.getByLabelText(arGeneration.form.durationLabel), { target: { value: 'none' } });
         fireEvent.change(screen.getByLabelText(arGeneration.form.languageLabel), { target: { value: 'en' } });
@@ -116,11 +142,72 @@ describe('GenerationWorkflow', () => {
         // An unknown step or status keeps its wire code instead of vanishing.
         expect(screen.getByText('render')).toBeInTheDocument();
         expect(screen.getByText('paused')).toBeInTheDocument();
-        // A refused step shows the backend's own reason, not just "failed".
-        expect(screen.getByText('VOICE_LOCALE_UNSUPPORTED: ar-EG')).toBeInTheDocument();
     });
 
-    it('announces a failed run and offers a restart', () => {
+    it('explains a refused voiceover in Arabic and keeps the code as the reference', () => {
+        mock.state.phase = 'failed';
+        mock.state.progress = {
+            id: 'run-1',
+            status: 'failed',
+            progress: 55,
+            canGenerateVideo: false,
+            steps: [
+                { step: 'context', status: 'done' },
+                { step: 'images', status: 'done' },
+                { step: 'script', status: 'done' },
+                {
+                    step: 'voiceover',
+                    status: 'failed',
+                    error: 'VOICE_LOCALE_UNSUPPORTED: ar-EG is not a verified voice locale (verified: en-US, ar-XA)',
+                },
+                { step: 'sfx', status: 'pending' },
+                { step: 'storyboard', status: 'pending' },
+            ],
+        };
+        renderWorkflow();
+
+        // The heading stops claiming the video is being generated.
+        expect(screen.getByRole('heading', { name: arGeneration.progress.titleFailed })).toBeInTheDocument();
+        expect(screen.queryByText(arGeneration.progress.title)).not.toBeInTheDocument();
+
+        const alert = screen.getByRole('alert');
+        // Which step stopped, then a wrapped Arabic explanation naming the language…
+        expect(alert).toHaveTextContent(arGeneration.steps.voiceover);
+        expect(alert).toHaveTextContent(
+            arGeneration.errors.voiceLocaleUnsupported.replace('{language}', arGeneration.language.arEG)
+        );
+        // …the backend's English prose is gone, the code stays as the reference.
+        expect(alert).toHaveTextContent('VOICE_LOCALE_UNSUPPORTED');
+        expect(alert).not.toHaveTextContent('is not a verified voice locale');
+        // The generic "try again" line is not repeated under a specific reason.
+        expect(alert).not.toHaveTextContent(arGeneration.errors.runFailed);
+        // The way out is offered once, in the notice above the form, not as a
+        // second identical button inside the failure and never as a blind retry.
+        expect(screen.getAllByRole('button', { name: arGeneration.voiceover.useVerified })).toHaveLength(1);
+        expect(alert).not.toHaveTextContent(/حاول مرة أخرى/);
+    });
+
+    it('falls back to the generic wording when the failing step gives no reason', () => {
+        mock.state.phase = 'failed';
+        mock.state.errorCode = null;
+        mock.state.progress = {
+            id: 'run-1',
+            status: 'failed',
+            progress: 70,
+            canGenerateVideo: false,
+            steps: [
+                { step: 'context', status: 'done' },
+                { step: 'images', status: 'failed' },
+            ],
+        };
+        renderWorkflow();
+
+        const alert = screen.getByRole('alert');
+        expect(alert).toHaveTextContent(arGeneration.errors.runFailed);
+        expect(within(alert).queryByRole('button', { name: arGeneration.voiceover.useVerified })).not.toBeInTheDocument();
+    });
+
+    it('announces a failed start and offers a restart', () => {
         mock.state.phase = 'failed';
         mock.state.errorCode = 'QUOTA_EXCEEDED';
         renderWorkflow();
@@ -128,12 +215,5 @@ describe('GenerationWorkflow', () => {
         expect(screen.getByRole('alert')).toHaveTextContent(arGeneration.errors.startFailed);
         fireEvent.click(screen.getByRole('button', { name: arGeneration.form.restart }));
         expect(mock.state.reset).toHaveBeenCalled();
-    });
-
-    it('uses the mid-run wording when a step failed after the run started', () => {
-        mock.state.phase = 'failed';
-        mock.state.errorCode = null;
-        renderWorkflow();
-        expect(screen.getByRole('alert')).toHaveTextContent(arGeneration.errors.runFailed);
     });
 });
