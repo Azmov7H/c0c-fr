@@ -1,0 +1,79 @@
+{
+  "metadata": {
+    "title": "Create a video",
+    "description": "Give five inputs and the workflow writes the script, records the voiceover, picks the images and animates the video."
+  },
+  "pageHeader": {
+    "title": "Create a video",
+    "description": "Project name, platform, duration, language and style. The workflow handles the rest and shows you each step as it runs."
+  },
+  "form": {
+    "nameLabel": "Project name",
+    "namePlaceholder": "Spring launch teaser",
+    "platformLabel": "Platform",
+    "durationLabel": "Duration",
+    "languageLabel": "Language",
+    "styleLabel": "Style",
+    "submit": "Generate video",
+    "submitting": "Generating",
+    "restart": "Start over"
+  },
+  "platform": {
+    "youtube": "YouTube",
+    "tiktok": "TikTok",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "other": "Other"
+  },
+  "duration": {
+    "s15": "15 seconds",
+    "s30": "30 seconds",
+    "s60": "1 minute",
+    "s90": "90 seconds",
+    "s180": "3 minutes",
+    "none": "No limit"
+  },
+  "language": {
+    "arEG": "Arabic (Egypt)",
+    "ar": "Arabic",
+    "en": "English"
+  },
+  "style": {
+    "explainer": "Explainer",
+    "promo": "Promo",
+    "story": "Story",
+    "minimal": "Minimal",
+    "energetic": "Energetic"
+  },
+  "steps": {
+    "context": "Project context",
+    "images": "Images",
+    "script": "Script",
+    "voiceover": "Voiceover",
+    "sfx": "Sound effects",
+    "storyboard": "Animated storyboard"
+  },
+  "status": {
+    "queued": "Queued",
+    "running": "Generating",
+    "ready": "Ready",
+    "failed": "Failed"
+  },
+  "stepStatus": {
+    "pending": "Waiting",
+    "running": "In progress",
+    "done": "Done",
+    "failed": "Failed",
+    "skipped": "Skipped"
+  },
+  "progress": {
+    "title": "Generating your video",
+    "percent": "{value}% complete"
+  },
+  "errors": {
+    "startFailed": "The run could not start. Try again.",
+    "runFailed": "The run stopped before it finished. Try again."
+  }
+}
