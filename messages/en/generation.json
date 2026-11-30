@@ -38,7 +38,8 @@
   "language": {
     "arEG": "Arabic (Egypt)",
     "ar": "Arabic",
-    "en": "English"
+    "en": "English",
+    "unavailable": "unavailable"
   },
   "style": {
     "explainer": "Explainer",
