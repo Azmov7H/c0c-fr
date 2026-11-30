@@ -84,3 +84,38 @@ export function runStatusLabel(t: GenerationTranslator, status: RunStatus): stri
         case 'failed': return t('status.failed');
     }
 }
+
+/** A step error arrives as `<CODE>: <detail>`; only the code is translatable. */
+export function stepErrorCode(error: string): string {
+    return error.split(':', 1)[0].trim();
+}
+
+export interface StepErrorDescription {
+    code: string;
+    /** Localized explanation of the code, or null when this build knows none. */
+    explanation: string | null;
+}
+
+/**
+ * The code is the contract; the detail after it is English prose from the
+ * backend. A code we know gets a localized sentence the user can act on, and
+ * the raw code stays visible underneath as the technical reference.
+ */
+export function stepErrorDescription(
+    t: GenerationTranslator,
+    error: string,
+    language: string
+): StepErrorDescription {
+    const code = stepErrorCode(error);
+    switch (code) {
+        case 'VOICE_LOCALE_UNSUPPORTED':
+            return {
+                code,
+                explanation: t('errors.voiceLocaleUnsupported', {
+                    language: languageLabel(t, language),
+                }),
+            };
+        default:
+            return { code, explanation: null };
+    }
+}
