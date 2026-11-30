@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, Clapperboard, Loader2, RotateCcw, X } from 'lucide-react';
+import { AlertTriangle, Check, Clapperboard, Info, Loader2, RotateCcw, X } from 'lucide-react';
 
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,7 @@ import {
     languageLabel,
     platformLabel,
     runStatusLabel,
+    stepErrorDescription,
     stepLabel,
     stepStatusLabel,
     styleLabel,
@@ -26,6 +28,7 @@ import {
     GENERATION_PLATFORMS,
     GENERATION_STEPS,
     GENERATION_STYLES,
+    isVoiceoverLanguageVerified,
     type GenerationPlatform,
     type RunStepView,
     type GenerationStyle,
@@ -45,9 +48,20 @@ export function GenerationWorkflow() {
     const [style, setStyle] = useState<GenerationStyle>('explainer');
 
     const busy = run.phase === 'creating' || run.phase === 'running';
-    const canSubmit = projectName.trim().length > 0 && !busy;
+    // The language the user asked for is kept as-is; what we refuse is starting a
+    // run whose voiceover step we already know cannot narrate it. Without this the
+    // run spends context, images and script before stopping at the predictable step.
+    const voiceoverVerified = isVoiceoverLanguageVerified(language);
+    const canSubmit = projectName.trim().length > 0 && !busy && voiceoverVerified;
     const steps: RunStepView[] =
         run.progress?.steps ?? GENERATION_STEPS.map((step) => ({ step, status: 'pending' }));
+    const failedStep = steps.find((entry) => entry.status === 'failed' && entry.error);
+    const failure = failedStep?.error ? stepErrorDescription(t, failedStep.error, language) : null;
+
+    const useVerifiedVoice = () => {
+        setLanguage('ar');
+        run.reset();
+    };
 
     const submit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -144,6 +158,28 @@ export function GenerationWorkflow() {
                     </label>
                 </div>
 
+                {!voiceoverVerified ? (
+                    <Alert role="status" className="bg-warning/10">
+                        <Info className="size-4" aria-hidden="true" />
+                        <AlertDescription className="space-y-2">
+                            <p>
+                                {t('voiceover.unverifiedNotice', {
+                                    language: languageLabel(t, language),
+                                })}
+                            </p>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={useVerifiedVoice}
+                                disabled={busy}
+                            >
+                                {t('voiceover.useVerified')}
+                            </Button>
+                        </AlertDescription>
+                    </Alert>
+                ) : null}
+
                 <div className="flex flex-wrap items-center gap-3">
                     <Button type="submit" className="h-11 gap-2" disabled={!canSubmit}>
                         {busy ? (
@@ -165,7 +201,9 @@ export function GenerationWorkflow() {
             {run.phase !== 'idle' ? (
                 <section className="space-y-4 rounded-xl border border-border/60 bg-card/50 p-4">
                     <div className="flex items-center justify-between gap-3">
-                        <h2 className="text-sm font-medium">{t('progress.title')}</h2>
+                        <h2 className="text-sm font-medium">
+                            {run.phase === 'failed' ? t('progress.titleFailed') : t('progress.title')}
+                        </h2>
                         {run.progress ? (
                             <span className="text-xs text-muted-foreground">
                                 {runStatusLabel(t, run.progress.status)}
@@ -199,22 +237,34 @@ export function GenerationWorkflow() {
                                 <span className="text-xs text-muted-foreground">
                                     {stepStatusLabel(t, entry.status)}
                                 </span>
-                                {entry.status === 'failed' && entry.error ? (
-                                    // The backend's own code, shown as-is: a step that refuses
-                                    // something (an unverified dialect, a provider that is off)
-                                    // has to say which, not hide behind "the run failed".
-                                    <span className="text-xs text-destructive" dir="ltr">
-                                        {entry.error}
-                                    </span>
-                                ) : null}
                             </li>
                         ))}
                     </ol>
 
                     {run.phase === 'failed' ? (
-                        <p className="text-sm text-destructive" role="alert">
-                            {run.errorCode ? t('errors.startFailed') : t('errors.runFailed')}
-                        </p>
+                        // One explanation, not two: a step that refused something (an
+                        // unverified dialect, a provider that is off) says what happened
+                        // in the reader's language, and the backend's own code stays
+                        // underneath as the technical reference.
+                        <Alert variant="destructive">
+                            <AlertTriangle className="size-4" aria-hidden="true" />
+                            <AlertTitle>
+                                {failedStep ? stepLabel(t, failedStep.step) : t('progress.titleFailed')}
+                            </AlertTitle>
+                            <AlertDescription className="space-y-2">
+                                {/* The title carries the red; a full sentence of body copy
+                                    stays in the reader's text color so it is read, not shouted. */}
+                                <p className="text-foreground">
+                                    {failure?.explanation ??
+                                        (run.errorCode ? t('errors.startFailed') : t('errors.runFailed'))}
+                                </p>
+                                {failure ? (
+                                    <p className="font-mono text-xs text-muted-foreground" dir="ltr">
+                                        {failure.code}
+                                    </p>
+                                ) : null}
+                            </AlertDescription>
+                        </Alert>
                     ) : null}
                 </section>
             ) : null}
