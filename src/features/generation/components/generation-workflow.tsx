@@ -12,6 +12,7 @@ import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 
 import { useGenerationRun } from '../hooks/use-generation-run';
+import { useVoiceoverCapability } from '../hooks/use-voiceover-capability';
 import {
     durationLabel,
     languageLabel,
@@ -28,7 +29,7 @@ import {
     GENERATION_PLATFORMS,
     GENERATION_STEPS,
     GENERATION_STYLES,
-    isVoiceoverLanguageVerified,
+    speechLocaleFor,
     type GenerationPlatform,
     type RunStepView,
     type GenerationStyle,
@@ -40,6 +41,7 @@ const DEFAULT_DURATION = 30;
 export function GenerationWorkflow() {
     const t = useTranslations('generation');
     const run = useGenerationRun();
+    const capability = useVoiceoverCapability();
 
     const [projectName, setProjectName] = useState('');
     const [platform, setPlatform] = useState<GenerationPlatform>('youtube');
@@ -48,20 +50,27 @@ export function GenerationWorkflow() {
     const [style, setStyle] = useState<GenerationStyle>('explainer');
 
     const busy = run.phase === 'creating' || run.phase === 'running';
-    // The language the user asked for is kept as-is; what we refuse is starting a
-    // run whose voiceover step we already know cannot narrate it. Without this the
-    // run spends context, images and script before stopping at the predictable step.
-    const voiceoverVerified = isVoiceoverLanguageVerified(language);
-    const canSubmit = projectName.trim().length > 0 && !busy && voiceoverVerified;
+    // The language the user asked for is kept as-is. What we refuse is starting a
+    // run whose voiceover step the deployment already told us cannot narrate it —
+    // either because narration is off entirely (the D8 gate) or because this
+    // language has no verified voice. While the answer is still loading, nothing
+    // is blocked: the backend refuses safely on the step.
+    const speechLocale = speechLocaleFor(language);
+    const narrationOff = capability.status === 'ready' && !capability.enabled;
+    const languageUnsupported =
+        capability.status === 'ready' && capability.enabled && !capability.locales.includes(speechLocale);
+    const voiceoverBlocked = narrationOff || languageUnsupported;
+    const canSubmit = projectName.trim().length > 0 && !busy && !voiceoverBlocked;
+    // Only offered when narration is on and some other choice is actually covered.
+    const switchTarget = languageUnsupported
+        ? GENERATION_LANGUAGES.find(
+              (candidate) => candidate !== language && capability.locales.includes(speechLocaleFor(candidate))
+          )
+        : undefined;
     const steps: RunStepView[] =
         run.progress?.steps ?? GENERATION_STEPS.map((step) => ({ step, status: 'pending' }));
     const failedStep = steps.find((entry) => entry.status === 'failed' && entry.error);
     const failure = failedStep?.error ? stepErrorDescription(t, failedStep.error, language) : null;
-
-    const useVerifiedVoice = () => {
-        setLanguage('ar');
-        run.reset();
-    };
 
     const submit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -158,24 +167,30 @@ export function GenerationWorkflow() {
                     </label>
                 </div>
 
-                {!voiceoverVerified ? (
+                {voiceoverBlocked ? (
                     <Alert role="status" className="bg-warning/10">
                         <Info className="size-4" aria-hidden="true" />
                         <AlertDescription className="space-y-2">
                             <p>
-                                {t('voiceover.unverifiedNotice', {
-                                    language: languageLabel(t, language),
-                                })}
+                                {narrationOff
+                                    ? t('voiceover.disabledNotice')
+                                    : t('voiceover.dialectNotice', {
+                                          language: languageLabel(t, language),
+                                      })}
                             </p>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={useVerifiedVoice}
-                                disabled={busy}
-                            >
-                                {t('voiceover.useVerified')}
-                            </Button>
+                            {switchTarget ? (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setLanguage(switchTarget)}
+                                    disabled={busy}
+                                >
+                                    {t('voiceover.useVerified', {
+                                        language: languageLabel(t, switchTarget),
+                                    })}
+                                </Button>
+                            ) : null}
                         </AlertDescription>
                     </Alert>
                 ) : null}
