@@ -27,6 +27,7 @@ import {
     GENERATION_STEPS,
     GENERATION_STYLES,
     type GenerationPlatform,
+    type RunStepView,
     type GenerationStyle,
 } from '../types';
 
@@ -45,7 +46,8 @@ export function GenerationWorkflow() {
 
     const busy = run.phase === 'creating' || run.phase === 'running';
     const canSubmit = projectName.trim().length > 0 && !busy;
-    const steps = run.progress?.steps ?? GENERATION_STEPS.map((step) => ({ step, status: 'pending' }));
+    const steps: RunStepView[] =
+        run.progress?.steps ?? GENERATION_STEPS.map((step) => ({ step, status: 'pending' }));
 
     const submit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -197,6 +199,14 @@ export function GenerationWorkflow() {
                                 <span className="text-xs text-muted-foreground">
                                     {stepStatusLabel(t, entry.status)}
                                 </span>
+                                {entry.status === 'failed' && entry.error ? (
+                                    // The backend's own code, shown as-is: a step that refuses
+                                    // something (an unverified dialect, a provider that is off)
+                                    // has to say which, not hide behind "the run failed".
+                                    <span className="text-xs text-destructive" dir="ltr">
+                                        {entry.error}
+                                    </span>
+                                ) : null}
                             </li>
                         ))}
                     </ol>
@@ -210,4 +220,4 @@ export function GenerationWorkflow() {
             ) : null}
         </div>
     );
-                          }
+}
