@@ -64,6 +64,12 @@ export function GenerationWorkflow() {
     const voiceoverBlocked =
         narrationOff || languageUnsupported || capability.status === 'loading' || capability.status === 'error';
     const canSubmit = projectName.trim().length > 0 && !busy && !voiceoverBlocked;
+    // An option stays in the list but cannot be chosen while this deployment has no
+    // voice for it: the user sees what they asked for, labelled, instead of picking
+    // it and being stopped afterwards.
+    const optionUnavailable = (value: string): boolean =>
+        capability.status === 'ready' &&
+        (!capability.enabled || !capability.locales.includes(speechLocaleFor(value)));
     // Only offered when narration is on and some other choice is actually covered.
     const switchTarget = languageUnsupported
         ? GENERATION_LANGUAGES.find(
@@ -145,8 +151,10 @@ export function GenerationWorkflow() {
                             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                         >
                             {GENERATION_LANGUAGES.map((value) => (
-                                <option key={value} value={value}>
-                                    {languageLabel(t, value)}
+                                <option key={value} value={value} disabled={optionUnavailable(value)}>
+                                    {optionUnavailable(value)
+                                        ? `${languageLabel(t, value)} — ${t('language.unavailable')}`
+                                        : languageLabel(t, value)}
                                 </option>
                             ))}
                         </select>
