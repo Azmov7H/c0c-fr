@@ -70,10 +70,16 @@
   },
   "progress": {
     "title": "Generating your video",
+    "titleFailed": "The video could not be generated",
     "percent": "{value}% complete"
   },
   "errors": {
     "startFailed": "The run could not start. Try again.",
-    "runFailed": "The run stopped before it finished. Try again."
+    "runFailed": "The run stopped before it finished. Try again.",
+    "voiceLocaleUnsupported": "Voiceover in {language} is not available yet, so the run stopped before recording the voice. Choose a language with a verified voice, then generate again."
+  },
+  "voiceover": {
+    "unverifiedNotice": "Voiceover in {language} is not available yet. Choose a language with a verified voice to generate now.",
+    "useVerified": "Use Modern Standard Arabic"
   }
 }
