@@ -99,12 +99,24 @@ describe('GenerationWorkflow', () => {
         expect(submit).toBeEnabled();
     });
 
-    it('does not block a run while the deployment answer is still loading', () => {
+    it('holds the run back until the deployment has said what it can narrate', () => {
         renderWorkflow();
         nameTheProject();
-        // Nothing is claimed before the deployment answers; the backend still refuses safely.
-        expect(screen.queryByRole('status')).not.toBeInTheDocument();
-        expect(screen.getByRole('button', { name: arGeneration.form.submit })).toBeEnabled();
+
+        // Unknown is not the same as fine: nothing starts before the answer is in.
+        expect(screen.getByRole('status')).toHaveTextContent(arGeneration.voiceover.checkingNotice);
+        expect(screen.getByRole('button', { name: arGeneration.form.submit })).toBeDisabled();
+        expect(mock.state.start).not.toHaveBeenCalled();
+    });
+
+    it('holds the run back when the capability check itself failed', () => {
+        mock.capability = { status: 'error', enabled: false, locales: [] };
+        renderWorkflow();
+        nameTheProject();
+
+        expect(screen.getByRole('status')).toHaveTextContent(arGeneration.voiceover.capabilityUnknown);
+        expect(screen.getByRole('button', { name: arGeneration.form.submit })).toBeDisabled();
+        expect(mock.state.start).not.toHaveBeenCalled();
     });
 
     it('blocks the run and says narration is off when the deployment has it off', () => {
