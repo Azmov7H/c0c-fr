@@ -18,6 +18,7 @@
     "items.billingPlan",
     "items.account",
     "routes.new",
+    "routes.create",
     "routes.scripts",
     "routes.titles",
     "routes.hashtags",
@@ -56,7 +57,8 @@
     "titles": "العناوين",
     "hashtags": "الوسوم",
     "audio": "استوديو الصوت",
-    "onboarding": "البدء"
+    "onboarding": "البدء",
+    "create": "إنشاء"
   },
   "quickActions": {
     "newProject": "مشروع جديد",
