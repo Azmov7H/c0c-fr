@@ -78,7 +78,13 @@
     "startFailed": "The run could not start. Try again.",
     "runFailed": "The run stopped before it finished. Try again.",
     "voiceLocaleUnsupported": "Voiceover in {language} is not available yet, so the run stopped before recording the voice. Choose a language with a verified voice, then generate again.",
-    "voiceoverDisabled": "AI narration is turned off on this deployment, so the run stopped before recording the voice. Narration did not run."
+    "voiceoverDisabled": "AI narration is turned off on this deployment, so the run stopped before recording the voice. Narration did not run.",
+    "platformUnsupported": "{platform} videos are not supported yet, so nothing was started. Choose another platform.",
+    "aspectUnsupported": "{platform} videos need a vertical format, and only widescreen can be rendered right now. Nothing was started. Choose another platform.",
+    "languageUnsupported": "{language} is not supported for videos yet. Nothing was started.",
+    "voiceLocaleUnsupportedEarly": "Voiceover in {language} is not available yet, so the run was not started. Choose a language with a verified voice.",
+    "voiceoverDisabledEarly": "AI narration is turned off on this deployment, so the run was not started.",
+    "voiceUnavailableEarly": "The narration service is not available right now, so the run was not started. Try again later."
   },
   "voiceover": {
     "dialectNotice": "Voiceover in {language} is not available yet. Choose a language the provider can narrate to generate now.",
@@ -86,5 +92,16 @@
     "useVerified": "Use {language}",
     "checkingNotice": "Checking what narration this deployment supports before starting.",
     "capabilityUnknown": "Narration support could not be checked, so this form has not started a run. Reload the page to try again."
+  },
+  "finalize": {
+    "title": "Prepare your video",
+    "description": "Your script, images and narration are ready. Preparing creates the project and the video draft. It does not render the video or charge anything; the render starts only when you press Start render.",
+    "prepare": "Prepare video",
+    "preparing": "Preparing...",
+    "error": "The video could not be prepared. Nothing was rendered. Try again.",
+    "notReady": "This run is not finished yet.",
+    "inProgress": "Preparation is already in progress. Try again in a moment.",
+    "loading": "Loading the video draft...",
+    "loadError": "The video draft could not be loaded."
   }
 }

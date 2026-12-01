@@ -123,3 +123,31 @@ export function stepErrorDescription(
             return { code, explanation: null };
     }
 }
+
+/**
+ * Codes the backend refuses a run with at creation, before any provider step. Each is named to the user;
+ * nothing is mapped to a different platform, aspect or language on their behalf.
+ */
+export function creationErrorExplanation(
+    t: GenerationTranslator,
+    code: string | null,
+    values: { platform: GenerationPlatform; language: string }
+): string | null {
+    switch (code) {
+        case 'RUN_PLATFORM_UNSUPPORTED':
+            return t('errors.platformUnsupported', { platform: platformLabel(t, values.platform) });
+        case 'RUN_ASPECT_UNSUPPORTED':
+            return t('errors.aspectUnsupported', { platform: platformLabel(t, values.platform) });
+        case 'RUN_LANGUAGE_UNSUPPORTED':
+            return t('errors.languageUnsupported', { language: languageLabel(t, values.language) });
+        case 'VOICE_LOCALE_UNSUPPORTED':
+            return t('errors.voiceLocaleUnsupportedEarly', { language: languageLabel(t, values.language) });
+        case 'AI_VOICE_GATED':
+            return t('errors.voiceoverDisabledEarly');
+        case 'VOICE_PROVIDER_UNAVAILABLE':
+        case 'VOICE_VOICE_INCOMPATIBLE':
+            return t('errors.voiceUnavailableEarly');
+        default:
+            return null;
+    }
+}

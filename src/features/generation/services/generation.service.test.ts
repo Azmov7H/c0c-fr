@@ -65,4 +65,17 @@ describe('generationService', () => {
         get.mockResolvedValueOnce({ data: { success: true }, status: 200, headers: new Headers() });
         await expect(generationService.get('run-9')).rejects.toThrow('Empty generation run response');
     });
+
+    it('finalizes a run with a bare POST (no render, no body) and unwraps the result', async () => {
+        const result = { created: true, advertisementId: 'ad-1', projectId: 'p-1', audioAssetId: 'a-1' };
+        post.mockResolvedValueOnce({ data: { success: true, data: result }, status: 201, headers: new Headers() });
+        await expect(generationService.finalize('run 9')).resolves.toEqual(result);
+        expect(post).toHaveBeenCalledTimes(1);
+        expect(post).toHaveBeenCalledWith('/generation-runs/run%209/finalize');
+    });
+
+    it('rejects an empty finalize response instead of inventing an advertisement', async () => {
+        post.mockResolvedValueOnce({ data: { success: true }, status: 200, headers: new Headers() });
+        await expect(generationService.finalize('run-9')).rejects.toThrow();
+    });
 });

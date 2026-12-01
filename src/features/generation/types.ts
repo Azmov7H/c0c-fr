@@ -74,3 +74,11 @@ export interface RunProgress {
     steps: RunStepView[];
     canGenerateVideo: boolean;
 }
+
+/** Result of `POST /generation-runs/:id/finalize`. Finalizing prepares the advertisement; it never renders or charges. */
+export interface FinalizeResult {
+    created: boolean;
+    advertisementId: string;
+    projectId: string;
+    audioAssetId: string;
+}
