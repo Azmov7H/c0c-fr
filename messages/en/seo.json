@@ -1,4 +1,5 @@
 {
+  "page": {"title": "SEO Analyzer", "description": "Score your project's titles, descriptions and hashtags, and generate improvements.", "metaDescription": "SEO scores, keywords and hashtags for your projects."},
   "empty": {
     "title": "SEO Signal: Offline",
     "description": "Your project is missing its algorithmic signature. Let the engine architect optimized metadata for maximum reach.",
