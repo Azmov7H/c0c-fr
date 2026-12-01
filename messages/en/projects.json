@@ -203,7 +203,11 @@
       "platformToneLabel": "Platform and tone",
       "formatDurationLabel": "Format and duration",
       "noDescription": "No description",
-      "noDuration": "No target duration"
+      "noDuration": "No target duration",
+      "autostartCost": "Creating this project starts automatic preparation: script, voiceover, music, images, sound effects and SEO. It can use up to {max} generations.",
+      "autostartUnknown": "Creating this project starts automatic preparation and uses generations from your plan.",
+      "autostartRefund": "A generation is returned if a step is skipped or an existing asset is reused.",
+      "autostartRemaining": "You have {remaining} generations left this month."
     }
   },
   "wizard": {

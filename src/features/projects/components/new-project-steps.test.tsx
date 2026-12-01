@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { useForm, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,6 +9,10 @@ import { ProjectsIntlProvider } from '../../../../tests/helpers/projects-intl';
 import { StepConfiguration, StepReview, StepPlatformTone } from './new-project-steps';
 import { projectFormSchema, type ProjectFormValues } from '../lib/project-schemas';
 import { readProjectDraft, writeProjectDraft } from '../lib/project-draft';
+
+vi.mock('./preparation-cost-notice', () => ({
+    PreparationCostNotice: () => <div data-testid="preparation-cost-notice" />,
+}));
 
 const BLANK: ProjectFormValues = { title: 'T', description: '', idea: 'I', platform: 'youtube', tone: 'casual' };
 

@@ -8,6 +8,10 @@ import { ProjectsIntlProvider } from '../../../../tests/helpers/projects-intl';
 import { writeProjectDraft } from '../lib/project-draft';
 import { NewProjectWizard } from './new-project-wizard';
 
+vi.mock('./preparation-cost-notice', () => ({
+    PreparationCostNotice: () => <div data-testid="preparation-cost-notice" />,
+}));
+
 const renderWizard = (ui: React.ReactElement) =>
     render(<ProjectsIntlProvider>{ui}</ProjectsIntlProvider>);
 
@@ -77,6 +81,13 @@ afterEach(() => {
 });
 
 describe('NewProjectWizard', () => {
+    it('shows the autostart cost on the review step before the project is created', async () => {
+        renderWizard(<NewProjectWizard />);
+        await goToReview();
+        expect(screen.getByTestId('preparation-cost-notice')).toBeTruthy();
+        expect(mocks.mutate).not.toHaveBeenCalled();
+    });
+
     it('cannot submit twice while the first request is in flight', async () => {
         renderWizard(<NewProjectWizard />);
         await goToReview();
