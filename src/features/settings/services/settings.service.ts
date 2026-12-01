@@ -1,5 +1,5 @@
 import apiClient from '@/services/api-client';
-import { UserProfile, UpdateProfileDTO, VideoStylePreference } from '../types';
+import { UserProfile, UpdateProfileDTO, VideoStylePreference, BrandPreference } from '../types';
 import { ApiResponse } from '@/types';
 
 class SettingsService {
@@ -18,6 +18,16 @@ class SettingsService {
     /** The user's video style preset (null = none chosen) and the presets the server offers. */
     async getVideoStyle(): Promise<VideoStylePreference> {
         const response = await apiClient.get<ApiResponse<VideoStylePreference>>(`${this.baseUrl}/profile/preferences/style`);
+        return response.data.data;
+    }
+
+    async getBrand(): Promise<BrandPreference> {
+        const response = await apiClient.get<ApiResponse<BrandPreference>>(`${this.baseUrl}/profile/preferences/brand`);
+        return response.data.data;
+    }
+
+    async setBrand(brand: Partial<BrandPreference>): Promise<BrandPreference> {
+        const response = await apiClient.patch<ApiResponse<BrandPreference>>(`${this.baseUrl}/profile/preferences/brand`, brand);
         return response.data.data;
     }
 

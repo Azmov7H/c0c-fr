@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { BrandFields } from './brand-fields';
 import { useSetVideoStyle, useVideoStyle } from '../hooks/use-settings';
 
 /** Palette swatches for the presets the server ships. Unknown ids still render, with a neutral swatch. */
@@ -35,6 +36,7 @@ export function VideoStyleCard() {
                 <CardDescription>{t('videoStyle.description')}</CardDescription>
             </CardHeader>
             <CardContent>
+                <BrandFields />
                 {isLoading ? (
                     <Skeleton className="h-16 w-full" />
                 ) : isError || !data ? (

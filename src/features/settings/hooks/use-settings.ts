@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { settingsService } from '../services/settings.service';
-import { UpdateProfileDTO } from '../types';
+import { UpdateProfileDTO, BrandPreference } from '../types';
 import { toast } from '@/lib/toast';
 import { toApiError } from '@/lib/api-error';
 import {
@@ -64,6 +64,28 @@ export const useSetVideoStyle = () => {
         },
         onError: () => {
             toast.error(t('videoStyle.saveFailed'));
+        },
+    });
+};
+
+export const useBrand = () =>
+    useQuery({
+        queryKey: ['brand-preference'],
+        queryFn: () => settingsService.getBrand(),
+    });
+
+export const useSetBrand = () => {
+    const queryClient = useQueryClient();
+    const t = useTranslations('settings');
+
+    return useMutation({
+        mutationFn: (brand: Partial<BrandPreference>) => settingsService.setBrand(brand),
+        onSuccess: (data) => {
+            queryClient.setQueryData(['brand-preference'], data);
+            toast.success(t('videoStyle.brand.saved'));
+        },
+        onError: () => {
+            toast.error(t('videoStyle.brand.saveFailed'));
         },
     });
 };

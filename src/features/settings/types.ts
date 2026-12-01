@@ -15,6 +15,13 @@ export interface UpdateProfileDTO {
     email?: string;
 }
 
+/** GET/PATCH /users/profile/preferences/brand. null = not set. */
+export interface BrandPreference {
+    name: string | null;
+    primaryColor: string | null;
+    logoUrl: string | null;
+}
+
 /** GET/PATCH /users/profile/preferences/style. `presets` is the server's list of valid ids. */
 export interface VideoStylePreference {
     stylePreset: string | null;

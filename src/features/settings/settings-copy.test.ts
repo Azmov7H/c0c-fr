@@ -26,6 +26,7 @@ import { hardcodedCopy } from '../../../tests/helpers/hardcoded-copy';
 const SURFACE = [
     'src/features/settings/components/settings-dashboard.tsx',
     'src/features/settings/components/video-style-card.tsx',
+    'src/features/settings/components/brand-fields.tsx',
     'src/features/settings/components/billing-settings.tsx',
     'src/features/billing/components/billing-status.tsx',
     'src/features/billing/components/usage-summary.tsx',
@@ -75,9 +76,17 @@ const SETTINGS_FLOOR: Catalog = {
     },
     videoStyle: {
         'title': 'Video style',
-        'description': 'The look of the animated videos you create. A project can still change it.',
-        'none': 'Default look',
-        'noneHint': 'The standard layout for each video type.',
+        'description': 'Leave on Auto and each video gets its own look from your brand and its purpose, or pin one style.',
+        'none': 'Auto',
+        'noneHint': 'Built from your brand colour and what each video is about.',
+        'brand': {
+            'title': 'Your brand',
+            'name': 'Brand name',
+            'color': 'Brand colour',
+            'save': 'Save brand',
+            'saved': 'Brand saved',
+            'saveFailed': 'Could not save your brand. Try again.'
+        },
         'saved': 'Video style saved',
         'saveFailed': 'Could not save your video style. Try again.',
         'loadFailed': 'Could not load your video style.',

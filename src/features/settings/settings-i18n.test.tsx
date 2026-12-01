@@ -33,6 +33,8 @@ vi.mock('./hooks/use-settings', () => ({
     useUpdateProfile: () => ({ mutate: vi.fn(), isPending: false }),
     useVideoStyle: () => ({ data: { stylePreset: null, presets: ['zero-dev'] }, isLoading: false, isError: false }),
     useSetVideoStyle: () => ({ mutate: vi.fn(), isPending: false }),
+    useBrand: () => ({ data: { name: null, primaryColor: null, logoUrl: null } }),
+    useSetBrand: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 vi.mock('@/features/auth/hooks/use-auth', () => ({

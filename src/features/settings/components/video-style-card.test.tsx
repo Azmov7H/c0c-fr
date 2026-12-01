@@ -17,6 +17,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../hooks/use-settings', () => ({
     useVideoStyle: () => ({ data: mocks.isError ? undefined : mocks.data, isLoading: mocks.isLoading, isError: mocks.isError }),
     useSetVideoStyle: () => ({ mutate: mocks.mutate, isPending: false }),
+    useBrand: () => ({ data: { name: null, primaryColor: null, logoUrl: null } }),
+    useSetBrand: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 const CATALOGS = { en: enSettings, ar: arSettings };
@@ -43,7 +45,7 @@ describe('VideoStyleCard', () => {
         const radios = screen.getAllByRole('radio');
         expect(radios).toHaveLength(5);
         expect(screen.getByRole('radio', { name: /Neon pop/ }).getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByRole('radio', { name: /Default look/ }).getAttribute('aria-checked')).toBe('false');
+        expect(screen.getByRole('radio', { name: /^Auto/ }).getAttribute('aria-checked')).toBe('false');
     });
 
     it('saves the chosen preset, and null for the default look', () => {
@@ -51,7 +53,7 @@ describe('VideoStyleCard', () => {
         view();
         fireEvent.click(screen.getByRole('radio', { name: /Zero Dev/ }));
         expect(mocks.mutate).toHaveBeenCalledWith('zero-dev');
-        fireEvent.click(screen.getByRole('radio', { name: /Default look/ }));
+        fireEvent.click(screen.getByRole('radio', { name: /^Auto/ }));
         expect(mocks.mutate).toHaveBeenCalledWith(null);
     });
 
@@ -73,5 +75,21 @@ describe('VideoStyleCard', () => {
         view('ar');
         expect(screen.getByText('أسلوب الفيديو')).toBeTruthy();
         expect(screen.getByRole('radio', { name: /زيرو ديف/ })).toBeTruthy();
+    });
+});
+
+describe('BrandFields', () => {
+    it('shows the brand inputs and keeps Save off until something changes', () => {
+        view('en');
+        expect(screen.getByLabelText('Brand name')).toBeTruthy();
+        const save = screen.getByRole('button', { name: 'Save brand' }) as HTMLButtonElement;
+        expect(save.disabled).toBe(true);
+        fireEvent.change(screen.getByLabelText('Brand name'), { target: { value: 'Acme' } });
+        expect(save.disabled).toBe(false);
+    });
+    it('blocks an invalid hex colour', () => {
+        view('en');
+        fireEvent.change(document.getElementById('brand-color')!, { target: { value: '#12' } });
+        expect((screen.getByRole('button', { name: 'Save brand' }) as HTMLButtonElement).disabled).toBe(true);
     });
 });
