@@ -143,11 +143,14 @@ afterEach(() => {
 });
 
 describe('capability-driven voice panel', () => {
-    it('renders no locale or voice picker while D8 is blocked', async () => {
+    it('keeps locale and voice pickers visible but disabled, with Egyptian Arabic labelled unavailable, while D8 is blocked', async () => {
         renderPanel();
         expect(await screen.findByText('D8 blocked')).toBeTruthy();
-        expect(screen.queryByLabelText('Verified locale')).toBeNull();
-        expect(screen.queryByLabelText('Verified voice')).toBeNull();
+        const locale = screen.getByLabelText('Verified locale') as HTMLSelectElement;
+        expect(locale.disabled).toBe(true);
+        expect((screen.getByLabelText('Verified voice') as HTMLSelectElement).disabled).toBe(true);
+        expect(screen.getByRole('option', { name: 'Egyptian Arabic — unavailable' })).toBeTruthy();
+        expect(locale.value).toBe('');
         expect(document.body.innerHTML).not.toMatch(/gender|style/i);
 
         fireEvent.click(screen.getByRole('button', { name: 'Generate AI narration' }));
