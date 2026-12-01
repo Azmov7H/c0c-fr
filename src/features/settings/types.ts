@@ -14,3 +14,9 @@ export interface UpdateProfileDTO {
     lastName?: string;
     email?: string;
 }
+
+/** GET/PATCH /users/profile/preferences/style. `presets` is the server's list of valid ids. */
+export interface VideoStylePreference {
+    stylePreset: string | null;
+    presets: string[];
+}

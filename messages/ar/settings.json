@@ -7,7 +7,11 @@
     "errors.invalidInput",
     "errors.offline",
     "errors.server",
-    "errors.generic"
+    "errors.generic",
+    "videoStyle.presets.clean-light",
+    "videoStyle.presets.neon-pop",
+    "videoStyle.presets.night-green",
+    "videoStyle.presets.zero-dev"
   ],
   "metadata": {
     "title": "الإعدادات",
@@ -68,5 +72,20 @@
     "offline": "يبدو أنك غير متصل. تحقّق من اتصالك وحاول مرة أخرى.",
     "server": "حدث خطأ من جانبنا. حاول مرة أخرى بعد قليل.",
     "generic": "تعذّر تحديث الملف الشخصي"
+  },
+  "videoStyle": {
+    "title": "أسلوب الفيديو",
+    "description": "شكل الفيديوهات المتحركة اللي بتعملها. وممكن المشروع يغيّره لوحده.",
+    "none": "الشكل الافتراضي",
+    "noneHint": "التصميم المعتاد لكل نوع فيديو.",
+    "saved": "اتحفظ أسلوب الفيديو",
+    "saveFailed": "معرفناش نحفظ أسلوب الفيديو. جرّب تاني.",
+    "loadFailed": "معرفناش نحمّل أسلوب الفيديو.",
+    "presets": {
+      "clean-light": "فاتح نظيف",
+      "neon-pop": "نيون",
+      "night-green": "أخضر ليلي",
+      "zero-dev": "زيرو ديف"
+    }
   }
 }

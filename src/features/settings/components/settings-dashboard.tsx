@@ -24,6 +24,7 @@ import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LocalizedDataState } from '@/components/shared/localized-data-state';
 import { useLogout, useLogoutAll } from '@/features/auth/hooks/use-auth';
+import { VideoStyleCard } from './video-style-card';
 import { ChangePasswordForm } from '@/features/auth/components/change-password-form';
 
 const VALID_TABS = ['profile', 'security'] as const;
@@ -219,6 +220,8 @@ export const SettingsDashboard = ({ defaultTab }: SettingsDashboardProps) => {
                                 </Button>
                             </CardContent>
                         </Card>
+
+                        <VideoStyleCard />
                     </TabsContent>
 
                     <TabsContent value="security" className="mt-0 space-y-6">

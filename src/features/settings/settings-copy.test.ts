@@ -25,6 +25,7 @@ import { hardcodedCopy } from '../../../tests/helpers/hardcoded-copy';
 /** The surface this batch owns. */
 const SURFACE = [
     'src/features/settings/components/settings-dashboard.tsx',
+    'src/features/settings/components/video-style-card.tsx',
     'src/features/settings/components/billing-settings.tsx',
     'src/features/billing/components/billing-status.tsx',
     'src/features/billing/components/usage-summary.tsx',
@@ -71,6 +72,21 @@ const SETTINGS_FLOOR: Catalog = {
         lastName: 'Last Name',
         email: 'Email Address',
         save: 'Save Changes',
+    },
+    videoStyle: {
+        'title': 'Video style',
+        'description': 'The look of the animated videos you create. A project can still change it.',
+        'none': 'Default look',
+        'noneHint': 'The standard layout for each video type.',
+        'saved': 'Video style saved',
+        'saveFailed': 'Could not save your video style. Try again.',
+        'loadFailed': 'Could not load your video style.',
+        'presets': {
+            'clean-light': 'Clean light',
+            'neon-pop': 'Neon pop',
+            'night-green': 'Night green',
+            'zero-dev': 'Zero Dev'
+        }
     },
     interests: {
         title: 'Interests & personalisation',

@@ -14,6 +14,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../hooks/use-settings', () => ({
     useProfile: () => ({ data: mocks.profile, isLoading: false, error: null }),
     useUpdateProfile: () => ({ mutate: vi.fn(), isPending: false }),
+    useVideoStyle: () => ({ data: { stylePreset: null, presets: ['zero-dev'] }, isLoading: false, isError: false }),
+    useSetVideoStyle: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 vi.mock('@/features/auth/hooks/use-auth', () => ({

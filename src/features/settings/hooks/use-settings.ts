@@ -45,3 +45,25 @@ export const useUpdateProfile = () => {
         },
     });
 };
+
+export const useVideoStyle = () =>
+    useQuery({
+        queryKey: ['video-style-preference'],
+        queryFn: () => settingsService.getVideoStyle(),
+    });
+
+export const useSetVideoStyle = () => {
+    const queryClient = useQueryClient();
+    const t = useTranslations('settings');
+
+    return useMutation({
+        mutationFn: (stylePreset: string | null) => settingsService.setVideoStyle(stylePreset),
+        onSuccess: (data) => {
+            queryClient.setQueryData(['video-style-preference'], data);
+            toast.success(t('videoStyle.saved'));
+        },
+        onError: () => {
+            toast.error(t('videoStyle.saveFailed'));
+        },
+    });
+};
