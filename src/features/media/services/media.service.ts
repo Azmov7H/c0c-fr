@@ -47,7 +47,28 @@ export interface MediaReplacement {
     height?: number;
 }
 
+/** What the backend says about direct upload. `enabled` follows the storage config on the server. */
+export interface UploadCapability {
+    enabled: boolean;
+    maxBytes: number;
+    acceptedTypes: string[];
+}
+
 export const mediaService = {
+    async getUploadCapability(): Promise<UploadCapability> {
+        const { data } = await apiClient.get<{ data: UploadCapability }>('/media/upload-capability');
+        return data.data;
+    },
+
+    /** Posts the raw image bytes; the server checks the real type and size. */
+    async upload(file: File, projectId?: string): Promise<MediaItem> {
+        const { data } = await apiClient.post<{ data: MediaItem }>('/media/upload', file, {
+            params: { ...(projectId ? { projectId } : {}), title: file.name.slice(0, 200) },
+            headers: { 'Content-Type': file.type },
+        });
+        return data.data;
+    },
+
     async getMedia(params?: {
         page?: number;
         limit?: number;
