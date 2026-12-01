@@ -1,4 +1,5 @@
 {
+  "stageBadge": {"current": "Now", "next": "Next"},
   "metadata": {
     "title": "Projects",
     "description": "Manage your AI content projects, scripts, and workflows.",

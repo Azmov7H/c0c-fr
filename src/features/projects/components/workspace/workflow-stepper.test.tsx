@@ -100,4 +100,16 @@ describe('workflow stepper (P11.2)', () => {
         expect(screen.getByLabelText('Loading workflow stages')).toBeTruthy();
         expect(screen.queryByRole('link')).toBeNull();
     });
+
+    it('numbers every stage and marks the current and next one', () => {
+        render(<WorkflowStepper projectId="p1" />);
+
+        expect(screen.getAllByTestId('stage-number').map((n) => n.textContent)).toEqual([
+            '1.', '2.', '3.', '4.', '5.',
+        ]);
+        expect(screen.getAllByTestId('stage-current')).toHaveLength(1);
+        // Script edit is blocked, so the next open stage is Preview.
+        const next = screen.getByTestId('stage-next');
+        expect(next.closest('a')?.textContent).toContain('Preview');
+    });
 });
