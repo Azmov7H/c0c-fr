@@ -26,6 +26,8 @@ import type { AdvertisementDetail, VoiceSource } from '../types';
 import { GateError } from './gate-error';
 
 const SOURCES: readonly VoiceSource[] = ['none', 'existing', 'generated'];
+/** Shown, labelled unavailable, while no provider-verified locale exists. Never mapped to another dialect. */
+const UNAVAILABLE_DIALECTS = ['ar-EG', 'ar-XA', 'en-US'] as const;
 
 export function VoicePanel({
     detail,
@@ -200,7 +202,42 @@ export function VoicePanel({
                         </label>
                     </div>
                 ) : (
-                    <p className="text-xs text-muted-foreground">{speech?.note ?? t('voice.verifiedOnly')}</p>
+                    <div className="space-y-3">
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            <label className="block space-y-1.5">
+                                <span className="text-xs font-medium">{t('voice.locale')}</span>
+                                <select
+                                    value=""
+                                    disabled
+                                    aria-label={t('voice.locale')}
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                >
+                                    <option value="">{t('voice.unavailableOption')}</option>
+                                    {UNAVAILABLE_DIALECTS.map((code) => (
+                                        <option key={code} value={code} disabled>
+                                            {`${t(`voice.dialects.${code}`)} — ${t('voice.unavailable')}`}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            <label className="block space-y-1.5">
+                                <span className="text-xs font-medium">{t('voice.voice')}</span>
+                                <select
+                                    value=""
+                                    disabled
+                                    aria-label={t('voice.voice')}
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                >
+                                    <option value="">{t('voice.unavailableOption')}</option>
+                                </select>
+                            </label>
+                        </div>
+                        <p role="status" className="text-xs text-muted-foreground">
+                            {optionsQuery.isPending
+                                ? t('voice.checking')
+                                : (speech?.note ?? t('voice.verifiedOnly'))}
+                        </p>
+                    </div>
                 )}
 
                 {detail.audio?.fileUrl ? (

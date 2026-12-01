@@ -153,7 +153,15 @@
     "upload": "ارفع تسجيل تعليق صوتي من استوديو الصوت",
     "segmentProgress": "تم توليد {completed} من {total} مقطعًا.",
     "partial": "فشل {count} مقطعًا؛ تم الاحتفاظ بالمقاطع الناجحة.",
-    "retrySegment": "إعادة توليد المقطع {index}"
+    "retrySegment": "إعادة توليد المقطع {index}",
+    "unavailable": "غير متاح حالياً",
+    "unavailableOption": "غير متاح بعد",
+    "checking": "جارٍ التحقق من الأصوات المتاحة…",
+    "dialects": {
+      "ar-EG": "العربية المصرية",
+      "ar-XA": "العربية الفصحى",
+      "en-US": "الإنجليزية (أمريكا)"
+    }
   },
   "render": {
     "title": "التصيير",

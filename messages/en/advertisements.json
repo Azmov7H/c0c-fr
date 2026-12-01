@@ -153,7 +153,15 @@
     "upload": "Upload a narration recording in the audio studio",
     "segmentProgress": "Generated {completed} of {total} segments.",
     "partial": "{count} segment(s) failed; successful segments were retained.",
-    "retrySegment": "Retry segment {index}"
+    "retrySegment": "Retry segment {index}",
+    "unavailable": "unavailable",
+    "unavailableOption": "Not available yet",
+    "checking": "Checking which voices this deployment can use…",
+    "dialects": {
+      "ar-EG": "Egyptian Arabic",
+      "ar-XA": "Modern Standard Arabic",
+      "en-US": "English (US)"
+    }
   },
   "render": {
     "title": "Render",
