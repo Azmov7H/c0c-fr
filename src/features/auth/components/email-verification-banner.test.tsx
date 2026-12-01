@@ -7,7 +7,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { User } from '@/types';
 import { useAuthStore } from '@/store/auth-store';
 import { render } from '../test-utils';
-import { EmailVerificationBanner, resendCooldownRemaining } from './email-verification-banner';
+import { EmailVerificationBanner, isRealEmailAddress, resendCooldownRemaining } from './email-verification-banner';
 
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
@@ -18,7 +18,7 @@ vi.mock('@/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const BASE_USER: User = {
     id: 'u1',
-    email: 'ada@example.com',
+    email: 'ada@acme.dev',
     firstName: 'Ada',
     lastName: 'Lovelace',
     role: 'user',
@@ -66,6 +66,22 @@ describe('EmailVerificationBanner', () => {
         expect(screen.queryByTestId('email-verification-banner')).toBeNull();
     });
 
+    it('hides for a placeholder or missing address, and can be dismissed', () => {
+        for (const email of ['ada@example.com', 'ada@mail.test', '', 'not-an-email']) {
+            useAuthStore.setState({ user: { ...BASE_USER, email, emailVerified: false } });
+            renderBanner();
+            expect(screen.queryByTestId('email-verification-banner')).toBeNull();
+            cleanup();
+        }
+        expect(isRealEmailAddress('ada@acme.dev')).toBe(true);
+
+        useAuthStore.setState({ user: { ...BASE_USER, emailVerified: false } });
+        renderBanner();
+        expect(screen.getByTestId('email-verification-banner')).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+        expect(screen.queryByTestId('email-verification-banner')).toBeNull();
+    });
+
     it('never auto-resends: only the explicit click hits the network', async () => {
         useAuthStore.setState({ user: { ...BASE_USER, emailVerified: false } });
         const fetchMock = vi.fn().mockResolvedValue(
@@ -78,7 +94,7 @@ describe('EmailVerificationBanner', () => {
 
         renderBanner();
         expect(screen.getByTestId('email-verification-banner').textContent).toContain(
-            'ada@example.com'
+            'ada@acme.dev'
         );
 
         // Let effects and potential timers settle: still no request.
