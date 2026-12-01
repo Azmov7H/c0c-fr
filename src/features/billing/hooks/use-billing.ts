@@ -130,3 +130,12 @@ export function useCheckoutReturn({ summary, refetch }: CheckoutReturnOptions) {
 
     return { phase, target };
 }
+
+/** The server's own estimate for one operation. Never computed on the client. */
+export function useCreditEstimate(op: string) {
+    return useQuery({
+        queryKey: [...billingKeys.all, 'estimate', op] as const,
+        queryFn: () => billingService.getCreditEstimate(op),
+        staleTime: 30_000,
+    });
+}

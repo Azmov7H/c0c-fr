@@ -58,6 +58,8 @@ vi.mock('../hooks/use-advertisements', () => ({
     useDownloadRender: () => ({ isPending: false, mutate: vi.fn() }),
 }));
 
+// Cost disclosure has its own tests (render-cost-gate.test.tsx); playback does not need billing queries.
+vi.mock('./render-cost-gate', () => ({ RenderCostGate: () => null }));
 vi.mock('./gate-error', () => ({ GateError: () => null }));
 vi.mock('@/i18n/locale', () => ({ useUrlLocale: () => 'en' }));
 

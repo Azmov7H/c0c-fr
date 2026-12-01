@@ -31,6 +31,7 @@ import { renderStatusLabel } from '../lib/labels';
 import { advertisementsService } from '../services/advertisements.service';
 import type { AdvertisementDetail } from '../types';
 import { GateError } from './gate-error';
+import { RenderCostGate } from './render-cost-gate';
 
 /**
  * The MP4 lives behind the authenticated download route, so playback uses the
@@ -177,14 +178,13 @@ export function RenderPanel({
                 ) : null}
 
                 {!activeJob ? (
-                    <Button
-                        className="h-10"
-                        disabled={!canEdit || !hasComposition || start.isPending}
-                        onClick={() => start.mutate(resolution)}
-                    >
-                        {start.isPending && <Loader2 className="me-2 size-4 animate-spin" aria-hidden="true" />}
-                        {start.isPending ? t('render.starting') : t('render.start')}
-                    </Button>
+                    <RenderCostGate
+                        label={t('render.start')}
+                        pendingLabel={t('render.starting')}
+                        pending={start.isPending}
+                        disabled={!canEdit || !hasComposition}
+                        onConfirm={() => start.mutate(resolution)}
+                    />
                 ) : null}
 
                 {start.error && !activeJob ? (
@@ -283,15 +283,13 @@ export function RenderPanel({
                                     ) : null}
                                 </Alert>
                                 {canEdit ? (
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        disabled={retry.isPending}
-                                        onClick={() => retry.mutate(job.id)}
-                                    >
-                                        {retry.isPending && <Loader2 className="me-2 size-4 animate-spin" aria-hidden="true" />}
-                                        {retry.isPending ? t('render.retrying') : t('render.retry')}
-                                    </Button>
+                                    <RenderCostGate
+                                        label={t('render.retry')}
+                                        pendingLabel={t('render.retrying')}
+                                        pending={retry.isPending}
+                                        disabled={false}
+                                        onConfirm={() => retry.mutate(job.id)}
+                                    />
                                 ) : null}
                             </div>
                         ) : null}
@@ -300,15 +298,13 @@ export function RenderPanel({
                             <div className="space-y-3">
                                 <p className="text-sm text-muted-foreground">{t('render.cancelled')}</p>
                                 {canEdit ? (
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        disabled={retry.isPending}
-                                        onClick={() => retry.mutate(job.id)}
-                                    >
-                                        {retry.isPending && <Loader2 className="me-2 size-4 animate-spin" aria-hidden="true" />}
-                                        {retry.isPending ? t('render.retrying') : t('render.retry')}
-                                    </Button>
+                                    <RenderCostGate
+                                        label={t('render.retry')}
+                                        pendingLabel={t('render.retrying')}
+                                        pending={retry.isPending}
+                                        disabled={false}
+                                        onConfirm={() => retry.mutate(job.id)}
+                                    />
                                 ) : null}
                             </div>
                         ) : null}
