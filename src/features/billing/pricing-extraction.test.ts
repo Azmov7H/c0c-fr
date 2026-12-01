@@ -113,7 +113,7 @@ describe('the plan catalogue is data', () => {
 
     it('mirrors the backend quota matrix', () => {
         expect(PLAN_CATALOGUE.starter.limits).toEqual({
-            generations: 50,
+            generations: 100,
             storageGB: 1,
             teamWorkspaces: 1,
             membersPerProject: 1,
@@ -220,7 +220,7 @@ describe('the catalog carries the copy of every plan', () => {
             'Priority generation queue',
         ]);
         expect(rows[0].values).toEqual({
-            starter: '50 / month',
+            starter: '100 / month',
             pro: '500 / month',
             studio: '2,000 / month',
         });
