@@ -41,7 +41,8 @@
   },
   "empty": {
     "title": "No generation activity yet",
-    "description": "Create your first project — analytics appear once you start generating."
+    "description": "This page counts what you generate: projects, scripts, thumbnails, media and audio, with recent activity. It fills in once you create a project and generate content.",
+    "action": "Create a project"
   },
   "error": {
     "loadFailed": "Analytics could not be loaded."

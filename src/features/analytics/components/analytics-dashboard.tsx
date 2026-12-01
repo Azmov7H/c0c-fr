@@ -3,6 +3,7 @@
 import { useUrlLocale } from '@/i18n/locale';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { AlertTriangle, CalendarDays, FileText, Image as ImageIcon, Music, FolderKanban } from 'lucide-react';
 
 import { DirIcon } from '@/components/icons/dir-icon';
@@ -16,6 +17,7 @@ import { formatNumber, formatRelativeTime } from '@/features/dashboard/lib/forma
 
 export function AnalyticsDashboard() {
     const t = useTranslations('analytics');
+    const router = useRouter();
     const locale = useUrlLocale();
     const stats = useDashboardStats();
     const data = stats.data;
@@ -35,6 +37,10 @@ export function AnalyticsDashboard() {
                 emptyTitle={t('empty.title')}
                 emptyDescription={t('empty.description')}
                 emptyIcon={CalendarDays}
+                emptyAction={{
+                    label: t('empty.action'),
+                    onClick: () => router.push('/projects/new'),
+                }}
                 onRetry={() => void stats.refetch()}
                 loadingFallback={
                     <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
