@@ -41,6 +41,7 @@ type Catalog = typeof enProjects;
 
 /** The English the projects surface rendered before AR-030 — the floor. */
 const FLOOR: Catalog = {
+  stageBadge: { current: 'Now', next: 'Next' },
   metadata: {
     title: 'Projects',
     description: 'Manage your AI content projects, scripts, and workflows.',

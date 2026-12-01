@@ -59,6 +59,7 @@ function StageIcon({ stage, isCurrent }: { stage: StageState; isCurrent: boolean
  */
 export function WorkflowStepper({ projectId }: { projectId: string }) {
     const t = useTranslations('workspace');
+    const tc = useTranslations('projects');
     const { stages, currentStageId, isLoading } = useWorkflowStages(projectId);
 
     if (isLoading) {
@@ -73,8 +74,13 @@ export function WorkflowStepper({ projectId }: { projectId: string }) {
     return (
         <nav aria-label={t('workflow.aria')} className="rounded-2xl border border-border/60 bg-card/40 p-3 md:p-4">
             <ol className="flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
-                {stages.map((stage) => {
+                {stages.map((stage, index) => {
                     const isCurrent = stage.id === currentStageId;
+                    const currentIndex = stages.findIndex((s) => s.id === currentStageId);
+                    const nextId = stages.find(
+                        (s, i) => i > currentIndex && currentIndex >= 0 && !s.complete && !s.blockedReason
+                    )?.id;
+                    const isNext = stage.id === nextId;
                     const state: WorkflowState = stage.complete
                         ? 'completed'
                         : stage.blockedReason
@@ -101,7 +107,26 @@ export function WorkflowStepper({ projectId }: { projectId: string }) {
                             >
                                 <span className="flex items-center gap-2">
                                     <StageIcon stage={stage} isCurrent={isCurrent} />
+                                    <span
+                                        className="text-xs font-semibold tabular-nums text-muted-foreground"
+                                        data-testid="stage-number"
+                                    >
+                                        {index + 1}.
+                                    </span>
                                     <span className="text-sm font-medium">{stage.label}</span>
+                                    {isCurrent || isNext ? (
+                                        <span
+                                            className={cn(
+                                                'ms-auto rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                                                isCurrent
+                                                    ? 'bg-primary text-primary-foreground'
+                                                    : 'bg-muted text-muted-foreground'
+                                            )}
+                                            data-testid={isCurrent ? 'stage-current' : 'stage-next'}
+                                        >
+                                            {isCurrent ? tc('stageBadge.current') : tc('stageBadge.next')}
+                                        </span>
+                                    ) : null}
                                 </span>
                                 {stage.blockedReason && !stage.complete ? (
                                     <span className="text-xs text-muted-foreground">
