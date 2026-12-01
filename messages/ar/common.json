@@ -3,6 +3,7 @@
     "skipToContent": "تخطَّ إلى المحتوى",
     "searchWorkspace": "ابحث في مساحة العمل"
   },
+  "credits": {"label": "الرصيد", "remaining": "متبقي {remaining}", "ariaRemaining": "متبقي {remaining} عملية توليد هذا الشهر. افتح الفوترة."},
   "action": {
     "search": "ابحث في مساحة العمل...",
     "create": "إنشاء"
