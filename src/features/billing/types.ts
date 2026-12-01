@@ -85,3 +85,12 @@ export interface CheckoutSession {
 export interface PortalSession {
     url: string;
 }
+
+/** GET /billing/credits/estimate. `pricePending` means "not priced yet", never "free". */
+export interface CreditEstimate {
+    op: string;
+    creditCost: number;
+    pricePending: boolean;
+    version: string;
+    unit: string;
+}

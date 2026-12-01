@@ -182,7 +182,18 @@
     "noJob": "No render job yet.",
     "error": "The render could not be started.",
     "jobsError": "The render history could not be loaded.",
-    "jobsRetry": "Retry loading render history"
+    "jobsRetry": "Retry loading render history",
+    "cost": {
+      "title": "Cost of this render",
+      "loading": "Checking the cost of this render...",
+      "unknown": "The cost of this render could not be confirmed, so it cannot be started right now. Try again in a moment.",
+      "allowance": "Starting it uses 1 render from your plan ({used} of {limit} used this period). The render is returned to your allowance if it fails or is cancelled.",
+      "allowanceUnknown": "Starting it uses 1 render from your plan allowance. Your remaining count could not be loaded.",
+      "pricePending": "No credit price is published yet, so no credits are held for this render. That is not a promise that renders stay free.",
+      "credits": "This render holds {credits} credits.",
+      "confirm": "Confirm and start",
+      "cancel": "Not now"
+    }
   },
   "upgrade": {
     "title": "More renders available with a higher plan",

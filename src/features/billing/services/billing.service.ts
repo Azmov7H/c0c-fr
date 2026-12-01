@@ -4,6 +4,7 @@ import type {
     BillingSummary,
     CheckoutSession,
     CreditBalance,
+    CreditEstimate,
     CreditHistoryPage,
     PlanId,
     PortalSession,
@@ -15,6 +16,15 @@ class BillingService {
     async getSubscription(): Promise<BillingSummary> {
         const response = await apiClient.get<ApiResponse<BillingSummary>>(
             `${this.baseUrl}/subscription`
+        );
+        return response.data.data;
+    }
+
+    /** Side-effect-free server estimate (no quota or credits are touched). */
+    async getCreditEstimate(op: string): Promise<CreditEstimate> {
+        const response = await apiClient.get<ApiResponse<CreditEstimate>>(
+            `${this.baseUrl}/credits/estimate`,
+            { params: { op } }
         );
         return response.data.data;
     }
