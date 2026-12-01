@@ -22,6 +22,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
 
+import { HeaderCredits } from "@/features/billing/components/header-credits"
 import { UserButtonSlot } from "./user-button-slot"
 import { LocaleSwitcher } from "./locale-switcher"
 import { useTheme } from "@/components/theme-provider"
@@ -243,38 +244,10 @@ export function Header() {
             </Link>
           </Button>
 
-          {/* Create menu — the remaining quick actions.
-              T20: native <details>, not Radix DropdownMenu. Radix's menu
-              pulls Popper (~10 kB gzip) into the authenticated shell on every
-              dashboard/workspace first load; this menu is five links and opens
-              without any menu runtime. Links keep client-side navigation. */}
-          <details className="group relative">
-            <summary
-              className="inline-flex h-9 max-md:h-11 cursor-pointer list-none items-center rounded-lg border border-input bg-background px-3 text-xs font-semibold shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground [&::-webkit-details-marker]:hidden"
-            >
-              {t("action.create")}
-            </summary>
-            <div className="absolute end-0 top-full z-50 mt-1 w-56 rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
-              <p className="px-2 py-1.5 text-xs text-muted-foreground">{t("navigation.quickCreate")}</p>
-              <div className="my-1 h-px bg-border" />
-              {QUICK_ACTIONS.map((action) => (
-                <Link
-                  key={action.id}
-                  href={action.url}
-                  className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground"
-                  onClick={(event) => {
-                    event.currentTarget.closest('details')?.removeAttribute('open')
-                  }}
-                >
-                  <action.icon className="h-4 w-4 text-primary" />
-                  {tNav(action.titleKey)}
-                  <kbd className="me-auto font-mono text-[10px] tracking-wider text-muted-foreground">
-                    G&thinsp;{action.shortcutKey.toUpperCase()}
-                  </kbd>
-                </Link>
-              ))}
-            </div>
-          </details>
+          {/* Remaining-credits indicator (#95). Replaces the second create
+              button; every quick action stays reachable from the command
+              palette and the sidebar. */}
+          <HeaderCredits />
 
           {/* Notifications */}
           <NotificationBell />

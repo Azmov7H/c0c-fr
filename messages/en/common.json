@@ -3,6 +3,7 @@
     "skipToContent": "Skip to content",
     "searchWorkspace": "Search workspace"
   },
+  "credits": {"label": "Credits", "remaining": "{remaining} left", "ariaRemaining": "{remaining} generations left this month. Open billing."},
   "action": {
     "search": "Search workspace...",
     "create": "Create"
