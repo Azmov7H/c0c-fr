@@ -44,7 +44,7 @@ describe('plan catalogue', () => {
 
     it('mirrors the backend quota matrix', () => {
         expect(PLAN_CATALOGUE.starter.limits).toEqual({
-            generations: 50,
+            generations: 100,
             storageGB: 1,
             teamWorkspaces: 1,
             membersPerProject: 1,

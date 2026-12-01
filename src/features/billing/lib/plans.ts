@@ -38,7 +38,7 @@ export const PLAN_CATALOGUE: Record<PlanId, PlanDefinition> = {
         monthlyPriceCents: 0,
         currency: 'usd',
         limits: {
-            generations: 50,
+            generations: 100,
             storageGB: 1,
             teamWorkspaces: 1,
             membersPerProject: 1,
