@@ -20,7 +20,10 @@ vi.mock('../hooks/use-trends', () => ({
     useGlobalTrendFeed: () => mocks.feed,
 }));
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push: vi.fn() }),
+    usePathname: () => '/en/trends',
+}));
 
 function renderUi() {
     return render(
@@ -70,7 +73,10 @@ describe('TrendsContent (P03)', () => {
         expect(screen.getByText('Ideas & Trends')).toBeTruthy();
         expect(screen.getByText('AI & ML')).toBeTruthy();
         expect(screen.getByText(/measured demand/)).toBeTruthy();
-        expect(screen.getByText(/Measured · internal-db/)).toBeTruthy();
+        expect(screen.getByText(/Measured · platform activity/)).toBeTruthy();
+        expect(screen.queryByText(/internal-db/)).toBeNull();
+        expect(screen.queryByText(/2026-11-08T10:00:00/)).toBeNull();
+        expect(screen.getByText(/measured Nov 8, 2026/)).toBeTruthy();
         expect(screen.queryByText('AI Video Generation')).toBeNull();
         expect(screen.queryByText(/24h/)).toBeNull();
     });
