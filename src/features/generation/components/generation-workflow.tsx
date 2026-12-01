@@ -16,6 +16,7 @@ import { useVoiceoverCapability } from '../hooks/use-voiceover-capability';
 import {
     durationLabel,
     languageLabel,
+    creationErrorExplanation,
     platformLabel,
     runStatusLabel,
     stepErrorDescription,
@@ -34,6 +35,7 @@ import {
     type RunStepView,
     type GenerationStyle,
 } from '../types';
+import { FinalizeVideo } from './finalize-video';
 
 const DEFAULT_DURATION = 30;
 
@@ -49,6 +51,7 @@ export function GenerationWorkflow() {
     const [language, setLanguage] = useState<string>('ar-EG');
     const [style, setStyle] = useState<GenerationStyle>('explainer');
 
+    const [startedWith, setStartedWith] = useState<{ platform: GenerationPlatform; language: string } | null>(null);
     const busy = run.phase === 'creating' || run.phase === 'running';
     // The language the user asked for is kept as-is. What we refuse is starting a
     // run whose voiceover step the deployment already told us cannot narrate it —
@@ -84,6 +87,7 @@ export function GenerationWorkflow() {
     const submit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (!canSubmit) return;
+        setStartedWith({ platform, language });
         await run.start({ projectName: projectName.trim(), platform, durationSec, language, style });
     };
 
@@ -286,6 +290,7 @@ export function GenerationWorkflow() {
                                     stays in the reader's text color so it is read, not shouted. */}
                                 <p className="text-foreground">
                                     {failure?.explanation ??
+                                        creationErrorExplanation(t, run.errorCode, startedWith ?? { platform, language }) ??
                                         (run.errorCode ? t('errors.startFailed') : t('errors.runFailed'))}
                                 </p>
                                 {failure ? (
@@ -298,6 +303,8 @@ export function GenerationWorkflow() {
                     ) : null}
                 </section>
             ) : null}
+
+            {run.phase === 'ready' && run.progress ? <FinalizeVideo runId={run.progress.id} /> : null}
         </div>
     );
 }

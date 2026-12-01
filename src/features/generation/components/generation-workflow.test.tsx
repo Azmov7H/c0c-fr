@@ -34,6 +34,10 @@ vi.mock('../hooks/use-voiceover-capability', () => ({
     useVoiceoverCapability: () => mock.capability,
 }));
 
+vi.mock('./finalize-video', () => ({
+    FinalizeVideo: ({ runId }: { runId: string }) => <div data-testid="finalize">{runId}</div>,
+}));
+
 const renderWorkflow = () =>
     render(
         <NextIntlClientProvider locale="ar" messages={{ generation: arGeneration }}>
@@ -309,5 +313,38 @@ describe('GenerationWorkflow', () => {
         expect(screen.getByRole('alert')).toHaveTextContent(arGeneration.errors.startFailed);
         fireEvent.click(screen.getByRole('button', { name: arGeneration.form.restart }));
         expect(mock.state.reset).toHaveBeenCalled();
+    });
+
+    it.each([
+        ['RUN_PLATFORM_UNSUPPORTED', 'platformUnsupported'],
+        ['RUN_ASPECT_UNSUPPORTED', 'aspectUnsupported'],
+        ['RUN_LANGUAGE_UNSUPPORTED', 'languageUnsupported'],
+        ['VOICE_LOCALE_UNSUPPORTED', 'voiceLocaleUnsupportedEarly'],
+        ['AI_VOICE_GATED', 'voiceoverDisabledEarly'],
+        ['VOICE_PROVIDER_UNAVAILABLE', 'voiceUnavailableEarly'],
+    ] as const)('names a start refused with %s, saying the run did not start', (code, key) => {
+        narrationReady();
+        mock.state.phase = 'failed';
+        mock.state.errorCode = code;
+        renderWorkflow();
+        const message = arGeneration.errors[key];
+        // Placeholders are filled with the user's own choice, never a different platform or language.
+        const prefix = message.split(/\{[^}]+\}/).sort((a, b) => b.length - a.length)[0].trim();
+        expect(within(screen.getByRole('alert')).getByText((text) => text.includes(prefix))).toBeInTheDocument();
+        expect(screen.queryByText(arGeneration.errors.startFailed)).not.toBeInTheDocument();
+    });
+
+    it('offers the finalize step only when the run is ready, and never renders by itself', () => {
+        narrationReady();
+        mock.state.phase = 'running';
+        mock.state.progress = { id: 'run-7', status: 'running', progress: 50, canGenerateVideo: false, steps: [] };
+        const view = renderWorkflow();
+        expect(screen.queryByTestId('finalize')).not.toBeInTheDocument();
+        view.unmount();
+
+        mock.state.phase = 'ready';
+        mock.state.progress = { id: 'run-7', status: 'ready', progress: 100, canGenerateVideo: true, steps: [] };
+        renderWorkflow();
+        expect(screen.getByTestId('finalize')).toHaveTextContent('run-7');
     });
 });
