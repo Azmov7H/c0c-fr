@@ -19,6 +19,23 @@ function readCooldownUntil(): number {
     return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
+const DISMISS_STORAGE_KEY = 'verify-email-banner-dismissed-for';
+const PLACEHOLDER_DOMAINS = ['example.com', 'example.org', 'example.net'];
+const PLACEHOLDER_TLDS = ['.test', '.invalid', '.example', '.localhost'];
+
+/**
+ * #96 - a real address is one we can truthfully say a link was sent to.
+ * Missing, malformed and reserved placeholder domains are not.
+ */
+export function isRealEmailAddress(email: string | null | undefined): boolean {
+    if (!email) return false;
+    const match = /^[^\s@]+@([^\s@]+)$/.exec(email.trim());
+    if (!match) return false;
+    const domain = match[1].toLowerCase();
+    if (PLACEHOLDER_DOMAINS.includes(domain)) return false;
+    return !PLACEHOLDER_TLDS.some((tld) => domain.endsWith(tld));
+}
+
 export function resendCooldownRemaining(until: number, now: number): number {
     return Math.max(0, Math.ceil((until - now) / 1000));
 }
@@ -45,6 +62,11 @@ export function EmailVerificationBanner() {
     const [now, setNow] = React.useState(() => Date.now());
 
     const remaining = resendCooldownRemaining(cooldownUntil, now);
+    // Dismissal is per address and per browser session; a new address or a new
+    // session shows the banner again while the account is still unverified.
+    const [dismissedFor, setDismissedFor] = React.useState<string | null>(() =>
+        typeof window === 'undefined' ? null : window.sessionStorage.getItem(DISMISS_STORAGE_KEY)
+    );
 
     React.useEffect(() => {
         if (cooldownUntil <= Date.now()) return;
@@ -56,6 +78,12 @@ export function EmailVerificationBanner() {
     }, [cooldownUntil]);
 
     if (!user || user.emailVerified !== false) return null;
+    if (!isRealEmailAddress(user.email) || dismissedFor === user.email) return null;
+
+    const handleDismiss = () => {
+        window.sessionStorage.setItem(DISMISS_STORAGE_KEY, user.email);
+        setDismissedFor(user.email);
+    };
 
     const handleResend = () => {
         resend(undefined, {
@@ -89,6 +117,15 @@ export function EmailVerificationBanner() {
                     </p>
                 </div>
             </div>
+            <div className="flex shrink-0 gap-2">
+            <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={handleDismiss}
+            >
+                {t('banner.dismiss')}
+            </Button>
             <Button
                 type="button"
                 size="sm"
@@ -103,6 +140,7 @@ export function EmailVerificationBanner() {
                       ? t('banner.cooldown', { seconds: remaining })
                       : t('banner.resend')}
             </Button>
+            </div>
         </div>
     );
 }
