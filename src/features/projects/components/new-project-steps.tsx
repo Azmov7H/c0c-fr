@@ -1,5 +1,6 @@
 'use client';
 
+import { PreparationCostNotice } from './preparation-cost-notice';
 import type { UseFormReturn } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import { Check, Pencil, Sparkles } from 'lucide-react';
@@ -353,6 +354,7 @@ export function StepReview({
     const t = useTranslations('projects');
     const values = form.getValues();
     return (
+        <>
         <div className="rounded-2xl border border-border/60 bg-muted/20 px-4">
             <ReviewRow label={t('steps.review.titleLabel')} editLabel={t('steps.review.edit')} onEdit={() => onEdit(1)}>
                 <p className="font-semibold">{values.title}</p>
@@ -382,5 +384,7 @@ export function StepReview({
                 </div>
             </ReviewRow>
         </div>
+        <PreparationCostNotice />
+        </>
     );
 }
