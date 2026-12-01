@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 
 import enAnalytics from '../../../../messages/en/analytics.json';
 import { AnalyticsDashboard } from './analytics-dashboard';
 
 const mocks = vi.hoisted(() => ({
+    push: vi.fn(),
     stats: {
         data: undefined as
             | {
@@ -41,6 +42,7 @@ vi.mock('@/features/dashboard/hooks/use-dashboard', () => ({
 vi.mock('next/dynamic', () => ({
     default: () => () => null,
 }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock('@/i18n/locale', () => ({
     useUrlLocale: () => 'en',
 }));
@@ -101,7 +103,9 @@ describe('AnalyticsDashboard (P01)', () => {
         }) as never;
         renderUi();
         expect(screen.getByText('No generation activity yet')).toBeTruthy();
-        expect(screen.getByText(/Create your first project/)).toBeTruthy();
+        expect(screen.getByText(/counts what you generate/)).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: 'Create a project' }));
+        expect(mocks.push).toHaveBeenCalledWith('/projects/new');
     });
 
     it('loading shows skeletons, error shows retry — never fake numbers', () => {
