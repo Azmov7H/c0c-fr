@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { BrandFields } from './brand-fields';
+import { ChannelLink } from './channel-link';
 import { useSetVideoStyle, useVideoStyle } from '../hooks/use-settings';
 
 /** Palette swatches for the presets the server ships. Unknown ids still render, with a neutral swatch. */
@@ -37,6 +38,7 @@ export function VideoStyleCard() {
             </CardHeader>
             <CardContent>
                 <BrandFields />
+                <ChannelLink />
                 {isLoading ? (
                     <Skeleton className="h-16 w-full" />
                 ) : isError || !data ? (

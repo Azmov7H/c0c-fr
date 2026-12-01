@@ -18,6 +18,9 @@ vi.mock('../hooks/use-settings', () => ({
     useSetVideoStyle: () => ({ mutate: vi.fn(), isPending: false }),
     useBrand: () => ({ data: { name: null, primaryColor: null, logoUrl: null } }),
     useSetBrand: () => ({ mutate: vi.fn(), isPending: false }),
+    useChannel: () => ({ data: null }),
+    useLinkChannel: () => ({ mutate: vi.fn(), isPending: false }),
+    useUnlinkChannel: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 vi.mock('@/features/auth/hooks/use-auth', () => ({

@@ -89,3 +89,41 @@ export const useSetBrand = () => {
         },
     });
 };
+
+export const useChannel = () =>
+    useQuery({
+        queryKey: ['channel-preference'],
+        queryFn: () => settingsService.getChannel(),
+    });
+
+export const useLinkChannel = () => {
+    const queryClient = useQueryClient();
+    const t = useTranslations('settings');
+
+    return useMutation({
+        mutationFn: (url: string) => settingsService.linkChannel(url),
+        onSuccess: (data) => {
+            queryClient.setQueryData(['channel-preference'], data);
+            toast.success(t('videoStyle.channel.linked'));
+        },
+        onError: () => {
+            toast.error(t('videoStyle.channel.failed'));
+        },
+    });
+};
+
+export const useUnlinkChannel = () => {
+    const queryClient = useQueryClient();
+    const t = useTranslations('settings');
+
+    return useMutation({
+        mutationFn: () => settingsService.unlinkChannel(),
+        onSuccess: () => {
+            queryClient.setQueryData(['channel-preference'], null);
+            toast.success(t('videoStyle.channel.unlinked'));
+        },
+        onError: () => {
+            toast.error(t('videoStyle.channel.failed'));
+        },
+    });
+};

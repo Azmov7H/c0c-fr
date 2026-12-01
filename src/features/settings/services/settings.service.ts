@@ -1,5 +1,5 @@
 import apiClient from '@/services/api-client';
-import { UserProfile, UpdateProfileDTO, VideoStylePreference, BrandPreference } from '../types';
+import { UserProfile, UpdateProfileDTO, VideoStylePreference, BrandPreference, LinkedChannel } from '../types';
 import { ApiResponse } from '@/types';
 
 class SettingsService {
@@ -29,6 +29,20 @@ class SettingsService {
     async setBrand(brand: Partial<BrandPreference>): Promise<BrandPreference> {
         const response = await apiClient.patch<ApiResponse<BrandPreference>>(`${this.baseUrl}/profile/preferences/brand`, brand);
         return response.data.data;
+    }
+
+    async getChannel(): Promise<LinkedChannel | null> {
+        const response = await apiClient.get<ApiResponse<LinkedChannel | null>>(`${this.baseUrl}/profile/preferences/channel`);
+        return response.data.data;
+    }
+
+    async linkChannel(url: string): Promise<LinkedChannel> {
+        const response = await apiClient.post<ApiResponse<LinkedChannel>>(`${this.baseUrl}/profile/preferences/channel`, { url });
+        return response.data.data;
+    }
+
+    async unlinkChannel(): Promise<void> {
+        await apiClient.delete(`${this.baseUrl}/profile/preferences/channel`);
     }
 
     async setVideoStyle(stylePreset: string | null): Promise<VideoStylePreference> {

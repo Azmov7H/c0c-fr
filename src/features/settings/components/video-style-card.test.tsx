@@ -19,6 +19,9 @@ vi.mock('../hooks/use-settings', () => ({
     useSetVideoStyle: () => ({ mutate: mocks.mutate, isPending: false }),
     useBrand: () => ({ data: { name: null, primaryColor: null, logoUrl: null } }),
     useSetBrand: () => ({ mutate: vi.fn(), isPending: false }),
+    useChannel: () => ({ data: null }),
+    useLinkChannel: () => ({ mutate: vi.fn(), isPending: false }),
+    useUnlinkChannel: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 const CATALOGS = { en: enSettings, ar: arSettings };
@@ -91,5 +94,15 @@ describe('BrandFields', () => {
         view('en');
         fireEvent.change(document.getElementById('brand-color')!, { target: { value: '#12' } });
         expect((screen.getByRole('button', { name: 'Save brand' }) as HTMLButtonElement).disabled).toBe(true);
+    });
+});
+
+describe('ChannelLink', () => {
+    it('shows the link field and enables Link only with a value', () => {
+        view('en');
+        const btn = screen.getByRole('button', { name: 'Link channel' }) as HTMLButtonElement;
+        expect(btn.disabled).toBe(true);
+        fireEvent.change(screen.getByPlaceholderText('youtube.com/@yourchannel'), { target: { value: '@abc' } });
+        expect(btn.disabled).toBe(false);
     });
 });
