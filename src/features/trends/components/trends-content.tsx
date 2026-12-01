@@ -39,6 +39,23 @@ function ScoreBar({ score }: { score: number }) {
   )
 }
 
+/**
+ * Growth is only shown as a percentage when the server says it is a
+ * measurement. A topic with no earlier projects is "New", a thin base is
+ * "Early data", and an older snapshot with no basis shows no figure at all.
+ */
+function GrowthFigure({ topic }: { topic: TrendTopic }) {
+  const t = useTranslations("trends")
+  if (topic.growthBasis === "measured") {
+    return <>{topic.growthPct > 0 ? "+" : ""}{topic.growthPct}%</>
+  }
+  if (topic.growthBasis === "new") return <>{t("growth.new")}</>
+  if (topic.growthBasis === "low-base") return <>{t("growth.early")}</>
+  return <>{t("growth.unknown")}</>
+}
+
+const growthIsMeasured = (topic: TrendTopic) => topic.growthBasis === "measured"
+
 function TopicCard({ topic }: { topic: TrendTopic }) {
   const t = useTranslations("trends")
   return (
@@ -47,7 +64,7 @@ function TopicCard({ topic }: { topic: TrendTopic }) {
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
             <div className="mb-1 flex items-center gap-1.5">
-              {topic.growthPct > 0 && <Flame className="h-3.5 w-3.5 shrink-0 text-negative" aria-hidden="true" />}
+              {growthIsMeasured(topic) && topic.growthPct > 0 && <Flame className="h-3.5 w-3.5 shrink-0 text-negative" aria-hidden="true" />}
               <p className="truncate text-sm font-bold">{topic.topic}</p>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -63,8 +80,8 @@ function TopicCard({ topic }: { topic: TrendTopic }) {
             </div>
           </div>
           <div className="shrink-0 text-end">
-            <p className={`text-sm font-bold ${topic.growthPct > 0 ? "text-success" : "text-negative"}`}>
-              {topic.growthPct > 0 ? "+" : ""}{topic.growthPct}%
+            <p className={`text-sm font-bold ${growthIsMeasured(topic) ? (topic.growthPct > 0 ? "text-success" : "text-negative") : "text-muted-foreground"}`}>
+              <GrowthFigure topic={topic} />
             </p>
             <p className="text-[10px] text-muted-foreground">{t("topic.inWindow")}</p>
           </div>
@@ -203,13 +220,14 @@ export function TrendsContent() {
                       <p className="text-[10px] text-muted-foreground">{topic.platforms.join(", ") || t("list.allPlatforms")}{topic.category ? ` · ${t.has(`categories.${topic.category}` as never) ? t(`categories.${topic.category}` as never) : topic.category}` : ""}</p>
                     </div>
                     <div className="w-32"><ScoreBar score={topic.viralScore} /></div>
-                    <div className={`w-16 text-end text-sm font-bold ${topic.growthPct > 0 ? "text-success" : "text-negative"}`}>
-                      {topic.growthPct > 0 ? "+" : ""}{topic.growthPct}%
+                    <div className={`w-16 text-end text-sm font-bold ${growthIsMeasured(topic) ? (topic.growthPct > 0 ? "text-success" : "text-negative") : "text-muted-foreground"}`}>
+                      <GrowthFigure topic={topic} />
                     </div>
                   </div>
                 ))}
               </Card>
             )}
+            <p className="text-xs text-muted-foreground">{t("basisNote")}</p>
             <p className="text-xs text-muted-foreground">
               {t("disclaimer", { path: t("disclaimerPath") })}
             </p>

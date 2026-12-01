@@ -71,6 +71,10 @@ export interface TrendTopic {
     /** `null` when Analytics has nothing for this topic — not the same as 0. */
     avgEngagement: number | null;
     growthPct: number;
+    /** Projects on the topic in the preceding window. Absent on older snapshots. */
+    previousCount?: number;
+    /** Whether `growthPct` is a measurement. Absent on older snapshots. */
+    growthBasis?: 'new' | 'low-base' | 'measured';
     platforms: string[];
     relatedTopics: string[];
     creatorCount: number;
