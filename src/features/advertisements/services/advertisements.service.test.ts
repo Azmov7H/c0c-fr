@@ -105,6 +105,16 @@ describe('advertisementsService', () => {
         expect(options?.headers?.['Idempotency-Key']).toMatch(/^ads-voice-/);
     });
 
+    it('sends captions: false only when captions are switched off', async () => {
+        mocks.post.mockResolvedValue(apiResponse({ job: {}, reused: false }));
+
+        await advertisementsService.startRender('ad-1', '720p');
+        await advertisementsService.startRender('ad-1', '720p', false);
+
+        expect((mocks.post.mock.calls[0] as Call)[1]).toEqual({ resolution: '720p', aspectRatio: '16:9' });
+        expect((mocks.post.mock.calls[1] as Call)[1]).toEqual({ resolution: '720p', aspectRatio: '16:9', captions: false });
+    });
+
     it('stamps retries with their own idempotency key', async () => {
         mocks.post.mockResolvedValue(apiResponse({ job: {}, reused: false }));
 

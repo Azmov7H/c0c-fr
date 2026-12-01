@@ -311,7 +311,8 @@ export function useStartRender(id: string) {
     const queryClient = useQueryClient();
     const t = useTranslations('advertisements');
     return useMutation({
-        mutationFn: (resolution?: '720p' | '1080p') => advertisementsService.startRender(id, resolution),
+        mutationFn: (options?: { resolution?: '720p' | '1080p'; captions?: boolean }) =>
+            advertisementsService.startRender(id, options?.resolution, options?.captions),
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: advertisementKeys.renderJobs(id) });
             void queryClient.invalidateQueries({ queryKey: advertisementKeys.detail(id) });

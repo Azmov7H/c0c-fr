@@ -171,6 +171,7 @@
     "title": "Render",
     "description": "A separate worker captures frames, mixes narration and uploads the MP4 to Cloudinary.",
     "resolution": "Resolution",
+    "captions": "Burn captions into the video",
     "start": "Start render",
     "starting": "Queueing…",
     "active": "Active render: {status}",
