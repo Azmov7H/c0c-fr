@@ -54,6 +54,8 @@ const measuredFeed = (overrides: object = {}): TrendFeed =>
                 keywordCount: 2,
                 avgEngagement: 80,
                 growthPct: 200,
+                previousCount: 3,
+                growthBasis: 'measured',
                 platforms: ['youtube'],
                 relatedTopics: [],
                 creatorCount: 2,
@@ -98,5 +100,38 @@ describe('TrendsContent (P03)', () => {
         mocks.feed.data = measuredFeed({ topics: [] });
         renderUi();
         expect(screen.getByText('No trends for this window')).toBeTruthy();
+    });
+
+    const withBasis = (growthBasis: string | undefined, growthPct = 500) => {
+        const feed = measuredFeed();
+        const topic = { ...feed.topics[0], growthPct } as Record<string, unknown>;
+        if (growthBasis) topic.growthBasis = growthBasis;
+        else delete topic.growthBasis;
+        mocks.feed.data = { ...feed, topics: [topic] } as unknown as TrendFeed;
+        mocks.feed.isLoading = false;
+        mocks.feed.isError = false;
+        renderUi();
+    };
+
+    it('shows the percentage only when growth is a measurement', () => {
+        withBasis('measured', 200);
+        expect(screen.getByText('+200%')).toBeTruthy();
+    });
+
+    it('shows "New" instead of the capped +500% for a topic with no earlier projects', () => {
+        withBasis('new');
+        expect(screen.queryByText(/500%/)).toBeNull();
+        expect(screen.getByText('New')).toBeTruthy();
+    });
+
+    it('shows "Early data" on a thin base', () => {
+        withBasis('low-base', 100);
+        expect(screen.queryByText(/100%/)).toBeNull();
+        expect(screen.getByText('Early data')).toBeTruthy();
+    });
+
+    it('shows no figure on an older snapshot without a basis', () => {
+        withBasis(undefined, 500);
+        expect(screen.queryByText(/500%/)).toBeNull();
     });
 });
