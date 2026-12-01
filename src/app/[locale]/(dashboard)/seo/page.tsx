@@ -1,19 +1,21 @@
 import type { Metadata } from "next"
 import { PageHeader } from "@/components/shared/page-header"
+import { getTranslations } from "@/i18n/server"
 import { SeoView } from "@/features/seo/components/seo-view"
 
-export const metadata: Metadata = {
-  title: "SEO Analyzer",
-  description: "SEO scores, keywords and hashtags for your projects.",
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("seo")
+  return {
+    title: t("page.title"),
+    description: t("page.metaDescription"),
+  }
 }
 
-export default function SeoPage() {
+export default async function SeoPage() {
+  const t = await getTranslations("seo")
   return (
     <div className="space-y-8">
-      <PageHeader
-        title="SEO Analyzer"
-        description="Score your project's titles, descriptions and hashtags, and generate improvements."
-      />
+      <PageHeader title={t("page.title")} description={t("page.description")} />
       <SeoView />
     </div>
   )
