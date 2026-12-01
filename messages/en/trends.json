@@ -36,6 +36,7 @@
     "sports": "sports",
     "uncategorised": "uncategorised"
   },
+  "providers": {"platform": "platform activity", "other": "data provider"},
   "badges": {
     "measured": "Measured",
     "measuredProvider": "Measured · {provider}",

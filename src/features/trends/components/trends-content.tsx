@@ -17,6 +17,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import type { TrendWindow, TrendTopic } from "../types"
+import { formatDateTime } from "@/lib/format/date"
+import { useUrlLocale } from "@/i18n/locale"
 import { useGlobalTrendFeed } from "../hooks/use-trends"
 
 const SCOPES = ["global", "youtube", "tiktok", "instagram"] as const
@@ -78,6 +80,11 @@ function TopicCard({ topic }: { topic: TrendTopic }) {
 
 export function TrendsContent() {
   const t = useTranslations("trends")
+  const locale = useUrlLocale()
+  // Internal collection identifiers never reach the UI: known providers get a
+  // plain-language name, anything else a neutral one.
+  const providerLabel = (provider: string) =>
+    provider === "internal-db" ? t("providers.platform") : t("providers.other")
   const [scope, setScope] = useState<(typeof SCOPES)[number]>("global")
   const [windowDays, setWindowDays] = useState<TrendWindow>(7)
   const [category, setCategory] = useState<string>("all")
@@ -155,11 +162,11 @@ export function TrendsContent() {
         {feed.data && (
           <>
             <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-              <Badge variant="outline">{t("badges.measuredProvider", { provider: feed.data.provider })}</Badge>
+              <Badge variant="outline">{t("badges.measuredProvider", { provider: providerLabel(feed.data.provider) })}</Badge>
               <span className="inline-flex items-center gap-1">
                 <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
                 {feed.data.freshness === "fresh" ? t("freshness.fresh") : feed.data.freshness === "stale" ? t("freshness.stale") : t("freshness.cold")}
-                {feed.data.fetchedAt ? ` · ${t("freshness.measuredAt", { date: feed.data.fetchedAt })}` : ` · ${t("freshness.providerUnavailable")}`}
+                {feed.data.fetchedAt ? ` · ${t("freshness.measuredAt", { date: formatDateTime(feed.data.fetchedAt, locale) })}` : ` · ${t("freshness.providerUnavailable")}`}
               </span>
               {feed.data.providerStatus === "stale" && (
                 <Badge variant="outline" className="border-warning/30 bg-warning/10 text-warning">{t("badges.staleSnapshot")}</Badge>

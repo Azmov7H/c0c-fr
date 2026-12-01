@@ -36,6 +36,7 @@
     "sports": "رياضة",
     "uncategorised": "غير مصنّف"
   },
+  "providers": {"platform": "نشاط المنصة", "other": "مزوّد البيانات"},
   "badges": {
     "measured": "مقاس",
     "measuredProvider": "مقاس · {provider}",
