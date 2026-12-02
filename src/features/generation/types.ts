@@ -59,8 +59,8 @@ export const VOICE_UPLOAD_EXTENSIONS = ['mp3', 'wav', 'm4a', 'ogg'] as const;
 
 export const GENERATION_STEPS = [
     'context',
-    'images',
     'script',
+    'images',
     'voiceover',
     'sfx',
     'storyboard',
