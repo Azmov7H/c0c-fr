@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { AlertTriangle, Check, Clapperboard, Info, Loader2, RotateCcw, X } from 'lucide-react';
 
@@ -31,10 +31,12 @@ import {
     GENERATION_STEPS,
     GENERATION_STYLES,
     speechLocaleFor,
+    type VoiceMode,
     type GenerationPlatform,
     type RunStepView,
     type GenerationStyle,
 } from '../types';
+import { validateVoiceFile, type VoiceFileProblem } from '../lib/voice-file';
 import { FinalizeVideo } from './finalize-video';
 
 const DEFAULT_DURATION = 30;
@@ -50,6 +52,11 @@ export function GenerationWorkflow() {
     const [durationSec, setDurationSec] = useState<number | null>(DEFAULT_DURATION);
     const [language, setLanguage] = useState<string>('ar-EG');
     const [style, setStyle] = useState<GenerationStyle>('explainer');
+    const [voiceMode, setVoiceMode] = useState<VoiceMode>('ai');
+    const [voiceFile, setVoiceFile] = useState<File | null>(null);
+    const [voiceProblem, setVoiceProblem] = useState<VoiceFileProblem | null>(null);
+    const fileInput = useRef<HTMLInputElement>(null);
+    const aiVoice = voiceMode === 'ai';
 
     const [startedWith, setStartedWith] = useState<{ platform: GenerationPlatform; language: string } | null>(null);
     const busy = run.phase === 'creating' || run.phase === 'running';
@@ -59,18 +66,21 @@ export function GenerationWorkflow() {
     // language has no verified voice. While the answer is still loading, nothing
     // is blocked: the backend refuses safely on the step.
     const speechLocale = speechLocaleFor(language);
-    const narrationOff = capability.status === 'ready' && !capability.enabled;
+    const narrationOff = aiVoice && capability.status === 'ready' && !capability.enabled;
     const languageUnsupported =
-        capability.status === 'ready' && capability.enabled && !capability.locales.includes(speechLocale);
+        aiVoice && capability.status === 'ready' && capability.enabled && !capability.locales.includes(speechLocale);
     // Unknown is not the same as fine: until the deployment says narration works,
     // starting a run would spend the earlier steps on a failure we cannot rule out.
     const voiceoverBlocked =
-        narrationOff || languageUnsupported || capability.status === 'loading' || capability.status === 'error';
-    const canSubmit = projectName.trim().length > 0 && !busy && !voiceoverBlocked;
+        aiVoice &&
+        (narrationOff || languageUnsupported || capability.status === 'loading' || capability.status === 'error');
+    const uploadMissing = voiceMode === 'upload' && !voiceFile;
+    const canSubmit = projectName.trim().length > 0 && !busy && !voiceoverBlocked && !uploadMissing;
     // An option stays in the list but cannot be chosen while this deployment has no
     // voice for it: the user sees what they asked for, labelled, instead of picking
     // it and being stopped afterwards.
     const optionUnavailable = (value: string): boolean =>
+        aiVoice &&
         capability.status === 'ready' &&
         (!capability.enabled || !capability.locales.includes(speechLocaleFor(value)));
     // Only offered when narration is on and some other choice is actually covered.
@@ -88,7 +98,14 @@ export function GenerationWorkflow() {
         event.preventDefault();
         if (!canSubmit) return;
         setStartedWith({ platform, language });
-        await run.start({ projectName: projectName.trim(), platform, durationSec, language, style });
+        await run.start({
+            projectName: projectName.trim(),
+            platform,
+            durationSec,
+            language,
+            style,
+            ...(aiVoice ? {} : { voiceover: 'none' as const }),
+        });
     };
 
     return (
@@ -181,6 +198,63 @@ export function GenerationWorkflow() {
                         </select>
                     </label>
                 </div>
+
+                <fieldset className="space-y-2" disabled={busy}>
+                    <legend className="text-xs font-medium text-muted-foreground">{t('voiceMode.legend')}</legend>
+                    <div className="flex flex-wrap gap-2">
+                        {(['ai', 'upload', 'none'] as const).map((mode) => (
+                            <label
+                                key={mode}
+                                className={cn(
+                                    'flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm',
+                                    voiceMode === mode ? 'border-primary bg-primary/10' : 'border-input'
+                                )}
+                            >
+                                <input
+                                    type="radio"
+                                    name="voice-mode"
+                                    value={mode}
+                                    checked={voiceMode === mode}
+                                    onChange={() => setVoiceMode(mode)}
+                                />
+                                {t(`voiceMode.${mode}`)}
+                            </label>
+                        ))}
+                    </div>
+                    {voiceMode === 'upload' ? (
+                        <div className="space-y-1.5">
+                            <input
+                                ref={fileInput}
+                                type="file"
+                                accept=".mp3,.wav,.m4a,.ogg,audio/mpeg,audio/wav,audio/mp4,audio/ogg"
+                                aria-label={t('voiceMode.fileLabel')}
+                                className="block w-full text-sm"
+                                onChange={async (event) => {
+                                    const file = event.target.files?.[0] ?? null;
+                                    setVoiceProblem(null);
+                                    setVoiceFile(null);
+                                    if (!file) return;
+                                    const result = await validateVoiceFile(file);
+                                    if (result.problem) {
+                                        setVoiceProblem(result.problem);
+                                        if (fileInput.current) fileInput.current.value = '';
+                                        return;
+                                    }
+                                    setVoiceFile(file);
+                                }}
+                            />
+                            <p className="text-xs text-muted-foreground">{t('voiceMode.fileHint')}</p>
+                            {voiceProblem ? (
+                                <p role="alert" className="text-xs text-destructive">
+                                    {t(`voiceMode.problem.${voiceProblem}`)}
+                                </p>
+                            ) : null}
+                        </div>
+                    ) : null}
+                    {voiceMode === 'none' ? (
+                        <p className="text-xs text-muted-foreground">{t('voiceMode.noneHint')}</p>
+                    ) : null}
+                </fieldset>
 
                 {voiceoverBlocked ? (
                     <Alert role="status" className="bg-warning/10">
@@ -304,7 +378,7 @@ export function GenerationWorkflow() {
                 </section>
             ) : null}
 
-            {run.phase === 'ready' && run.progress ? <FinalizeVideo runId={run.progress.id} /> : null}
+            {run.phase === 'ready' && run.progress ? <FinalizeVideo runId={run.progress.id} voiceFile={voiceMode === 'upload' ? voiceFile : null} /> : null}
         </div>
     );
 }

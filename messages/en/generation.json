@@ -103,5 +103,20 @@
     "inProgress": "Preparation is already in progress. Try again in a moment.",
     "loading": "Loading the video draft...",
     "loadError": "The video draft could not be loaded."
+  },
+  "voiceMode": {
+    "legend": "Voiceover",
+    "ai": "AI voice",
+    "upload": "Upload my own audio",
+    "none": "No voiceover",
+    "fileLabel": "Voiceover audio file",
+    "fileHint": "mp3, wav, m4a or ogg. Up to 20 MB and 15 minutes. The file is attached when you prepare the video.",
+    "noneHint": "The video is made without narration. Captions need a voice, so there are none.",
+    "problem": {
+      "type": "Use an mp3, wav, m4a or ogg file.",
+      "size": "The file is larger than 20 MB.",
+      "duration": "The audio is longer than 15 minutes.",
+      "unreadable": "This file could not be read as audio."
+    }
   }
 }
