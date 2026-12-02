@@ -1,6 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- T20: see marketing-header.tsx; the footer is static chrome and its links cross a route group. */
 import { getTranslations } from "@/i18n/server"
-import { Zap } from "lucide-react"
 
 /**
  * Marketing footer. The dead-link audit (T11) removed nine links that 404'd:
@@ -23,7 +22,8 @@ export async function MarketingFooter() {
                 <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
                     <div className="col-span-2 space-y-4">
                         <a href="/" className="flex items-center space-x-2">
-                            <Zap className="h-6 w-6 text-primary" aria-hidden />
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+<img src="/brand/avyra-mark.svg" alt="" width={28} height={28} className="h-7 w-7 rounded-md" />
                             <span className="font-bold">Avyra</span>
                         </a>
                         <p className="max-w-xs text-sm text-muted-foreground">

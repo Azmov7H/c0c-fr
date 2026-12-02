@@ -3,7 +3,6 @@ import { MarketingCtaLink } from "@/components/layout/marketing-cta"
 import { LocaleSwitcher } from "@/components/layout/locale-switcher"
 import { ThemeQuickToggle } from "@/components/theme-quick-toggle"
 import { getTranslations } from "@/i18n/server"
-import { Zap } from "lucide-react"
 
 /**
  * Marketing header. Every link here resolves to a real target (T11 AC2):
@@ -31,7 +30,8 @@ export async function MarketingHeader() {
             <div className="container mx-auto flex h-14 max-w-screen-2xl items-center px-4 md:px-6">
                 <div className="flex md:flex-1">
                     <a href="/" className="flex items-center space-x-2" aria-label="Avyra">
-                        <Zap className="h-6 w-6 text-primary" aria-hidden />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+<img src="/brand/avyra-mark.svg" alt="" width={28} height={28} className="h-7 w-7 rounded-md" />
                         <span className="hidden font-bold sm:inline-block">
                             Avyra
                         </span>
