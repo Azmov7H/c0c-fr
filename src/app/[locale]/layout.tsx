@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://avyra-an.vercel.app'),
   title: {
     template: '%s | Avyra || AI Content Engine',
-    default: 'AI Content Engine - Transform raw concepts into high-performing content',
+    default: 'Avyra - Transform raw concepts into high-performing content',
   },
   description: 'Transform raw concepts into high-performing content. Manage projects, write scripts, and automate workflows.',
   openGraph: {
