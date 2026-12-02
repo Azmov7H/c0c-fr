@@ -12,6 +12,7 @@ vi.mock('@/features/projects/hooks/use-projects', () => ({
 }));
 vi.mock('@/features/media/hooks/use-media', () => ({
     useProjectMedia: () => ({ data: { data: [] }, isLoading: false }),
+    useAllProjectsMedia: () => ({ items: [], isLoading: false }),
     useUploadCapability: () => ({ data: { enabled: state.enabled, maxBytes: 8388608, acceptedTypes: ['image/png'] } }),
     useUploadMedia: () => ({ mutate: vi.fn(), isPending: false }),
 }));

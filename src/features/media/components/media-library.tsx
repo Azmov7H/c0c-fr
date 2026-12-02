@@ -22,20 +22,26 @@ import {
 } from '@/components/ui/select';
 import { toast } from '@/lib/toast';
 import { toApiError } from '@/lib/api-error';
-import { useProjectMedia, useUploadCapability, useUploadMedia } from '@/features/media/hooks/use-media';
+import { useAllProjectsMedia, useProjectMedia, useUploadCapability, useUploadMedia } from '@/features/media/hooks/use-media';
 import { useProjects } from '@/features/projects/hooks/use-projects';
 import { UnsplashAttribution } from '@/features/images/components/unsplash-attribution';
 import { unsplashMetadataOf } from '@/features/images/types';
 import { formatRelativeTime } from '@/lib/relative-time';
 
+const ALL_PROJECTS = 'all';
+
 export function MediaLibrary() {
     const t = useTranslations('media');
     const locale = useLocale();
     const projects = useProjects();
-    const [projectId, setProjectId] = useState('');
+    const [selected, setSelected] = useState(ALL_PROJECTS);
+    const projectId = selected === ALL_PROJECTS ? '' : selected;
     const [search, setSearch] = useState('');
     const [tab, setTab] = useState('all');
-    const { data, isLoading } = useProjectMedia(projectId);
+    const { data, isLoading: projectLoading } = useProjectMedia(projectId);
+    const projectIds = useMemo(() => (projects.data?.data ?? []).map((project) => project._id), [projects.data]);
+    const all = useAllProjectsMedia(projectIds, !projectId);
+    const isLoading = projectId ? projectLoading : all.isLoading || projects.isLoading;
     const capability = useUploadCapability();
     const uploadMedia = useUploadMedia(projectId);
     const fileInput = useRef<HTMLInputElement>(null);
@@ -54,7 +60,7 @@ export function MediaLibrary() {
         });
     };
 
-    const items = useMemo(() => data?.data ?? [], [data]);
+    const items = useMemo(() => (projectId ? data?.data ?? [] : all.items), [projectId, data, all.items]);
     const filtered = useMemo(() => {
         const query = search.trim().toLowerCase();
         return items.filter((item) => {
@@ -103,11 +109,12 @@ export function MediaLibrary() {
             />
 
             <div className="flex flex-col gap-3 md:flex-row md:items-center">
-                <Select value={projectId} onValueChange={setProjectId}>
+                <Select value={selected} onValueChange={setSelected}>
                     <SelectTrigger className="w-full md:w-[260px]" aria-label={t('library.projectAria')}>
                         <SelectValue placeholder={t('library.projectPlaceholder')} />
                     </SelectTrigger>
                     <SelectContent>
+                        <SelectItem value={ALL_PROJECTS}>{t('library.allProjects')}</SelectItem>
                         {(projects.data?.data ?? []).map((project) => (
                             <SelectItem key={project._id} value={project._id}>
                                 {project.title}
