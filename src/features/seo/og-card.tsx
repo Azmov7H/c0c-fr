@@ -66,21 +66,17 @@ export function ogCardImage(): ImageResponse {
                 }}
             >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-                    <div
-                        style={{
-                            width: 56,
-                            height: 56,
-                            borderRadius: 14,
-                            backgroundColor: '#2b6cee',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: 28,
-                            fontWeight: 700,
-                        }}
-                    >
-                        AI
-                    </div>
+                    <svg width="56" height="56" viewBox="0 0 100 100">
+                        <defs>
+                            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stopColor="#7C3AED" />
+                                <stop offset="1" stopColor="#EC4899" />
+                            </linearGradient>
+                        </defs>
+                        <rect width="100" height="100" rx="24" fill="url(#g)" />
+                        <path d="M26,76 L50,24 L74,76" fill="none" stroke="#fff" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M43,52 L43,68 L58,60 Z" fill="#fff" stroke="#fff" strokeWidth="4" strokeLinejoin="round" />
+                    </svg>
                     <span style={{ fontSize: 30, fontWeight: 600 }}>
                         Avyra
                     </span>
