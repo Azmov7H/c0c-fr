@@ -1,5 +1,5 @@
 import apiClient from '@/services/api-client';
-import { UserProfile, UpdateProfileDTO } from '../types';
+import { UserProfile, UpdateProfileDTO, VideoStylePreference, BrandPreference, LinkedChannel } from '../types';
 import { ApiResponse } from '@/types';
 
 class SettingsService {
@@ -15,6 +15,40 @@ class SettingsService {
         return response.data.data;
     }
 
+    /** The user's video style preset (null = none chosen) and the presets the server offers. */
+    async getVideoStyle(): Promise<VideoStylePreference> {
+        const response = await apiClient.get<ApiResponse<VideoStylePreference>>(`${this.baseUrl}/profile/preferences/style`);
+        return response.data.data;
+    }
+
+    async getBrand(): Promise<BrandPreference> {
+        const response = await apiClient.get<ApiResponse<BrandPreference>>(`${this.baseUrl}/profile/preferences/brand`);
+        return response.data.data;
+    }
+
+    async setBrand(brand: Partial<BrandPreference>): Promise<BrandPreference> {
+        const response = await apiClient.patch<ApiResponse<BrandPreference>>(`${this.baseUrl}/profile/preferences/brand`, brand);
+        return response.data.data;
+    }
+
+    async getChannel(): Promise<LinkedChannel | null> {
+        const response = await apiClient.get<ApiResponse<LinkedChannel | null>>(`${this.baseUrl}/profile/preferences/channel`);
+        return response.data.data;
+    }
+
+    async linkChannel(url: string): Promise<LinkedChannel> {
+        const response = await apiClient.post<ApiResponse<LinkedChannel>>(`${this.baseUrl}/profile/preferences/channel`, { url });
+        return response.data.data;
+    }
+
+    async unlinkChannel(): Promise<void> {
+        await apiClient.delete(`${this.baseUrl}/profile/preferences/channel`);
+    }
+
+    async setVideoStyle(stylePreset: string | null): Promise<VideoStylePreference> {
+        const response = await apiClient.patch<ApiResponse<VideoStylePreference>>(`${this.baseUrl}/profile/preferences/style`, { stylePreset });
+        return response.data.data;
+    }
 }
 
 export const settingsService = new SettingsService();

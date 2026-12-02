@@ -14,3 +14,23 @@ export interface UpdateProfileDTO {
     lastName?: string;
     email?: string;
 }
+
+/** GET/PATCH /users/profile/preferences/brand. null = not set. */
+export interface BrandPreference {
+    name: string | null;
+    primaryColor: string | null;
+    logoUrl: string | null;
+}
+
+/** GET/POST/DELETE /users/profile/preferences/channel. null = nothing linked. */
+export interface LinkedChannel {
+    url: string;
+    fetchedAt: string;
+    profile: { name: string; topics: string[]; avatarUrl: string | null; dominantColor: string | null };
+}
+
+/** GET/PATCH /users/profile/preferences/style. `presets` is the server's list of valid ids. */
+export interface VideoStylePreference {
+    stylePreset: string | null;
+    presets: string[];
+}

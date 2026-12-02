@@ -25,6 +25,9 @@ import { hardcodedCopy } from '../../../tests/helpers/hardcoded-copy';
 /** The surface this batch owns. */
 const SURFACE = [
     'src/features/settings/components/settings-dashboard.tsx',
+    'src/features/settings/components/video-style-card.tsx',
+    'src/features/settings/components/brand-fields.tsx',
+    'src/features/settings/components/channel-link.tsx',
     'src/features/settings/components/billing-settings.tsx',
     'src/features/billing/components/billing-status.tsx',
     'src/features/billing/components/usage-summary.tsx',
@@ -71,6 +74,40 @@ const SETTINGS_FLOOR: Catalog = {
         lastName: 'Last Name',
         email: 'Email Address',
         save: 'Save Changes',
+    },
+    videoStyle: {
+        'title': 'Video style',
+        'description': 'Leave on Auto and each video gets its own look from your brand and its purpose, or pin one style.',
+        'none': 'Auto',
+        'noneHint': 'Built from your brand colour and what each video is about.',
+        'channel': {
+            'title': 'Your YouTube channel',
+            'hint': "Link it and scripts and video style follow your channel's topics and tone. Public data only.",
+            'placeholder': 'youtube.com/@yourchannel',
+            'link': 'Link channel',
+            'unlink': 'Unlink',
+            'linked': 'Channel linked',
+            'unlinked': 'Channel unlinked',
+            'failed': 'Could not read that channel. Check the link and try again.',
+            'topics': 'Topics'
+        },
+        'brand': {
+            'title': 'Your brand',
+            'name': 'Brand name',
+            'color': 'Brand colour',
+            'save': 'Save brand',
+            'saved': 'Brand saved',
+            'saveFailed': 'Could not save your brand. Try again.'
+        },
+        'saved': 'Video style saved',
+        'saveFailed': 'Could not save your video style. Try again.',
+        'loadFailed': 'Could not load your video style.',
+        'presets': {
+            'clean-light': 'Clean light',
+            'neon-pop': 'Neon pop',
+            'night-green': 'Night green',
+            'zero-dev': 'Zero Dev'
+        }
     },
     interests: {
         title: 'Interests & personalisation',

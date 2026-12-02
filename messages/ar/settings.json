@@ -7,7 +7,11 @@
     "errors.invalidInput",
     "errors.offline",
     "errors.server",
-    "errors.generic"
+    "errors.generic",
+    "videoStyle.presets.clean-light",
+    "videoStyle.presets.neon-pop",
+    "videoStyle.presets.night-green",
+    "videoStyle.presets.zero-dev"
   ],
   "metadata": {
     "title": "الإعدادات",
@@ -68,5 +72,39 @@
     "offline": "يبدو أنك غير متصل. تحقّق من اتصالك وحاول مرة أخرى.",
     "server": "حدث خطأ من جانبنا. حاول مرة أخرى بعد قليل.",
     "generic": "تعذّر تحديث الملف الشخصي"
+  },
+  "videoStyle": {
+    "title": "أسلوب الفيديو",
+    "description": "سيبه تلقائي وكل فيديو ياخد شكله من البراند والغرض منه، أو ثبّت أسلوب واحد.",
+    "none": "تلقائي",
+    "noneHint": "بيتبني من لون البراند وموضوع كل فيديو.",
+    "channel": {
+      "title": "قناتك على يوتيوب",
+      "hint": "اربطها وهتتكتب السكريبتات وشكل الفيديو على حسب مواضيع قناتك وأسلوبها. بيانات عامة بس.",
+      "placeholder": "الصق لينك القناة (youtube.com/@...)",
+      "link": "اربط القناة",
+      "unlink": "فك الربط",
+      "linked": "اتربطت القناة",
+      "unlinked": "اتفك ربط القناة",
+      "failed": "معرفناش نقرا القناة دي. راجع اللينك وجرّب تاني.",
+      "topics": "المواضيع"
+    },
+    "brand": {
+      "title": "البراند بتاعك",
+      "name": "اسم البراند",
+      "color": "لون البراند",
+      "save": "احفظ البراند",
+      "saved": "اتحفظ البراند",
+      "saveFailed": "معرفناش نحفظ البراند. جرّب تاني."
+    },
+    "saved": "اتحفظ أسلوب الفيديو",
+    "saveFailed": "معرفناش نحفظ أسلوب الفيديو. جرّب تاني.",
+    "loadFailed": "معرفناش نحمّل أسلوب الفيديو.",
+    "presets": {
+      "clean-light": "فاتح نظيف",
+      "neon-pop": "نيون",
+      "night-green": "أخضر ليلي",
+      "zero-dev": "زيرو ديف"
+    }
   }
 }
