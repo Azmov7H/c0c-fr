@@ -84,6 +84,18 @@
       "label": "AI generations this period"
     },
     {
+      "id": "ads.render",
+      "label": "Video renders this period"
+    },
+    {
+      "id": "ads.motion.generate",
+      "label": "Motion scene generations this period"
+    },
+    {
+      "id": "ads.voice.generate",
+      "label": "AI voiceovers this period"
+    },
+    {
       "id": "teams.create",
       "label": "Team workspaces"
     },
