@@ -74,7 +74,6 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Studio Tools',
         labelKey: 'groups.studioTools',
         items: [
-            { title: 'Thumbnails', titleKey: 'items.thumbnails', url: '/thumbnails', icon: Image },
             { title: 'Media Library', titleKey: 'items.mediaLibrary', url: '/media', icon: Library },
         ],
     },
@@ -119,6 +118,7 @@ export const ROUTE_LABELS: Record<string, string> = {
     titles: 'Titles',
     hashtags: 'Hashtags',
     audio: 'Audio Studio',
+    thumbnails: 'Thumbnails',
     // T13: focused flow, no header/breadcrumb in the shell, but every route
     // segment still carries a label (navigation.test.ts enforces it).
     onboarding: 'Get started',
@@ -138,6 +138,7 @@ export const ROUTE_LABEL_KEYS: Record<string, string> = {
     titles: 'routes.titles',
     hashtags: 'routes.hashtags',
     audio: 'routes.audio',
+    thumbnails: 'routes.thumbnails',
     onboarding: 'routes.onboarding',
 };
 

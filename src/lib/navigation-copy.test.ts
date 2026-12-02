@@ -61,6 +61,7 @@ const FLOOR = {
         titles: 'Titles',
         hashtags: 'Hashtags',
         audio: 'Audio Studio',
+        thumbnails: 'Thumbnails',
         onboarding: 'Get started',
     },
     quickActions: {
