@@ -33,8 +33,8 @@
     "clear": "مسح",
     "archiveOn": "عرض الأرشيف",
     "archiveOff": "عرض الأرشيف",
-    "resultsMatch": "مطابقة من",
-    "resultsTotal": "من أصل"
+    "resultsMatch": "مطابقة",
+    "resultsTotal": "إجمالي"
   },
   "list": {
     "activeFilters": "عوامل التصفية النشطة",
