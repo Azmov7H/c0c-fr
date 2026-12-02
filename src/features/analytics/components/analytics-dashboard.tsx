@@ -15,6 +15,18 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useDashboardStats } from '@/features/dashboard/hooks/use-dashboard';
 import { formatNumber, formatRelativeTime } from '@/features/dashboard/lib/format';
 
+const WEEKDAY_INDEX: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+/** The API names weekdays in English ("Sun"); show them in the UI locale. */
+function weekdayLabel(day: string, locale: string): string {
+    const index = WEEKDAY_INDEX[day];
+    if (index === undefined) return day;
+    // 2023-01-01 was a Sunday, so day 1 + index is the matching weekday in UTC.
+    return new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(
+        new Date(Date.UTC(2023, 0, 1 + index))
+    );
+}
+
 export function AnalyticsDashboard() {
     const t = useTranslations('analytics');
     const router = useRouter();
@@ -81,7 +93,7 @@ export function AnalyticsDashboard() {
                                         const total = row.projects + row.scripts;
                                         return (
                                             <div key={row.day} role="row" className="flex items-center gap-3">
-                                                <span className="w-10 text-xs font-semibold">{row.day}</span>
+                                                <span className="w-12 text-xs font-semibold">{weekdayLabel(row.day, locale)}</span>
                                                 <div className="h-3 flex-1 overflow-hidden rounded bg-muted" aria-hidden="true">
                                                     <div className="h-full rounded bg-primary" style={{ width: `${Math.min(100, total * 20)}%` }} />
                                                 </div>
