@@ -47,6 +47,6 @@
   "error": {
     "loadFailed": "Analytics could not be loaded."
   },
-  "disclaimer": "Views, watch time, and predicted performance are not measured by C0C and are never shown as real data. Per-project AI reports, when generated, carry a {projection} label.",
+  "disclaimer": "Views, watch time, and predicted performance are not measured by Avyra and are never shown as real data. Per-project AI reports, when generated, carry a {projection} label.",
   "disclaimerProjection": "projection"
 }

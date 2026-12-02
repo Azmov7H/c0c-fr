@@ -44,7 +44,7 @@ export default async function PricingPage() {
     const jsonLd = {
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
-        name: 'C0C',
+        name: 'Avyra',
         applicationCategory: 'MultimediaApplication',
         operatingSystem: 'Web',
         // AR-025: the structured data points at THIS locale's page and

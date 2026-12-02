@@ -29,7 +29,7 @@ import { ImageResponse } from 'next/og';
  * card's own text therefore stays English for now, and the metadata around
  * it (the title, the description, the locale, the URL) is per locale.
  */
-export const OG_CARD_ALT = 'AI Content Engine — everything a video needs, in one place';
+export const OG_CARD_ALT = 'Avyra — everything a video needs, in one place';
 
 export const OG_CARD_SIZE = { width: 1200, height: 630 };
 
@@ -82,7 +82,7 @@ export function ogCardImage(): ImageResponse {
                         AI
                     </div>
                     <span style={{ fontSize: 30, fontWeight: 600 }}>
-                        AI Content Engine
+                        Avyra
                     </span>
                 </div>
 

@@ -28,7 +28,7 @@ export default function Logo() {
       <div className="flex flex-col leading-none group-data-[collapsible=icon]:hidden">
 
         <span className="text-sm font-semibold tracking-tight">
-          C0C AI
+          Avyra
         </span>
 
         <span className="text-xs text-muted-foreground">
