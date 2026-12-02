@@ -229,7 +229,7 @@ export function TrendsContent() {
             )}
             <p className="text-xs text-muted-foreground">{t("basisNote")}</p>
             <p className="text-xs text-muted-foreground">
-              {t("disclaimer", { path: t("disclaimerPath") })}
+              {t("disclaimer")}
             </p>
           </>
         )}
