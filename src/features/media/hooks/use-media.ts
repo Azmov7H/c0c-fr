@@ -63,3 +63,24 @@ export function useDeleteMedia(projectId: string) {
         },
     });
 }
+
+/** Asks the server whether upload works right now; the button follows this, never a local flag. */
+export function useUploadCapability() {
+    return useQuery({
+        queryKey: [...mediaKeys.all, 'upload-capability'] as const,
+        queryFn: () => mediaService.getUploadCapability(),
+        staleTime: 5 * 60 * 1000,
+    });
+}
+
+export function useUploadMedia(projectId: string) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (file: File) => mediaService.upload(file, projectId || undefined),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: mediaKeys.list(projectId) });
+            queryClient.invalidateQueries({ queryKey: mediaKeys.allowance(projectId) });
+        },
+    });
+}

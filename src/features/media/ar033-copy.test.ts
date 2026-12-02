@@ -227,6 +227,11 @@ const MEDIA_ADDITIONS = {
         upload: 'Upload',
         projectAria: 'Project',
         projectPlaceholder: 'Choose a project',
+        uploadChooseProject: 'Choose a project first, then upload an image.',
+        uploading: 'Uploading...',
+        uploaded: 'Image uploaded.',
+        uploadFailed: 'The upload failed. Try again.',
+        uploadTooLarge: 'The image is larger than {mb} MB.',
         uploadsDisabled: 'Uploads are disabled until a storage provider is connected.',
         searchPlaceholder: 'Search assets...',
         tabs: {

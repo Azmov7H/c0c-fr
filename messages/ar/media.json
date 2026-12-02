@@ -95,6 +95,11 @@
     "upload": "رفع",
     "projectAria": "المشروع",
     "projectPlaceholder": "اختر مشروعًا",
+    "uploadChooseProject": "اختار مشروع الأول وبعدها ارفع صورة.",
+    "uploading": "جاري الرفع...",
+    "uploaded": "اترفعت الصورة.",
+    "uploadFailed": "الرفع فشل. جرّب تاني.",
+    "uploadTooLarge": "الصورة أكبر من {mb} ميجابايت.",
     "uploadsDisabled": "الرفع معطّل حتى يتم ربط مزوّد تخزين.",
     "searchPlaceholder": "ابحث في الأصول...",
     "tabs": {

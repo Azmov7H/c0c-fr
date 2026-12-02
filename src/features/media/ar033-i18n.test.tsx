@@ -47,6 +47,8 @@ vi.mock('@/features/audio/hooks/use-audio', () => ({
 
 vi.mock('@/features/media/hooks/use-media', () => ({
     useProjectMedia: () => ({ data: mocks.media, isLoading: false }),
+    useUploadCapability: () => ({ data: { enabled: false, maxBytes: 8388608, acceptedTypes: [] } }),
+    useUploadMedia: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 vi.mock('@/features/billing/hooks/use-billing', () => ({

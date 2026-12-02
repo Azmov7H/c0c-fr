@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import type { AppLocale } from '@/i18n/routing';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { FileAudio, Image as ImageIcon, Search, Upload, Video } from 'lucide-react';
 
 import { PageHeader } from '@/components/shared/page-header';
@@ -20,7 +20,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { useProjectMedia } from '@/features/media/hooks/use-media';
+import { toast } from '@/lib/toast';
+import { toApiError } from '@/lib/api-error';
+import { useProjectMedia, useUploadCapability, useUploadMedia } from '@/features/media/hooks/use-media';
 import { useProjects } from '@/features/projects/hooks/use-projects';
 import { UnsplashAttribution } from '@/features/images/components/unsplash-attribution';
 import { unsplashMetadataOf } from '@/features/images/types';
@@ -34,6 +36,23 @@ export function MediaLibrary() {
     const [search, setSearch] = useState('');
     const [tab, setTab] = useState('all');
     const { data, isLoading } = useProjectMedia(projectId);
+    const capability = useUploadCapability();
+    const uploadMedia = useUploadMedia(projectId);
+    const fileInput = useRef<HTMLInputElement>(null);
+    const uploadEnabled = capability.data?.enabled === true;
+    const canUpload = uploadEnabled && !!projectId && !uploadMedia.isPending;
+
+    const onFile = (file: File | undefined) => {
+        if (!file) return;
+        if (capability.data && file.size > capability.data.maxBytes) {
+            toast.error(t('library.uploadTooLarge', { mb: Math.floor(capability.data.maxBytes / 1024 / 1024) }));
+            return;
+        }
+        uploadMedia.mutate(file, {
+            onSuccess: () => toast.success(t('library.uploaded')),
+            onError: (error) => toast.error(toApiError(error, t('library.uploadFailed')).message),
+        });
+    };
 
     const items = useMemo(() => data?.data ?? [], [data]);
     const filtered = useMemo(() => {
@@ -54,10 +73,32 @@ export function MediaLibrary() {
                 title={t('library.title')}
                 description={t('library.description')}
                 actions={
-                    <Button disabled title={t('library.uploadDisabledTitle')}>
-                        <Upload className="me-2 h-4 w-4" />
-                        {t('library.upload')}
-                    </Button>
+                    <>
+                        <input
+                            ref={fileInput}
+                            type="file"
+                            hidden
+                            accept={(capability.data?.acceptedTypes ?? []).join(',')}
+                            onChange={(event) => {
+                                onFile(event.target.files?.[0]);
+                                event.target.value = '';
+                            }}
+                        />
+                        <Button
+                            disabled={!canUpload}
+                            title={
+                                !uploadEnabled
+                                    ? t('library.uploadDisabledTitle')
+                                    : !projectId
+                                      ? t('library.uploadChooseProject')
+                                      : undefined
+                            }
+                            onClick={() => fileInput.current?.click()}
+                        >
+                            <Upload className="me-2 h-4 w-4" />
+                            {uploadMedia.isPending ? t('library.uploading') : t('library.upload')}
+                        </Button>
+                    </>
                 }
             />
 
@@ -74,9 +115,9 @@ export function MediaLibrary() {
                         ))}
                     </SelectContent>
                 </Select>
-                <p className="text-xs text-muted-foreground">
-                    {t('library.uploadsDisabled')}
-                </p>
+                {!uploadEnabled && (
+                    <p className="text-xs text-muted-foreground">{t('library.uploadsDisabled')}</p>
+                )}
             </div>
 
             <FilterBar
