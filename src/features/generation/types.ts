@@ -45,7 +45,17 @@ export interface GenerationInput {
     durationSec: number | null;
     language: string;
     style: GenerationStyle;
+    /** Omitted or 'ai': synthesize a voiceover. 'none': a silent video (also used while an uploaded file is attached after preparing). */
+    voiceover?: 'ai' | 'none';
 }
+
+/** What the user chose for the voiceover. */
+export type VoiceMode = 'ai' | 'upload' | 'none';
+
+/** Upload limits for a user's own narration. */
+export const VOICE_UPLOAD_MAX_BYTES = 20 * 1024 * 1024;
+export const VOICE_UPLOAD_MAX_SECONDS = 15 * 60;
+export const VOICE_UPLOAD_EXTENSIONS = ['mp3', 'wav', 'm4a', 'ogg'] as const;
 
 export const GENERATION_STEPS = [
     'context',

@@ -11,6 +11,11 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { audioService } from '@/features/audio/services/audio.service';
+import { uploadAudioFile } from '@/features/audio/lib/upload-audio-file';
+import { advertisementsService } from '@/features/advertisements/services/advertisements.service';
+
+import { readAudioDuration } from '../lib/voice-file';
 import { generationService } from '../services/generation.service';
 
 /**
@@ -18,9 +23,29 @@ import { generationService } from '../services/generation.service';
  * Preparing never renders. The render panel keeps its own start button, resolution choice, price/entitlement
  * gate, status and download, so a render only starts when the user presses it there.
  */
-export function FinalizeVideo({ runId }: { runId: string }) {
+export function FinalizeVideo({ runId, voiceFile = null }: { runId: string; voiceFile?: File | null }) {
     const t = useTranslations('generation');
-    const finalize = useMutation({ mutationFn: () => generationService.finalize(runId) });
+    const finalize = useMutation({
+        mutationFn: async () => {
+            const result = await generationService.finalize(runId);
+            // The user's own narration: the project exists only now, so upload the file and attach it to the draft.
+            // finalize is safe to repeat, so a failed upload can be retried with the same button.
+            if (voiceFile) {
+                const durationSeconds = await readAudioDuration(voiceFile);
+                const payload = await uploadAudioFile({
+                    projectId: result.projectId,
+                    file: voiceFile,
+                    assetType: 'narration',
+                });
+                const asset = await audioService.uploadAudio({
+                    ...payload,
+                    ...(durationSeconds ? { durationSeconds } : {}),
+                });
+                await advertisementsService.setVoice(result.advertisementId, 'existing', asset.id);
+            }
+            return result;
+        },
+    });
     const advertisementId = finalize.data?.advertisementId ?? '';
     const detail = useAdvertisement(advertisementId);
     const code = finalize.error ? toApiError(finalize.error, '').code : null;
