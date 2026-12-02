@@ -37,6 +37,8 @@ async function fetchSocketToken(): Promise<string | null> {
 }
 
 const MAX_RECONNECT_DELAY_MS = 30_000;
+/** After this many failed attempts in a row, stop retrying for this session. */
+const MAX_RECONNECT_ATTEMPTS = 6;
 
 export function useWebSocket() {
     const { user } = useAuth();
@@ -48,6 +50,7 @@ export function useWebSocket() {
     const connectRef = useRef<() => Promise<void>>(async () => {});
     const [isConnected, setIsConnected] = useState(false);
     const setStoreConnected = useRealtimeStore((s) => s.setConnected);
+    const setGaveUp = useRealtimeStore((s) => s.setGaveUp);
 
     const markConnected = useCallback(
         (connected: boolean) => {
@@ -59,6 +62,10 @@ export function useWebSocket() {
 
     const scheduleReconnect = useCallback(() => {
         if (reconnectTimer.current) return;
+        if (attemptRef.current >= MAX_RECONNECT_ATTEMPTS) {
+            setGaveUp(true);
+            return;
+        }
         // Exponential backoff with cap (FE-10): 1s, 2s, 4s, … max 30s.
         const delay = Math.min(1000 * 2 ** attemptRef.current, MAX_RECONNECT_DELAY_MS);
         attemptRef.current += 1;
@@ -66,7 +73,7 @@ export function useWebSocket() {
             reconnectTimer.current = null;
             void connectRef.current();
         }, delay);
-    }, []);
+    }, [setGaveUp]);
 
     const connect = useCallback(async () => {
         if (!user || socketRef.current?.connected) return;
@@ -94,6 +101,7 @@ export function useWebSocket() {
 
         socket.on('connect', () => {
             attemptRef.current = 0;
+            setGaveUp(false);
             markConnected(true);
         });
 
@@ -240,7 +248,7 @@ export function useWebSocket() {
         socket.on('error', (message: string) => {
             toast.error(t('realtime.socketError'), { description: message });
         });
-    }, [user, queryClient, t, markConnected, scheduleReconnect]);
+    }, [user, queryClient, t, markConnected, scheduleReconnect, setGaveUp]);
 
     // Always point the reconnect timer at the latest connect closure.
     useEffect(() => {
