@@ -3,6 +3,9 @@ import { create } from 'zustand';
 interface RealtimeState {
     isConnected: boolean;
     setConnected: (connected: boolean) => void;
+    /** True once reconnecting stopped for this session; the app then relies on polling. */
+    gaveUp: boolean;
+    setGaveUp: (gaveUp: boolean) => void;
 }
 
 /**
@@ -13,4 +16,6 @@ interface RealtimeState {
 export const useRealtimeStore = create<RealtimeState>()((set) => ({
     isConnected: false,
     setConnected: (isConnected) => set({ isConnected }),
+    gaveUp: false,
+    setGaveUp: (gaveUp) => set({ gaveUp }),
 }));
