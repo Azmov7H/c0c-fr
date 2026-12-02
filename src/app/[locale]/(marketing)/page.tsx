@@ -64,7 +64,7 @@ export default async function LandingPage() {
     const jsonLd = {
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
-        name: 'C0C',
+        name: 'Avyra',
         applicationCategory: 'MultimediaApplication',
         operatingSystem: 'Web',
         // AR-025: the structured data describes THIS locale's page: its URL

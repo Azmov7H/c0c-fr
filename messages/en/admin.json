@@ -20,7 +20,7 @@
     "items.rolesPermissions"
   ],
   "shell": {
-    "brand": "C0C Admin",
+    "brand": "Avyra Admin",
     "nav": {
       "title": "Admin navigation",
       "collapse": "Collapse sidebar",

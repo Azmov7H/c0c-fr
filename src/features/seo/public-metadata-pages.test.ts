@@ -132,7 +132,7 @@ describe('the public pages name the site the layout names', () => {
     it('the Open Graph site name is the layout site name', async () => {
         state.locale = 'en';
         const metadata = await landingMetadata();
-        expect(metadata.openGraph?.siteName).toBe('C0C || AI Content Engine');
+        expect(metadata.openGraph?.siteName).toBe('Avyra || AI Content Engine');
     });
 });
 

@@ -2,7 +2,7 @@
   "privacy": {
     "meta": {
       "title": "Privacy Policy",
-      "description": "How AI Content Engine handles account and usage data."
+      "description": "How Avyra handles account and usage data."
     },
     "title": "Privacy Policy",
     "notice": {
@@ -31,7 +31,7 @@
   "terms": {
     "meta": {
       "title": "Terms of Service",
-      "description": "The terms for using AI Content Engine."
+      "description": "The terms for using Avyra."
     },
     "title": "Terms of Service",
     "notice": {
@@ -42,7 +42,7 @@
       {
         "id": "service",
         "heading": "The service",
-        "body": "AI Content Engine generates creative assets (thumbnails, scripts, sound effects, images) for your video projects. You keep the rights to the content you create, subject to the provider terms that govern the generation models."
+        "body": "Avyra generates creative assets (thumbnails, scripts, sound effects, images) for your video projects. You keep the rights to the content you create, subject to the provider terms that govern the generation models."
       },
       {
         "id": "fairUse",

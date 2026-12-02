@@ -38,7 +38,7 @@ const SURFACE = [
 ];
 
 /** The brand is a proper noun; it is not translated. */
-const ALLOWED = ['Arch-AI', 'C0C'];
+const ALLOWED = ['Avyra', 'C0C'];
 
 type Catalog = typeof en;
 
@@ -52,10 +52,10 @@ const ENGLISH_FLOOR: Pick<
     Catalog,
     'layout' | 'login' | 'signup' | 'forgotPassword' | 'resetPassword' | 'changePassword'
 > = {
-    layout: { copyright: '© {year} Arch-AI Content Engine' },
+    layout: { copyright: '© {year} Avyra' },
     login: {
         heading: 'Welcome back',
-        subheading: 'Empower your content with Arch-AI',
+        subheading: 'Empower your content with Avyra',
         title: 'Sign In',
         description: 'Enter your credentials to access your workspace',
         emailLabel: 'Email Address',
@@ -63,7 +63,7 @@ const ENGLISH_FLOOR: Pick<
         forgotPassword: 'Forgot password?',
         submit: 'Sign In to Dashboard',
         submitting: 'Authenticating...',
-        footerPrompt: 'New to Arch-AI?',
+        footerPrompt: 'New to Avyra?',
         footerLink: 'Create Free Account',
         success: {
             reset: 'Your password has been reset. Sign in with your new password.',
@@ -211,7 +211,7 @@ describe('AR-026 the auth extraction', () => {
             // The brand, the email example and the separators are intentionally
             // the same in both languages.
             const sharedByDesign =
-                value.includes('Arch-AI') ||
+                value.includes('Avyra') ||
                 value === 'name@company.com' ||
                 /^[\s,.]*$/.test(value);
             if (!sharedByDesign) {
@@ -231,7 +231,7 @@ describe('AR-026 the auth extraction', () => {
     it('the Arabic copy is Arabic script where it is prose', () => {
         const arabic = flatten(ar);
         for (const [key, value] of Object.entries(arabic)) {
-            if (!value.includes('Arch-AI') && value !== 'name@company.com' && !/^[\s,.]*$/.test(value)) {
+            if (!value.includes('Avyra') && value !== 'name@company.com' && !/^[\s,.]*$/.test(value)) {
                 expect.soft(/[\u0600-\u06FF]/.test(value), `ar ${key} has no Arabic letters`).toBe(true);
             }
         }

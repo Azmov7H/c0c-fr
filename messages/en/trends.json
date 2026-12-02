@@ -50,7 +50,7 @@
     "providerUnavailable": "provider unavailable"
   },
   "growth": {"new": "New", "early": "Early data", "unknown": "–"},
-  "basisNote": "Counts come from projects created on C0C. Growth is shown only when the earlier period has enough projects to compare; it is not a measure of the whole market.",
+  "basisNote": "Counts come from projects created on Avyra. Growth is shown only when the earlier period has enough projects to compare; it is not a measure of the whole market.",
   "topic": {
     "inWindow": "in window",
     "meta": "{projects} projects · {creators} creators · {demand} demand"

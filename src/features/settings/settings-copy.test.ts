@@ -37,7 +37,7 @@ const SURFACE = [
 ];
 
 /** Proper nouns are not translated. */
-const ALLOWED = ['Stripe', 'C0C'];
+const ALLOWED = ['Stripe', 'Avyra'];
 
 type Catalog = typeof enSettings;
 
@@ -60,7 +60,7 @@ const SETTINGS_FLOOR: Catalog = {
     unknownTab: {
         title: 'Tab not found',
         description:
-            'API settings were removed — C0C does not offer a public API. Showing your profile.',
+            'API settings were removed — Avyra does not offer a public API. Showing your profile.',
     },
     tabs: {
         profile: 'My Profile',
@@ -312,7 +312,7 @@ describe('AR-028 the settings and billing extraction', () => {
                 expect(value, `${name}.${key} is empty`).not.toBe('');
                 const sharedByDesign =
                     value.includes('Stripe') ||
-                    value.includes('C0C') ||
+                    value.includes('Avyra') ||
                     value.includes('API') ||
                     /^[\s,.]*$/.test(value);
                 if (!sharedByDesign) {

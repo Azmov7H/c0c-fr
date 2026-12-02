@@ -24,7 +24,7 @@ export async function MarketingFooter() {
                     <div className="col-span-2 space-y-4">
                         <a href="/" className="flex items-center space-x-2">
                             <Zap className="h-6 w-6 text-primary" aria-hidden />
-                            <span className="font-bold">AI Content Engine</span>
+                            <span className="font-bold">Avyra</span>
                         </a>
                         <p className="max-w-xs text-sm text-muted-foreground">
                             {t("marketing.footer.tagline")}
