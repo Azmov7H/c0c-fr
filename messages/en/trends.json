@@ -53,7 +53,7 @@
   "basisNote": "Counts come from projects created on Avyra. Growth is shown only when the earlier period has enough projects to compare; it is not a measure of the whole market.",
   "topic": {
     "inWindow": "in window",
-    "meta": "{projects} projects · {creators} creators · {demand} demand"
+    "meta": "{projects} projects on this topic · {creators} creators · {demand} demand"
   },
   "empty": {
     "title": "No trends for this window",
@@ -72,8 +72,7 @@
     "growth": "Growth",
     "allPlatforms": "all platforms"
   },
-  "disclaimer": "AI-generated reports (under {path}) are projections and are never shown as live trends.",
-  "disclaimerPath": "/trends/reports",
+  "disclaimer": "AI-generated reports are projections and are never shown as live trends.",
   "@dynamic": [
     "categories.business",
     "categories.diy",
