@@ -227,6 +227,7 @@ const MEDIA_ADDITIONS = {
         upload: 'Upload',
         projectAria: 'Project',
         projectPlaceholder: 'Choose a project',
+        allProjects: 'All projects',
         uploadChooseProject: 'Choose a project first, then upload an image.',
         uploading: 'Uploading...',
         uploaded: 'Image uploaded.',

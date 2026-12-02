@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { mediaService, type MediaItem, type MediaReplacement } from '../services/media.service';
 
@@ -15,6 +15,22 @@ export function useProjectMedia(projectId: string) {
         queryFn: () => mediaService.getMedia({ projectId, limit: 50 }),
         enabled: !!projectId,
     });
+}
+
+/** Media of several projects at once (the library's default "all projects" view); newest first. */
+export function useAllProjectsMedia(projectIds: string[], enabled: boolean) {
+    const results = useQueries({
+        queries: projectIds.map((projectId) => ({
+            queryKey: mediaKeys.list(projectId),
+            queryFn: () => mediaService.getMedia({ projectId, limit: 50 }),
+            enabled,
+        })),
+    });
+    const items = results
+        .flatMap((result) => result.data?.data ?? [])
+        .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    const isLoading = enabled && results.some((result) => result.isLoading);
+    return { items, isLoading };
 }
 
 /** P07.6: the counters the backend enforced (used/limit), never computed here. */
