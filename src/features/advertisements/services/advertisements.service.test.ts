@@ -58,6 +58,18 @@ describe('advertisementsService', () => {
         expect(options?.headers?.['Idempotency-Key']).toMatch(/^ads-generate-/);
     });
 
+    it('patches a scene edit with the encoded scene id and the patch body', async () => {
+        const detail = { advertisement: { id: 'ad-1' } };
+        mocks.patch.mockResolvedValue(apiResponse(detail));
+
+        await expect(
+            advertisementsService.editScene('ad-1', 'scene 1/خ', { headline: 'عنوان جديد' })
+        ).resolves.toEqual(detail);
+        const [url, body] = mocks.patch.mock.calls[0] as Call;
+        expect(url).toBe(`/advertisements/ad-1/video/scenes/${encodeURIComponent('scene 1/خ')}`);
+        expect(body).toEqual({ headline: 'عنوان جديد' });
+    });
+
     it('keeps voice selection explicit and omits audioId when it is not needed', async () => {
         mocks.patch.mockResolvedValue(apiResponse({}));
 

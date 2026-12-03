@@ -95,7 +95,11 @@
     "loadFailed": "The composition could not be loaded.",
     "retry": "Retry",
     "previewFailed": "The preview could not be loaded.",
-    "loading": "Loading the composition…"
+    "loading": "Loading the composition…",
+    "editHeadline": "Edit headline",
+    "headlinePlaceholder": "On-screen headline",
+    "saveHeadline": "Save",
+    "savingHeadline": "Saving…"
   },
   "creativeDirection": {
     "title": "Creative direction",
@@ -225,7 +229,8 @@
     "voiceSaved": "Narration source updated",
     "voiceFailed": "Could not update the narration source",
     "renderQueued": "Render queued",
-    "renderFailed": "Could not start the render"
+    "renderFailed": "Could not start the render",
+    "sceneUpdated": "Scene updated"
   },
   "workspace": {
     "generate": "Generate Animation Video",

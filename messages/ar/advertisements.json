@@ -95,7 +95,11 @@
     "loadFailed": "تعذّر تحميل التركيب.",
     "retry": "إعادة المحاولة",
     "previewFailed": "تعذّر تحميل المعاينة.",
-    "loading": "جارٍ تحميل التركيب…"
+    "loading": "جارٍ تحميل التركيب…",
+    "editHeadline": "تعديل العنوان",
+    "headlinePlaceholder": "العنوان على الشاشة",
+    "saveHeadline": "حفظ",
+    "savingHeadline": "جارٍ الحفظ…"
   },
   "creativeDirection": {
     "title": "الاتجاه الإبداعي",
@@ -225,7 +229,8 @@
     "voiceSaved": "تم تحديث مصدر التعليق الصوتي",
     "voiceFailed": "تعذّر تحديث مصدر التعليق الصوتي",
     "renderQueued": "تمت إضافة التصيير إلى الطابور",
-    "renderFailed": "تعذّر بدء التصيير"
+    "renderFailed": "تعذّر بدء التصيير",
+    "sceneUpdated": "تم تحديث المشهد"
   },
   "workspace": {
     "generate": "توليد فيديو الرسوم المتحركة",

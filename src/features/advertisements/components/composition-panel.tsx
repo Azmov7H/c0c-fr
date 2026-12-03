@@ -1,11 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Clapperboard, Loader2, Sparkles, WandSparkles } from 'lucide-react';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
     Card,
     CardContent,
@@ -19,6 +21,7 @@ import { toApiError } from '@/lib/api-error';
 
 import {
     useComposition,
+    useEditScene,
     useGenerateVideo,
     useRegenerateScene,
     useVideoPreview,
@@ -27,6 +30,45 @@ import type { AdvertisementDetail } from '../types';
 import { CreativeDirectionPanel } from './creative-direction-panel';
 import { GateError } from './gate-error';
 import { PreviewPlayer } from './preview-player';
+
+function SceneHeadlineEditor({
+    sceneId,
+    headline,
+    direction,
+    editScene,
+}: {
+    sceneId: string;
+    headline: string;
+    direction: string;
+    editScene: ReturnType<typeof useEditScene>;
+}) {
+    const t = useTranslations('advertisements');
+    const [value, setValue] = useState(headline);
+    const pendingHere = editScene.isPending && editScene.variables?.sceneId === sceneId;
+    const dirty = value.trim().length > 0 && value.trim() !== headline.trim();
+    return (
+        <div className="flex items-center gap-2 pt-1">
+            <Input
+                dir={direction}
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
+                placeholder={t('composition.headlinePlaceholder')}
+                aria-label={t('composition.editHeadline')}
+                className="h-8 text-sm"
+                maxLength={120}
+                disabled={editScene.isPending}
+            />
+            <Button
+                variant="outline"
+                size="sm"
+                disabled={!dirty || editScene.isPending}
+                onClick={() => editScene.mutate({ sceneId, patch: { headline: value.trim() } })}
+            >
+                {pendingHere ? t('composition.savingHeadline') : t('composition.saveHeadline')}
+            </Button>
+        </div>
+    );
+}
 
 interface CompositionPanelProps {
     detail: AdvertisementDetail;
@@ -42,6 +84,7 @@ export function CompositionPanel({ detail, canEdit, compact = false }: Compositi
     const hasComposition = Boolean(detail.composition);
     const generate = useGenerateVideo(id);
     const regenerate = useRegenerateScene(id);
+    const editScene = useEditScene(id);
     const compositionQuery = useComposition(id, hasComposition);
     const previewQuery = useVideoPreview(id, hasComposition);
 
@@ -141,6 +184,22 @@ export function CompositionPanel({ detail, canEdit, compact = false }: Compositi
                                                 <p className="text-xs text-muted-foreground">
                                                     {scene.layers.map((layer) => layer.type).join(' · ')}
                                                 </p>
+                                                {canEdit &&
+                                                scene.layers.some((layer) => layer.type === 'text' && layer.role === 'headline') ? (
+                                                    <SceneHeadlineEditor
+                                                        key={scene.layers.find(
+                                                            (layer) => layer.type === 'text' && layer.role === 'headline'
+                                                        )?.text ?? scene.sceneId}
+                                                        sceneId={scene.sceneId}
+                                                        headline={
+                                                            scene.layers.find(
+                                                                (layer) => layer.type === 'text' && layer.role === 'headline'
+                                                            )?.text ?? ''
+                                                        }
+                                                        direction={scene.direction}
+                                                        editScene={editScene}
+                                                    />
+                                                ) : null}
                                                 {scene.directionNotes ? (
                                                     <div className="space-y-1 border-t border-border/60 pt-2 text-xs text-muted-foreground">
                                                         <p>
