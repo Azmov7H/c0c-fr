@@ -103,9 +103,9 @@ describe('WP3 script editor', () => {
         });
         renderEditor(<ScriptEditor scriptId="s1" />);
 
-        // Twelve words speak for about five seconds. The 600s scene duration is the
-        // plan, not a measurement, and the summary must not repeat it as one.
-        expect(screen.getByText(/12 words · 5s estimated/)).toBeVisible();
+        // The narration is what is spoken; the 600s scene duration is the plan,
+        // not a measurement, and the summary must not repeat it as one.
+        expect(screen.getByText(/2 words · 1s estimated/)).toBeVisible();
     });
 
     it('marks edits dirty and warns before unloading until the server save succeeds', async () => {

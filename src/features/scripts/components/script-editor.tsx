@@ -102,7 +102,15 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
 
     const sections = useWatch({ control: form.control, name: 'sections' }) ?? [];
     const totalDuration = sections.reduce((sum, s) => sum + (s.durationSeconds ?? 0), 0);
-    const wordCount = sections.reduce((sum, s) => sum + s.content.split(/\s+/).filter(Boolean).length, 0);
+    /**
+     * Spoken words. The voiceover reads `narration`, and `content` is often the
+     * shorter on-screen line: the same reply measured 331 narration words and 56
+     * content words. Duration follows what is spoken.
+     */
+    const wordCount = sections.reduce(
+        (sum, s) => sum + (s.narration || s.content).split(/\s+/).filter(Boolean).length,
+        0
+    );
     /**
      * The summary says how long the script will actually take, not how long it
      * was planned to take. The per-scene durations carry the planned length, so
