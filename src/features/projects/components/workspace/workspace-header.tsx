@@ -42,7 +42,6 @@ import { statusLabel } from '../../lib/projects-labels';
 import { workspaceAbsoluteTime, workspaceRelativeTime } from '../../lib/workspace-labels';
 import { PlatformBadge, StatusBadge } from '../project-badges';
 import { DeleteProjectDialog } from '../delete-project-dialog';
-import { WorkflowStepper } from './workflow-stepper';
 import type { ProjectRole } from '../../types';
 
 function GenerateAnimationVideoButtonFallback() {
@@ -125,7 +124,7 @@ export function WorkspaceHeader({ project, role }: WorkspaceHeaderProps) {
     };
 
     return (
-        <header className="rounded-2xl border border-border/60 bg-card/60 p-4 md:p-6">
+        <header className="rounded-2xl border border-border/60 bg-card/60 p-3 md:p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                     <nav aria-label={t('header.breadcrumb')} className="mb-2 text-xs text-muted-foreground">
@@ -158,13 +157,13 @@ export function WorkspaceHeader({ project, role }: WorkspaceHeaderProps) {
                         <button
                             type="button"
                             onClick={() => setEditing(true)}
-                            className="max-w-full truncate rounded text-start text-2xl font-bold hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="max-w-full truncate rounded text-start text-xl font-bold hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                             aria-label={t('header.editTitleAria', { title: project.title })}
                         >
                             <bdi>{project.title}</bdi>
                         </button>
                     ) : (
-                        <h1 className="truncate text-2xl font-bold"><bdi>{project.title}</bdi></h1>
+                        <h1 className="truncate text-xl font-bold"><bdi>{project.title}</bdi></h1>
                     )}
 
                     <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -236,17 +235,11 @@ export function WorkspaceHeader({ project, role }: WorkspaceHeaderProps) {
                 </div>
             </div>
 
-            {/* P11.2: the guided production path. It links into the existing
-                tabs — the workspace groupings stay exactly as they were. */}
-            <div className="mt-4">
-                <WorkflowStepper projectId={project._id} />
-            </div>
-
             <button
                 type="button"
                 onClick={() => setIdeaOpen((open) => !open)}
                 aria-expanded={ideaOpen}
-                className="mt-4 flex min-h-11 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mt-2 flex min-h-9 items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
                 <ChevronDown className={`size-4 transition-transform ${ideaOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                 {t('header.idea')}

@@ -14,6 +14,7 @@ import { joinProjectRoom, leaveProjectRoom } from '@/lib/socket-registry';
 import { useProject } from '../../hooks/use-projects';
 import { useProjectMembers } from '../../hooks/use-collaboration';
 import type { ProjectRole } from '../../types';
+import { WorkflowStepper } from './workflow-stepper';
 import { WorkspaceHeader } from './workspace-header';
 import { WorkspaceNotFound } from './workspace-not-found';
 import { WorkspaceSkeleton } from './workspace-skeleton';
@@ -97,8 +98,11 @@ export function ProjectWorkspace() {
             : data?.members.find((member) => member.userId === currentUserId)?.role ?? 'viewer';
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-4">
             <WorkspaceHeader project={project.data} role={role} />
+            {/* P11.2: the guided production path — a slim strip of its own,
+                outside the header card, so the tabs reach the fold. */}
+            <WorkflowStepper projectId={projectId} />
             <WorkspaceTabs
                 projectId={projectId}
                 role={role}
