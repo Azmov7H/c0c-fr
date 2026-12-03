@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../hooks/use-advertisements', () => ({
     useGenerateVideo: () => ({ isPending: false, error: null, mutate: vi.fn() }),
     useRegenerateScene: () => ({ isPending: false, error: null, variables: null, mutate: vi.fn() }),
+    useEditScene: () => ({ isPending: false, error: null, variables: null, mutate: vi.fn() }),
     useComposition: () => ({
         data: undefined,
         error: mocks.compositionError,

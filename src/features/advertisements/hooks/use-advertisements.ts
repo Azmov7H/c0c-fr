@@ -243,6 +243,22 @@ export function useRegenerateScene(id: string) {
     });
 }
 
+export function useEditScene(id: string) {
+    const queryClient = useQueryClient();
+    const t = useTranslations('advertisements');
+    return useMutation({
+        mutationFn: ({ sceneId, patch }: { sceneId: string; patch: { headline?: string; imageId?: string } }) =>
+            advertisementsService.editScene(id, sceneId, patch),
+        onSuccess: (detail) => {
+            cacheDetail(queryClient, detail);
+            void queryClient.invalidateQueries({ queryKey: advertisementKeys.composition(id) });
+            void queryClient.invalidateQueries({ queryKey: advertisementKeys.preview(id) });
+            toast.success(t('toast.sceneUpdated'));
+        },
+        onError: (error) => toast.error(toApiError(error, t('toast.sceneFailed')).message),
+    });
+}
+
 export function useSetVoice(id: string) {
     const queryClient = useQueryClient();
     const t = useTranslations('advertisements');

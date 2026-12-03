@@ -219,6 +219,18 @@ export const advertisementsService = {
         return unwrap(response.data, null as unknown as AdvertisementDetail);
     },
 
+    editScene: async (
+        id: string,
+        sceneId: string,
+        patch: { headline?: string; imageId?: string }
+    ): Promise<AdvertisementDetail> => {
+        const response = await apiClient.patch<ApiEnvelope<AdvertisementDetail>>(
+            `/advertisements/${id}/video/scenes/${encodeURIComponent(sceneId)}`,
+            patch
+        );
+        return unwrap(response.data, null as unknown as AdvertisementDetail);
+    },
+
     setVoice: async (id: string, source: SetVoiceSource, audioId?: string): Promise<AdvertisementDetail> => {
         const response = await apiClient.patch<ApiEnvelope<AdvertisementDetail>>(
             `/advertisements/${id}/voice`,
