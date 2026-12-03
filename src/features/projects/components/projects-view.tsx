@@ -1,10 +1,9 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Archive, FolderOpen, Plus, SearchX, X } from 'lucide-react';
+import { Archive, FolderOpen, SearchX, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { LocalizedDataState } from '@/components/shared/localized-data-state';
@@ -138,14 +137,6 @@ export function ProjectsView() {
                     isArchive
                         ? t('pageHeader.archiveDescription')
                         : t('pageHeader.description')
-                }
-                actions={
-                    <Button asChild className="h-11 px-4">
-                        <Link href="/projects/new">
-                            <Plus className="me-2 size-4" aria-hidden="true" />
-                            {t('pageHeader.newProject')}
-                        </Link>
-                    </Button>
                 }
             />
 

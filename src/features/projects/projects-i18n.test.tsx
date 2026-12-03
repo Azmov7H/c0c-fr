@@ -77,7 +77,10 @@ describe('AR-030 the projects surface in Arabic', () => {
         expect(screen.getByText('مشاريع المحتوى والنصوص وسير العمل الخاصة بك في مكان واحد.')).toBeVisible();
         expect(screen.getByPlaceholderText('ابحث في المشاريع...')).toBeVisible();
         expect(screen.getByText('لا توجد مشاريع بعد')).toBeVisible();
-        expect(screen.getByRole('link', { name: 'مشروع جديد' })).toBeVisible();
+        // #95: the list page no longer repeats the header's create action;
+        // the empty state carries the Arabic create call to action.
+        expect(screen.queryByRole('link', { name: 'مشروع جديد' })).toBeNull();
+        expect(screen.getByRole('button', { name: 'أنشئ مشروعك الأول' })).toBeVisible();
     });
 
     it('the invite landing speaks Arabic and keeps the URL locale out of the copy', async () => {
