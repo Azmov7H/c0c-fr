@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
     preparation: vi.fn(),
     refetch: vi.fn(),
     retry: vi.fn(),
+    start: vi.fn(),
     generate: vi.fn(async (): Promise<unknown> => undefined),
     push: vi.fn(),
 }));
@@ -22,10 +23,15 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/features/advertisements/hooks/use-advertisements', () => ({
     useProjectPreparation: () => mocks.preparation(),
     useRetryPreparationResource: () => ({ mutate: mocks.retry, isPending: false }),
+    useStartPreparation: () => ({ mutate: mocks.start, isPending: false }),
     useGenerateAnimationVideo: () => ({
         mutateAsync: mocks.generate,
         isPending: false,
     }),
+}));
+
+vi.mock('../preparation-cost-notice', () => ({
+    PreparationCostNotice: () => <div data-testid="preparation-cost-notice" />,
 }));
 
 vi.mock('@/i18n/navigation', () => ({
@@ -73,6 +79,7 @@ beforeEach(() => {
     mocks.preparation.mockReset();
     mocks.refetch.mockReset();
     mocks.retry.mockReset();
+    mocks.start.mockReset();
     mocks.generate.mockClear();
     mocks.push.mockClear();
 });
@@ -82,6 +89,33 @@ afterEach(() => {
 });
 
 describe('content preparation UI states', () => {
+    it('never-started package shows an explicit generate action, not fake progress (#133)', () => {
+        mocks.preparation.mockReturnValue({
+            isLoading: false,
+            isFetching: false,
+            isError: false,
+            data: state({
+                status: 'pending',
+                contentPackageReady: false,
+                progress: { percent: 0, completed: 0, total: 6 },
+                resources: [
+                    resource('script', { status: 'pending', attempts: 0, resultIds: [] }),
+                    resource('seo', { status: 'pending', attempts: 0, resultIds: [] }),
+                ],
+            }),
+            refetch: mocks.refetch,
+        });
+
+        render(<ContentPreparationPanel projectId="project-1" role="owner" />);
+
+        expect(screen.getByText('Not started')).toBeVisible();
+        const generate = screen.getByRole('button', { name: 'Generate content' });
+        fireEvent.click(generate);
+        expect(mocks.start).toHaveBeenCalledTimes(1);
+        // the cost notice accompanies the action — the charge is never a surprise
+        expect(screen.getByTestId('preparation-cost-notice')).toBeTruthy();
+    });
+
     it('shows a retryable fetch error instead of an empty panel', () => {
         mocks.preparation.mockReturnValue({
             isLoading: false,

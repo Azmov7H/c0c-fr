@@ -81,10 +81,13 @@ afterEach(() => {
 });
 
 describe('NewProjectWizard', () => {
-    it('shows the autostart cost on the review step before the project is created', async () => {
+    it('charges nothing at creation: no cost notice on the review step (#133)', async () => {
+        // Preparation — and its unit cost — now starts only from the explicit
+        // Generate action in the workspace panel, never from project creation,
+        // so the review step carries no charge warning.
         renderWizard(<NewProjectWizard />);
         await goToReview();
-        expect(screen.getByTestId('preparation-cost-notice')).toBeTruthy();
+        expect(screen.queryByTestId('preparation-cost-notice')).toBeNull();
         expect(mocks.mutate).not.toHaveBeenCalled();
     });
 

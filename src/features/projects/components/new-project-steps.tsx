@@ -1,6 +1,5 @@
 'use client';
 
-import { PreparationCostNotice } from './preparation-cost-notice';
 import type { UseFormReturn } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import { Check, Pencil, Sparkles } from 'lucide-react';
@@ -384,7 +383,6 @@ export function StepReview({
                 </div>
             </ReviewRow>
         </div>
-        <PreparationCostNotice />
         </>
     );
 }

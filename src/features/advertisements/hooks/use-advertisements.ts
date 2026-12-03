@@ -104,11 +104,23 @@ export function useProjectPreparation(projectId: string) {
         // socket while work can still change. Terminal failed/skipped packages
         // stay quiet until the user retries a resource.
         refetchInterval: (query) =>
+            // A pending-but-never-started package (#133: no autostart) is
+            // static — only actual work in flight earns polling.
             query.state.data?.resources?.some((resource) =>
-                ['pending', 'queued', 'processing'].includes(resource.status)
+                ['queued', 'processing'].includes(resource.status)
             )
                 ? 5_000
                 : false,
+    });
+}
+
+export function useStartPreparation(projectId: string) {
+    const queryClient = useQueryClient();
+    const t = useTranslations('advertisements');
+    return useMutation({
+        mutationFn: () => advertisementsService.startProjectPreparation(projectId),
+        onSuccess: () => invalidatePreparationAssets(queryClient, projectId),
+        onError: (error) => toast.error(toApiError(error, t('toast.generateFailed')).message),
     });
 }
 

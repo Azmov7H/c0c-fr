@@ -85,6 +85,18 @@ export const advertisementsService = {
         return unwrap(response.data, { initialized: false, projectId });
     },
 
+    /**
+     * Explicit preparation start — after #133 this is the ONLY path that
+     * queues the pipeline and spends generation units. Project creation alone
+     * queues nothing.
+     */
+    startProjectPreparation: async (projectId: string): Promise<ProjectPreparationState> => {
+        const response = await apiClient.post<ApiEnvelope<ProjectPreparationState>>(
+            `/projects/${projectId}/preparation`
+        );
+        return unwrap(response.data, null as unknown as ProjectPreparationState);
+    },
+
     /** Backend-owned preparation state — one durable document per project. */
     getProjectPreparation: async (projectId: string): Promise<ProjectPreparationState> => {
         const response = await apiClient.get<ApiEnvelope<ProjectPreparationState>>(

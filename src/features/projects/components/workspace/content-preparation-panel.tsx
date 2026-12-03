@@ -11,7 +11,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
     useProjectPreparation,
     useRetryPreparationResource,
+    useStartPreparation,
 } from '@/features/advertisements/hooks/use-advertisements';
+import { PreparationCostNotice } from '../preparation-cost-notice';
 import type {
     PreparationResourceKind,
     PreparationResourceStatus,
@@ -37,7 +39,28 @@ export function ContentPreparationPanel({
     const t = useTranslations('advertisements');
     const preparation = useProjectPreparation(projectId);
     const retry = useRetryPreparationResource(projectId);
+    const start = useStartPreparation(projectId);
     const mayEdit = can(role, 'edit');
+    // #133: a package that was never explicitly started. Nothing has been
+    // queued or charged yet; the only way forward is the Generate action.
+    const neverStarted = (data?: { status: string; resources: { status: string }[] }) =>
+        data !== undefined &&
+        data.status === 'pending' &&
+        data.resources.every((resource) => resource.status === 'pending');
+
+    const startCta = mayEdit ? (
+        <div className="flex flex-wrap items-center gap-3">
+            <Button
+                size="sm"
+                disabled={start.isPending}
+                onClick={() => start.mutate()}
+            >
+                {start.isPending ? <Loader2 className="me-2 size-4 animate-spin" aria-hidden="true" /> : null}
+                {t('preparation.start')}
+            </Button>
+            <PreparationCostNotice />
+        </div>
+    ) : null;
 
     if (compact) {
         if (preparation.isLoading) {
@@ -64,6 +87,18 @@ export function ContentPreparationPanel({
             );
         }
         if (!preparation.data) return null;
+        if (neverStarted(preparation.data)) {
+            return (
+                <section
+                    id="preparation"
+                    aria-label={t('preparation.title')}
+                    className="flex flex-wrap items-center gap-2 text-xs"
+                >
+                    <Badge variant="outline">{t('preparation.notStarted')}</Badge>
+                    {startCta}
+                </section>
+            );
+        }
         const failed = preparation.data.resources.some((r) => r.status === 'failed');
         const gated = preparation.data.resources.some((r) => r.errorCode === 'AI_VOICE_GATED');
         return (
@@ -143,6 +178,22 @@ export function ContentPreparationPanel({
         );
     }
     if (!preparation.data) return null;
+
+    if (neverStarted(preparation.data)) {
+        return (
+            <Card id="preparation">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-base">
+                        <PackageCheck className="size-4" aria-hidden="true" />
+                        {t('preparation.title')}
+                        <Badge variant="outline">{t('preparation.notStarted')}</Badge>
+                    </CardTitle>
+                    <CardDescription>{t('preparation.description')}</CardDescription>
+                </CardHeader>
+                <CardContent>{startCta}</CardContent>
+            </Card>
+        );
+    }
 
     const { contentPackageReady, progress, resources } = preparation.data;
     const hasFailed = resources.some((resource) => resource.status === 'failed');
