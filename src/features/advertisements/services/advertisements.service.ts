@@ -78,11 +78,22 @@ export const advertisementsService = {
         };
     },
 
+    /**
+     * The route answers either the whole AdvertisementDetail (video exists) or
+     * `{ initialized: false, projectId }`. Callers read `detail`, so the two
+     * shapes are normalized here: reading the raw body left `detail` undefined
+     * on every project that had a video, which blanked the Audio and Preview
+     * destinations for exactly the projects that were furthest along.
+     */
     getProjectVideo: async (projectId: string): Promise<ProjectVideoState> => {
-        const response = await apiClient.get<ApiEnvelope<ProjectVideoState>>(
-            `/projects/${projectId}/video`
-        );
-        return unwrap(response.data, { initialized: false, projectId });
+        const response = await apiClient.get<
+            ApiEnvelope<AdvertisementDetail | { initialized?: boolean; projectId?: string }>
+        >(`/projects/${projectId}/video`);
+        const data = response.data?.data;
+        if (!data || !('advertisement' in data) || !data.advertisement) {
+            return { initialized: false, projectId };
+        }
+        return { initialized: true, projectId, detail: data as AdvertisementDetail };
     },
 
     /**

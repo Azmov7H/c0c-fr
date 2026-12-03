@@ -21,10 +21,12 @@ const mocks = vi.hoisted(() => ({
     thumbnails: vi.fn(),
     audio: vi.fn(),
     media: vi.fn(),
+    video: vi.fn(),
 }));
 
 vi.mock('@/features/advertisements/hooks/use-advertisements', () => ({
     useProjectPreparation: mocks.preparation,
+    useProjectVideo: mocks.video,
     useRetryPreparationResource: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 vi.mock('@/features/scripts/hooks/use-scripts', () => ({
@@ -177,6 +179,7 @@ beforeEach(() => {
         isLoading: false,
         isError: false,
     });
+    mocks.video.mockReturnValue({ data: { initialized: false }, isLoading: false, isError: false });
 });
 
 afterEach(() => {
@@ -243,6 +246,32 @@ describe('WP2 assets overview', () => {
         expect(screen.getByText('cut').closest('bdi')?.getAttribute('dir')).toBe('ltr');
         expect(screen.queryByText(/Zoom In|Zoom Out/)).toBeNull();
         expect(screen.getByText('1 audio layer(s)')).toBeVisible();
+    });
+
+    it('counts the scene images the composition uses, not a numeric metadata slot', () => {
+        // Generation and preparation store Unsplash metadata with no numeric slot; the card
+        // used to report "no scene images" on a project whose composition had one per scene.
+        mocks.media.mockReturnValue({ data: { data: [], meta: { total: 0 } }, isLoading: false, isError: false });
+        mocks.video.mockReturnValue({
+            data: {
+                initialized: true,
+                projectId: 'p1',
+                detail: {
+                    images: [
+                        { id: 'i1', url: 'https://images.unsplash.com/a', alt: 'coffee cup' },
+                        { id: 'i2', url: 'https://images.unsplash.com/b', alt: 'roasting beans' },
+                        { id: 'i3', url: 'https://images.unsplash.com/c', alt: 'pour over' },
+                    ],
+                },
+            },
+            isLoading: false,
+            isError: false,
+        });
+
+        render(<AssetsTab projectId="p1" role="owner" />);
+
+        expect(screen.getByText('3 image(s)')).toBeVisible();
+        expect(screen.queryByText('No scene images yet.')).toBeNull();
     });
 
     it('never renders an image without a stored URL', () => {

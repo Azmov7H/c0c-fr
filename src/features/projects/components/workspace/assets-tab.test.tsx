@@ -33,6 +33,9 @@ const mocks = vi.hoisted(() => {
     };
 });
 
+vi.mock('@/features/advertisements/hooks/use-advertisements', () => ({
+    useProjectVideo: () => ({ data: { initialized: false }, isLoading: false, isError: false }),
+}));
 vi.mock('@/features/scripts/hooks/use-scripts', () => ({
     useProjectScripts: mocks.useProjectScripts,
     useGenerateScript: mocks.useGenerateScript,

@@ -17,6 +17,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useProjectVideo } from '@/features/advertisements/hooks/use-advertisements';
 import { useProjectAudio } from '@/features/audio/hooks/use-audio';
 import { useProjectMedia } from '@/features/media/hooks/use-media';
 import { useGenerateScript, useProjectScripts } from '@/features/scripts/hooks/use-scripts';
@@ -116,6 +117,7 @@ export function AssetsTab({ projectId, role }: { projectId: string; role: Projec
     const thumbnails = useProjectThumbnails(projectId);
     const audio = useProjectAudio(projectId);
     const media = useProjectMedia(projectId);
+    const video = useProjectVideo(projectId);
     const generateScript = useGenerateScript();
 
     const onGenerationError = (error: unknown) => {
@@ -138,7 +140,8 @@ export function AssetsTab({ projectId, role }: { projectId: string; role: Projec
         scripts.isLoading ||
         thumbnails.isLoading ||
         audio.isLoading ||
-        media.isLoading
+        media.isLoading ||
+        video.isLoading
     ) {
         return (
             <div
@@ -159,12 +162,25 @@ export function AssetsTab({ projectId, role }: { projectId: string; role: Projec
     const thumbnailRows = (thumbnails.data ?? []).filter((row) => !row.isDeleted);
     const thumbnail = [...thumbnailRows].sort(byNewest)[0];
     const thumbnailUrl = thumbnailUrlOf(thumbnail);
-    const images = (media.data?.data ?? []).filter(
+    // Scene images are what the composition actually uses. Counting media by a numeric
+    // metadata.slot missed every photo the generation and preparation paths store (they carry
+    // Unsplash metadata with no slot), so the overview reported "no scene images" on a project
+    // whose composition had one per scene.
+    const sceneImages = video.data?.detail?.images ?? [];
+    const galleryImages = (media.data?.data ?? []).filter(
         (item) =>
             item.category === 'image' &&
             item.metadata &&
             typeof (item.metadata as { slot?: unknown }).slot === 'number'
     );
+    const images =
+        sceneImages.length > 0
+            ? sceneImages.map((image) => ({ id: image.id, url: image.url, alt: image.alt }))
+            : galleryImages.map((item) => ({
+                  id: item._id,
+                  url: item.fileUrl ?? '',
+                  alt: item.title ?? '',
+              }));
     const audioRows = (audio.data ?? []).filter((row) => !row.isDeleted);
     const audioRow = [...audioRows].sort(byNewest)[0];
 
@@ -271,13 +287,13 @@ export function AssetsTab({ projectId, role }: { projectId: string; role: Projec
                     </p>
                     {images.length > 0 ? (
                         <ul className="flex gap-2 overflow-x-auto">
-                            {images.slice(0, 3).map((item) => (
-                                <li key={item._id} className="shrink-0">
-                                    {item.fileUrl ? (
+                            {images.slice(0, 3).map((image) => (
+                                <li key={image.id} className="shrink-0">
+                                    {image.url ? (
                                         // eslint-disable-next-line @next/next/no-img-element
                                         <img
-                                            src={item.fileUrl}
-                                            alt={item.title || t('preview.imageAlt')}
+                                            src={image.url}
+                                            alt={image.alt || t('preview.imageAlt')}
                                             className="size-14 rounded-md object-cover"
                                         />
                                     ) : null}
