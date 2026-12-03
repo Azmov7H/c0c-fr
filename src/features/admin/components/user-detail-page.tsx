@@ -4,7 +4,9 @@ import { useTranslations } from 'next-intl';
 
 import { formatLocaleTag } from '@/lib/format';
 import { useUrlLocale } from '@/i18n/locale';
+import { QuotasTable } from '@/features/admin/components/quotas-table';
 import { StatusBadge } from '@/features/admin/components/status-badge';
+import type { AdminQuotaRow } from '@/features/admin/services/quotas.admin.service';
 import type { AdminUserDetailDto } from '@/features/admin/services/users.admin.service';
 
 interface FactProps {
@@ -26,7 +28,7 @@ function Fact({ label, value }: FactProps) {
  * (plan, created, credits, project count), and the user's recent audit rows
  * (last 10).
  */
-export function UserDetailPage({ user }: { user: AdminUserDetailDto }) {
+export function UserDetailPage({ user, usage }: { user: AdminUserDetailDto; usage?: AdminQuotaRow[] | null }) {
     const t = useTranslations('admin');
     const locale = useUrlLocale();
     const displayName = `${user.firstName} ${user.lastName}`.trim() || user.email;
@@ -54,6 +56,15 @@ export function UserDetailPage({ user }: { user: AdminUserDetailDto }) {
                 />
                 <Fact label={t('pages.users.detail.projects')} value={String(user.projectCount)} />
             </dl>
+            {usage ? (
+                <section className="space-y-2">
+                    <h2 className="text-sm font-semibold text-muted-foreground">{t('pages.users.detail.usage')}</h2>
+                    <QuotasTable
+                        rows={usage}
+                        meta={{ page: 1, limit: usage.length, total: usage.length, totalPages: 1, hasNextPage: false, hasPrevPage: false }}
+                    />
+                </section>
+            ) : null}
             <section className="space-y-2">
                 <h2 className="text-sm font-semibold text-muted-foreground">{t('pages.users.detail.audit')}</h2>
                 {user.auditRows.length > 0 ? (

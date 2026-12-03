@@ -254,6 +254,7 @@
       },
       "list": { "noUsers": "No users match your filters" },
       "detail": {
+        "usage": "Usage",
         "plan": "Plan",
         "created": "Created",
         "credits": "Credits",
