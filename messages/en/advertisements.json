@@ -244,7 +244,7 @@
   },
   "preparation": {
     "title": "Content Package Ready",
-    "description": "Automatic preparation builds and tracks every resource for this project.",
+    "description": "Preparation builds every resource for this project, and starts only when you ask.",
     "loading": "Loading content preparation",
     "loadFailed": "Content preparation could not be loaded.",
     "retryLoad": "Retry loading preparation",
@@ -272,6 +272,8 @@
       "completed": "Completed",
       "failed": "Failed",
       "skipped": "Skipped"
-    }
+    },
+    "notStarted": "Not started",
+    "start": "Generate content"
   }
 }
