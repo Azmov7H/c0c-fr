@@ -10,6 +10,7 @@
     "items.users",
     "items.subscriptions",
     "items.credits",
+    "items.quotas",
     "items.payments",
     "items.aiOperations",
     "items.aiProviders",
@@ -60,6 +61,7 @@
     "overview": "Overview",
     "users": "Users",
     "subscriptions": "Subscriptions",
+    "quotas": "Quotas",
     "credits": "Credits",
     "payments": "Payments",
     "aiOperations": "AI Operations",
@@ -121,6 +123,33 @@
       "audit": "Recent audit",
       "empty": "No activity in this range",
       "emptyDescription": "Start moving credits or generating AI work to see activity here."
+    },
+    "quotas": {
+      "title": "Quotas",
+      "description": "Metered usage per user, month and feature. Read only.",
+      "filters": {
+        "search": "Search by email or user id",
+        "feature": "Feature (e.g. ads.render)",
+        "month": "Month (YYYY-MM)",
+        "exhausted": "Exhausted only",
+        "apply": "Apply"
+      },
+      "columns": {
+        "user": "User",
+        "plan": "Plan",
+        "feature": "Feature",
+        "month": "Month",
+        "usage": "Used",
+        "remaining": "Remaining",
+        "resetAt": "Resets"
+      },
+      "list": {
+        "empty": "No quota counters match your filters",
+        "exhausted": "Exhausted",
+        "page": "Page {page} of {total}",
+        "previous": "Previous",
+        "next": "Next"
+      }
     },
     "users": {
       "title": "Users",
