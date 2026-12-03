@@ -86,7 +86,7 @@ export function WorkflowStepper({ projectId }: { projectId: string }) {
 
     return (
         <nav aria-label={t('workflow.aria')} className="min-w-0 max-w-full">
-            <ol className="flex w-full max-w-full items-center gap-1 overflow-x-auto py-1">
+            <ol className="flex w-full max-w-full flex-wrap items-center gap-1 py-1">
                 {stages.map((stage, index) => {
                     const isCurrent = stage.id === currentStageId;
                     const isNext = stage.id === nextId;
