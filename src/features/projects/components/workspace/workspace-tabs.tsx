@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { Activity, Eye, FileImage as ImageIcon, FileText, FolderKanban, Users, Volume2 } from 'lucide-react';
+import { Activity, Eye, FileImage as ImageIcon, FileText, LayoutGrid, Users, Volume2 } from 'lucide-react';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -120,7 +120,7 @@ function WorkspaceTabsInner({ projectId, role, tab, onTabChange }: WorkspaceTabs
         <Tabs value={tab} onValueChange={handleTabChange}>
             <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto bg-transparent p-0">
                 <TabsTrigger value="assets" className="h-11 gap-2 px-4">
-                    <FolderKanban className="size-4" aria-hidden="true" />
+                    <LayoutGrid className="size-4" aria-hidden="true" />
                     {workspaceTabLabel(t, 'assets')}
                 </TabsTrigger>
                 <TabsTrigger value="content" className="h-11 gap-2 px-4">

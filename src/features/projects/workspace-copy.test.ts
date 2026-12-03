@@ -64,7 +64,9 @@ const FLOOR = {
     },
     "tabs": {
         "loading": "Loading tab",
-        "assets": "Assets",
+        // Renamed from "Assets" in the tab pass: the first tab is the
+        // project's overview, not a folder of files.
+        "assets": "Overview",
         "content": "Content",
         "media": "Media Library",
         "audio": "Audio",

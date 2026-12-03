@@ -46,7 +46,7 @@ describe('WP1 workspace shell', () => {
     it('shows the redesigned English destinations and no Video trigger', () => {
         render(<WorkspaceTabs projectId="p1" role="owner" tab="assets" onTabChange={vi.fn()} />);
 
-        expect(screen.getByRole('tab', { name: 'Assets' })).toBeVisible();
+        expect(screen.getByRole('tab', { name: 'Overview' })).toBeVisible();
         expect(screen.getByRole('tab', { name: 'Content' })).toBeVisible();
         expect(screen.getByRole('tab', { name: 'Media Library' })).toBeVisible();
         expect(screen.getByRole('tab', { name: 'Audio' })).toBeVisible();
@@ -59,7 +59,7 @@ describe('WP1 workspace shell', () => {
             <WorkspaceTabs projectId="p1" role="owner" tab="content" onTabChange={vi.fn()} />
         );
 
-        expect(screen.getByRole('tab', { name: 'الأصول' })).toBeVisible();
+        expect(screen.getByRole('tab', { name: 'نظرة عامة' })).toBeVisible();
         expect(screen.getByRole('tab', { name: 'المحتوى' })).toBeVisible();
         expect(screen.getByRole('tab', { name: 'مكتبة الوسائط' })).toBeVisible();
         expect(screen.getByRole('tab', { name: 'الصوتيات' })).toBeVisible();

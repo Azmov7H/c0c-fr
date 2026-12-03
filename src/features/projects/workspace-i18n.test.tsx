@@ -127,7 +127,7 @@ afterEach(() => {
 describe('AR-031 the workspace surface in Arabic', () => {
     it('the tabs and the not-found state speak Arabic', () => {
         renderArabic(<WorkspaceTabs projectId="p1" role="owner" tab="assets" onTabChange={vi.fn()} />);
-        expect(screen.getByRole('tab', { name: 'الأصول' })).toBeVisible();
+        expect(screen.getByRole('tab', { name: 'نظرة عامة' })).toBeVisible();
         expect(screen.getByRole('tab', { name: 'المحتوى' })).toBeVisible();
         expect(screen.getByRole('tab', { name: 'مكتبة الوسائط' })).toBeVisible();
         expect(screen.getByRole('tab', { name: 'الصوتيات' })).toBeVisible();
