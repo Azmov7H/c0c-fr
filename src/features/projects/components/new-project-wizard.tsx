@@ -184,15 +184,19 @@ function WizardForm({
 
     const watchedValues = useWatch({ control: form.control });
 
+    // #95: only what the user typed is a draft. The onboarding prefill fills
+    // the idea field on its own, and autosaving that made the next visit
+    // announce a "restored draft" on a project nobody had started.
     useEffect(() => {
         if (completed) return;
+        if (!form.formState.isDirty) return;
         const timer = setTimeout(() => {
             if (!draftIsEmpty(watchedValues)) {
                 writeProjectDraft(window.sessionStorage, watchedValues, step);
             }
         }, 400);
         return () => clearTimeout(timer);
-    }, [completed, step, watchedValues]);
+    }, [completed, form.formState.isDirty, step, watchedValues]);
 
     const nextStep = async () => {
         const fields: Array<keyof ProjectFormValues> =

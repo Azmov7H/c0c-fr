@@ -145,6 +145,36 @@ describe('NewProjectWizard', () => {
         );
     });
 
+    it('does not turn the onboarding prefill into a restored draft (#95)', async () => {
+        // A brand-new project used to announce "draft restored" because the
+        // prefilled idea was autosaved before the user typed anything.
+        mocks.onboarding.data = {
+            preferredPlatforms: ['youtube'],
+            interests: [{ topic: 'coffee', weight: 1 }],
+        };
+
+        renderWizard(<NewProjectWizard />);
+        await waitFor(() =>
+            expect((screen.getByLabelText('The idea') as HTMLTextAreaElement).value).toContain(
+                'coffee'
+            )
+        );
+        await new Promise((resolve) => setTimeout(resolve, 600));
+
+        expect(window.sessionStorage.getItem('c0c:projects:new-draft:v1')).toBeNull();
+        expect(screen.queryByText(/draft restored from/i)).toBeNull();
+    });
+
+    it('still saves a draft once the user types', async () => {
+        renderWizard(<NewProjectWizard />);
+        fillStepOne('Typed title', 'Typed idea');
+        await new Promise((resolve) => setTimeout(resolve, 600));
+
+        const raw = window.sessionStorage.getItem('c0c:projects:new-draft:v1');
+        expect(raw).not.toBeNull();
+        expect(raw).toContain('Typed title');
+    });
+
     it('pre-selects the preferred platform, seeds the idea from interests, then opens the project', async () => {
         mocks.onboarding.data = {
             preferredPlatforms: ['tiktok'],
