@@ -56,6 +56,12 @@ function StageIcon({ stage, isCurrent }: { stage: StageState; isCurrent: boolean
  * - the current stage (the first incomplete one) is highlighted and marked
  *   `aria-current="step"`;
  * - a blocked stage shows WHY it is blocked, not a bare lock.
+ *
+ * Redesign pass (project page readability): the strip is one slim row of
+ * pills instead of a grid of tall cards, so the actual tab content reaches
+ * the fold. The current stage's detail and the first blocked stage's reason
+ * move to a single caption line under the strip; every stage keeps its full
+ * state text for assistive tech inside the link (sr-only).
  */
 export function WorkflowStepper({ projectId }: { projectId: string }) {
     const t = useTranslations('workspace');
@@ -65,21 +71,24 @@ export function WorkflowStepper({ projectId }: { projectId: string }) {
     if (isLoading) {
         return (
             <Skeleton
-                className="h-20 w-full rounded-xl"
+                className="h-9 w-full rounded-full"
                 aria-label={t('workflow.loading')}
             />
         );
     }
 
+    const currentIndex = stages.findIndex((s) => s.id === currentStageId);
+    const nextId = stages.find(
+        (s, i) => i > currentIndex && currentIndex >= 0 && !s.complete && !s.blockedReason
+    )?.id;
+    const current = stages.find((s) => s.id === currentStageId);
+    const firstBlocked = stages.find((s) => s.blockedReason && !s.complete);
+
     return (
-        <nav aria-label={t('workflow.aria')} className="rounded-2xl border border-border/60 bg-card/40 p-3 md:p-4">
-            <ol className="flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
+        <nav aria-label={t('workflow.aria')}>
+            <ol className="flex items-center gap-1.5 overflow-x-auto py-1">
                 {stages.map((stage, index) => {
                     const isCurrent = stage.id === currentStageId;
-                    const currentIndex = stages.findIndex((s) => s.id === currentStageId);
-                    const nextId = stages.find(
-                        (s, i) => i > currentIndex && currentIndex >= 0 && !s.complete && !s.blockedReason
-                    )?.id;
                     const isNext = stage.id === nextId;
                     const state: WorkflowState = stage.complete
                         ? 'completed'
@@ -98,48 +107,56 @@ export function WorkflowStepper({ projectId }: { projectId: string }) {
                                     state: workflowStateLabel(t, state),
                                 })}
                                 className={cn(
-                                    'flex min-h-11 min-w-[11rem] flex-col gap-1 rounded-xl border px-3 py-2 transition-colors',
+                                    'flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors',
                                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                     isCurrent
                                         ? 'border-primary/60 bg-primary/5'
                                         : 'border-border/60 hover:bg-muted/40'
                                 )}
                             >
-                                <span className="flex items-center gap-2">
-                                    <StageIcon stage={stage} isCurrent={isCurrent} />
-                                    <span
-                                        className="text-xs font-semibold tabular-nums text-muted-foreground"
-                                        data-testid="stage-number"
-                                    >
-                                        {index + 1}.
-                                    </span>
-                                    <span className="text-sm font-medium">{stage.label}</span>
-                                    {isCurrent || isNext ? (
-                                        <span
-                                            className={cn(
-                                                'ms-auto rounded-full px-2 py-0.5 text-[10px] font-semibold',
-                                                isCurrent
-                                                    ? 'bg-primary text-primary-foreground'
-                                                    : 'bg-muted text-muted-foreground'
-                                            )}
-                                            data-testid={isCurrent ? 'stage-current' : 'stage-next'}
-                                        >
-                                            {isCurrent ? tc('stageBadge.current') : tc('stageBadge.next')}
-                                        </span>
-                                    ) : null}
+                                <StageIcon stage={stage} isCurrent={isCurrent} />
+                                <span
+                                    className="text-[10px] font-semibold tabular-nums text-muted-foreground"
+                                    data-testid="stage-number"
+                                >
+                                    {index + 1}.
                                 </span>
-                                {stage.blockedReason && !stage.complete ? (
-                                    <span className="text-xs text-muted-foreground">
-                                        {stage.blockedReason}
+                                <span className="whitespace-nowrap font-medium">{stage.label}</span>
+                                {isCurrent || isNext ? (
+                                    <span
+                                        className={cn(
+                                            'rounded-full px-1.5 py-0.5 text-[10px] font-semibold',
+                                            isCurrent
+                                                ? 'bg-primary text-primary-foreground'
+                                                : 'bg-muted text-muted-foreground'
+                                        )}
+                                        data-testid={isCurrent ? 'stage-current' : 'stage-next'}
+                                    >
+                                        {isCurrent ? tc('stageBadge.current') : tc('stageBadge.next')}
                                     </span>
-                                ) : stage.complete ? (
-                                    <span className="text-xs text-muted-foreground">{stage.detail}</span>
                                 ) : null}
+                                <span className="sr-only">
+                                    {stage.blockedReason && !stage.complete
+                                        ? stage.blockedReason
+                                        : stage.complete
+                                          ? stage.detail
+                                          : ''}
+                                </span>
                             </Link>
                         </li>
                     );
                 })}
             </ol>
+            {current?.detail || (firstBlocked && firstBlocked.id !== currentStageId) ? (
+                <p className="flex flex-wrap gap-x-3 px-1 pb-1 text-xs text-muted-foreground">
+                    {current?.detail && !current.complete ? (
+                        <span>{current.detail}</span>
+                    ) : null}
+                    {firstBlocked && firstBlocked.id !== currentStageId ? (
+                        <span>{firstBlocked.blockedReason}</span>
+                    ) : null}
+                </p>
+            ) : null}
         </nav>
     );
 }
