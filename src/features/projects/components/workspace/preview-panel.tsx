@@ -16,6 +16,7 @@ import { unsplashMetadataOf } from '@/features/images/types';
 import { UnsplashAttribution } from '@/features/images/components/unsplash-attribution';
 
 import { useProject } from '../../hooks/use-projects';
+import { sceneImages } from '../../lib/stages';
 import { missingAssetLabel } from '../../lib/workspace-labels';
 import { validateVoiceoverSegments, type SceneVoiceStatus } from '../../lib/voiceover-status';
 
@@ -57,18 +58,7 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
     const thumbUrl = project.data?.thumbnailUrl ?? thumbnail?.imageUrl;
 
-    const images = (media.data?.data ?? [])
-        .filter(
-            (item) =>
-                item.category === 'image' &&
-                item.metadata &&
-                typeof (item.metadata as { slot?: unknown }).slot === 'number'
-        )
-        .sort(
-            (a, b) =>
-                ((a.metadata as { slot: number }).slot ?? 0) -
-                ((b.metadata as { slot: number }).slot ?? 0)
-        );
+    const images = sceneImages(media.data?.data ?? []);
 
     const detail = video.data?.detail;
     const voiceover = detail?.advertisement.voiceover;

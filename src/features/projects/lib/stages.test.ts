@@ -234,6 +234,15 @@ describe('deriveStages (P11.1)', () => {
         expect(stage(filled, 'scene-images').detail).toBe('2 of 3 image slot(s) filled');
     });
 
+    it('prepared scene images count even though they carry sceneIndex, not a gallery slot', () => {
+        const prepared = [0, 1, 2, 3, 4].map(
+            (index) => ({ ...image(index), metadata: { sceneIndex: index } }) as MediaItem
+        );
+        const stages = deriveStages(snapshot({ media: prepared }));
+        expect(stage(stages, 'scene-images').complete).toBe(true);
+        expect(stage(stages, 'scene-images').detail).toBe('5 of 5 image slot(s) filled');
+    });
+
     it('narration and effects are per layer, and a legacy row counts as narration', () => {
         const legacy = audio({ assetType: undefined });
         const stages = deriveStages(snapshot({ audio: [legacy] }));

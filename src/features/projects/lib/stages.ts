@@ -166,13 +166,30 @@ const latestScript = (scripts: Script[]): Script | undefined =>
         .filter((script) => !script.isDeleted)
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
 
-const galleryImages = (media: MediaItem[]): MediaItem[] =>
-    media.filter(
-        (item) =>
-            item.category === 'image' &&
-            item.metadata &&
-            typeof (item.metadata as { slot?: unknown }).slot === 'number'
-    );
+/**
+ * Where a scene image sits in the video, or undefined when the row is not one.
+ *
+ * Prepared scene images (the content pipeline writes one per scene) carry
+ * `sceneIndex`; images picked into a gallery slot carry `slot`. A library
+ * image with neither is not a scene image and does not fill a scene.
+ */
+export const sceneImageOrder = (item: MediaItem): number | undefined => {
+    const metadata = (item.metadata ?? {}) as { slot?: unknown; sceneIndex?: unknown };
+    if (typeof metadata.sceneIndex === 'number') return metadata.sceneIndex;
+    if (typeof metadata.slot === 'number') return metadata.slot;
+    return undefined;
+};
+
+/** The project's scene images, in scene order. */
+export const sceneImages = (media: MediaItem[]): MediaItem[] =>
+    media
+        .filter(
+            (item) =>
+                item.category === 'image' &&
+                Boolean(item.fileUrl || item.thumbnailUrl) &&
+                sceneImageOrder(item) !== undefined
+        )
+        .sort((a, b) => (sceneImageOrder(a) ?? 0) - (sceneImageOrder(b) ?? 0));
 
 const layerWithFile = (audio: AudioSuggestion[], layer: 'narration' | 'music' | 'sfx') =>
     audio.some(
@@ -201,7 +218,7 @@ export function deriveStages(
     const hasScript = Boolean(script && script.sections.length > 0);
     const edited = Boolean(script && script.version > 1);
     const thumbnail = completedThumbnail(snapshot.thumbnails);
-    const images = galleryImages(snapshot.media);
+    const images = sceneImages(snapshot.media);
     const narration = layerWithFile(snapshot.audio, 'narration');
     const effects = snapshot.audio.filter(
         (row) =>
@@ -258,7 +275,10 @@ export function deriveStages(
         'scene-images': {
             complete: images.length > 0,
             blockedReason: null,
-            detail: messages.sceneImagesDetail(images.length, GALLERY_SLOTS),
+            detail: messages.sceneImagesDetail(
+                images.length,
+                Math.max(GALLERY_SLOTS, images.length)
+            ),
         },
         narration: {
             complete: narration,
