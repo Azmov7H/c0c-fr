@@ -16,6 +16,7 @@ vi.mock('../services/generation.service', () => ({
 
 const create = vi.mocked(generationService.create);
 const execute = vi.mocked(generationService.execute);
+const get = vi.mocked(generationService.get);
 
 const input: GenerationInput = {
     projectName: 'Launch teaser',
@@ -85,6 +86,52 @@ describe('useGenerationRun', () => {
         await waitFor(() => expect(result.current.phase).toBe('failed'));
         expect(result.current.errorCode).toBeNull();
         expect(result.current.progress?.progress).toBe(40);
+    });
+
+    it('keeps driving when one execute request fails but the run is still going', async () => {
+        create.mockResolvedValueOnce(progress('running', 10));
+        execute
+            .mockRejectedValueOnce(new Error('504 Gateway Timeout'))
+            .mockResolvedValueOnce(progress('ready', 100));
+        get.mockResolvedValueOnce(progress('running', 92));
+
+        const { result } = renderHook(() => useGenerationRun());
+        await act(async () => {
+            await result.current.start(input);
+        });
+
+        await waitFor(() => expect(result.current.phase).toBe('ready'));
+        expect(get).toHaveBeenCalledWith('run-1');
+        expect(result.current.errorCode).toBeNull();
+    });
+
+    it('believes the run when a failed request turns out to have finished it', async () => {
+        create.mockResolvedValueOnce(progress('running', 10));
+        execute.mockRejectedValueOnce(new Error('network error'));
+        get.mockResolvedValueOnce(progress('ready', 100));
+
+        const { result } = renderHook(() => useGenerationRun());
+        await act(async () => {
+            await result.current.start(input);
+        });
+
+        await waitFor(() => expect(result.current.phase).toBe('ready'));
+        expect(execute).toHaveBeenCalledTimes(1);
+        expect(result.current.progress?.progress).toBe(100);
+    });
+
+    it('gives up after repeated request failures', async () => {
+        create.mockResolvedValueOnce(progress('running', 10));
+        execute.mockRejectedValue(new Error('504 Gateway Timeout'));
+        get.mockResolvedValue(progress('running', 50));
+
+        const { result } = renderHook(() => useGenerationRun());
+        await act(async () => {
+            await result.current.start(input);
+        });
+
+        await waitFor(() => expect(result.current.phase).toBe('failed'));
+        expect(execute).toHaveBeenCalledTimes(3);
     });
 
     it('resets back to idle', async () => {
