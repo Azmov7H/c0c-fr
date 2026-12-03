@@ -34,6 +34,8 @@ export const ADMIN_PERMISSIONS = {
     'credits.reconcile': 'credits.reconcile',
     // Quotas
     'quotas.read': 'quotas.read',
+    // Renders
+    'renders.read': 'renders.read',
     // AI
     'ai.operations.read': 'ai.operations.read',
     'ai.operations.cancel': 'ai.operations.cancel',

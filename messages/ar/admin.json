@@ -11,6 +11,7 @@
     "items.subscriptions",
     "items.credits",
     "items.quotas",
+    "items.renders",
     "items.payments",
     "items.aiOperations",
     "items.aiProviders",
@@ -63,6 +64,7 @@
     "subscriptions": "الاشتراكات",
     "quotas": "الحصص",
     "credits": "الأرصدة",
+    "renders": "عمليات الريندر",
     "payments": "المدفوعات",
     "aiOperations": "عمليات الذكاء الاصطناعي",
     "aiProviders": "مزوّدو الذكاء الاصطناعي",
@@ -146,6 +148,44 @@
       "list": {
         "empty": "لا توجد عدادات حصص مطابقة",
         "exhausted": "مستنفدة",
+        "page": "صفحة {page} من {total}",
+        "previous": "السابق",
+        "next": "التالي"
+      }
+    },
+    "renders": {
+      "title": "عمليات الريندر",
+      "description": "مهام الريندر وأسباب فشلها. للقراءة فقط.",
+      "filters": {
+        "search": "ابحث بالبريد أو معرّف المستخدم",
+        "errorCode": "رمز الفشل",
+        "status": "الحالة",
+        "allStatuses": "كل الحالات",
+        "apply": "تطبيق"
+      },
+      "stats": {
+        "title": "آخر 24 ساعة",
+        "total": "الإجمالي",
+        "failuresTitle": "أسباب فشل الريندر",
+        "noFailures": "لا توجد مهام فاشلة في هذه الفترة",
+        "retryable": "قابل لإعادة المحاولة",
+        "notRetryable": "غير قابل لإعادة المحاولة",
+        "count": "{count} مهمة"
+      },
+      "columns": {
+        "user": "المستخدم",
+        "status": "الحالة",
+        "progress": "التقدم",
+        "attempt": "المحاولة",
+        "failure": "الفشل",
+        "quota": "الحصة",
+        "created": "تاريخ الإنشاء"
+      },
+      "list": {
+        "empty": "لا توجد مهام ريندر مطابقة",
+        "attempt": "{attempt} من {max}",
+        "quotaHeld": "محجوزة",
+        "quotaReturned": "أُعيدت",
         "page": "صفحة {page} من {total}",
         "previous": "السابق",
         "next": "التالي"
