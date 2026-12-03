@@ -86,6 +86,28 @@ describe('WP3 script editor', () => {
         expect(screen.queryByRole('button', { name: /upload|download|music|sound effect/i })).toBeNull();
     });
 
+    it('estimates the summary from the words, not from the planned scene duration', () => {
+        mocks.script = scriptFixture({
+            sections: [
+                {
+                    order: 1,
+                    label: 'Hook',
+                    content: 'one two three four five six seven eight nine ten eleven twelve',
+                    narration: 'hook narration',
+                    visualDirection: 'face cam',
+                    transition: 'zoom',
+                    durationSeconds: 600,
+                    assetIds: [],
+                },
+            ],
+        });
+        renderEditor(<ScriptEditor scriptId="s1" />);
+
+        // Twelve words speak for about five seconds. The 600s scene duration is the
+        // plan, not a measurement, and the summary must not repeat it as one.
+        expect(screen.getByText(/12 words · 5s estimated/)).toBeVisible();
+    });
+
     it('marks edits dirty and warns before unloading until the server save succeeds', async () => {
         mocks.update.mockImplementation((_variables, options) => {
             options?.onSuccess?.(scriptFixture({ version: 3 }));
