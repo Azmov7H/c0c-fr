@@ -101,7 +101,11 @@ export function TrendsContent() {
   // Internal collection identifiers never reach the UI: known providers get a
   // plain-language name, anything else a neutral one.
   const providerLabel = (provider: string) =>
-    provider === "internal-db" ? t("providers.platform") : t("providers.other")
+    provider === "internal-db"
+      ? t("providers.platform")
+      : provider === "youtube-trending"
+        ? t("providers.youtube")
+        : t("providers.other")
   const [scope, setScope] = useState<(typeof SCOPES)[number]>("global")
   const [windowDays, setWindowDays] = useState<TrendWindow>(7)
   const [category, setCategory] = useState<string>("all")

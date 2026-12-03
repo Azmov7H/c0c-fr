@@ -36,7 +36,11 @@
     "sports": "رياضة",
     "uncategorised": "غير مصنّف"
   },
-  "providers": {"platform": "نشاط المنصة", "other": "مزوّد البيانات"},
+  "providers": {
+    "platform": "نشاط المنصة",
+    "youtube": "يوتيوب",
+    "other": "مزوّد البيانات"
+  },
   "badges": {
     "measured": "مقاس",
     "measuredProvider": "مقاس · {provider}",
@@ -49,7 +53,11 @@
     "measuredAt": "قيس {date}",
     "providerUnavailable": "المزوّد غير متاح"
   },
-  "growth": {"new": "جديد", "early": "بيانات مبكرة", "unknown": "–"},
+  "growth": {
+    "new": "جديد",
+    "early": "بيانات مبكرة",
+    "unknown": "–"
+  },
   "basisNote": "الأرقام مبنية على المشاريع المنشأة على Avyra. تظهر نسبة النمو فقط عندما يوجد في الفترة السابقة مشاريع كافية للمقارنة، وهي ليست مقياسًا للسوق كله.",
   "topic": {
     "inWindow": "خلال الفترة",

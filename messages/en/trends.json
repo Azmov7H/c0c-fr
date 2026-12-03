@@ -36,7 +36,11 @@
     "sports": "sports",
     "uncategorised": "uncategorised"
   },
-  "providers": {"platform": "platform activity", "other": "data provider"},
+  "providers": {
+    "platform": "platform activity",
+    "youtube": "YouTube",
+    "other": "data provider"
+  },
   "badges": {
     "measured": "Measured",
     "measuredProvider": "Measured · {provider}",
@@ -49,7 +53,11 @@
     "measuredAt": "measured {date}",
     "providerUnavailable": "provider unavailable"
   },
-  "growth": {"new": "New", "early": "Early data", "unknown": "–"},
+  "growth": {
+    "new": "New",
+    "early": "Early data",
+    "unknown": "–"
+  },
   "basisNote": "Counts come from projects created on Avyra. Growth is shown only when the earlier period has enough projects to compare; it is not a measure of the whole market.",
   "topic": {
     "inWindow": "in window",
