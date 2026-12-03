@@ -34,6 +34,9 @@ type SectionForm = {
 
 type FormValues = { sections: SectionForm[] };
 
+/** Narration pace used everywhere the product turns words into seconds. */
+const WORDS_PER_SEC = 2.4;
+
 const toFormSection = (section: ScriptSection): SectionForm => ({
     label: section.label,
     content: section.content,
@@ -100,6 +103,13 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
     const sections = useWatch({ control: form.control, name: 'sections' }) ?? [];
     const totalDuration = sections.reduce((sum, s) => sum + (s.durationSeconds ?? 0), 0);
     const wordCount = sections.reduce((sum, s) => sum + s.content.split(/\s+/).filter(Boolean).length, 0);
+    /**
+     * The summary says how long the script will actually take, not how long it
+     * was planned to take. The per-scene durations carry the planned length, so
+     * a 66-word script against a 600s plan read "600s estimated" — a claim about
+     * the target that the words do not support. Words are the measurement.
+     */
+    const spokenSeconds = wordCount > 0 ? Math.round(wordCount / WORDS_PER_SEC) : totalDuration;
 
     const handleSave = (values: FormValues) => {
         if (!script) return;
@@ -153,7 +163,7 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
                         {t('editor.summary', {
                             scenes: fields.length,
                             words: wordCount,
-                            seconds: totalDuration,
+                            seconds: spokenSeconds,
                         })}
                     </CardDescription>
                     {isDirty ? (
