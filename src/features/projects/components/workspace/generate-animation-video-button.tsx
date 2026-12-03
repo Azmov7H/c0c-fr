@@ -1,7 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Clapperboard, Loader2 } from 'lucide-react';
+
+import { toApiError } from '@/lib/api-error';
 
 import { Button } from '@/components/ui/button';
 import { useRouter } from '@/i18n/navigation';
@@ -18,6 +21,8 @@ import {
 export function GenerateAnimationVideoButton({ projectId }: { projectId: string }) {
     const router = useRouter();
     const t = useTranslations('advertisements');
+    const tw = useTranslations('workspace');
+    const [failure, setFailure] = useState<string | null>(null);
     const preparation = useProjectPreparation(projectId);
     const generateAnimation = useGenerateAnimationVideo(projectId);
     const resources = preparation.data?.resources ?? [];
@@ -25,8 +30,16 @@ export function GenerateAnimationVideoButton({ projectId }: { projectId: string 
 
     const generate = async () => {
         if (!packageReady || generateAnimation.isPending) return;
-        const result = await generateAnimation.mutateAsync();
-        router.push(`/advertisements/${result.detail.advertisement.id}`);
+        setFailure(null);
+        try {
+            const result = await generateAnimation.mutateAsync();
+            router.push(`/advertisements/${result.detail.advertisement.id}`);
+        } catch (error) {
+            // The toast disappears in seconds. A generation that failed has to stay said on the
+            // page, next to the button that can try again, or the user is left with a draft and
+            // no explanation.
+            setFailure(toApiError(error, t('toast.generateFailed')).message);
+        }
     };
 
     let preparationState: string | null = null;
@@ -61,6 +74,24 @@ export function GenerateAnimationVideoButton({ projectId }: { projectId: string 
                 )}
                 {generateAnimation.isPending ? t('workspace.generating') : t('workspace.generate')}
             </Button>
+            {failure ? (
+                <span
+                    id="generate-failure"
+                    className="flex max-w-72 flex-wrap items-center gap-2 text-xs text-destructive"
+                    role="alert"
+                >
+                    {failure}
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="h-8 px-2 text-xs"
+                        disabled={generateAnimation.isPending}
+                        onClick={() => void generate()}
+                    >
+                        {tw('shell.retry')}
+                    </Button>
+                </span>
+            ) : null}
             {preparationState ? (
                 <span
                     id="generate-preparation-state"

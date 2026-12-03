@@ -36,6 +36,12 @@ export interface RequestOptions {
     signal?: AbortSignal;
     /** M2-T25: binary payloads (ZIP export) bypass JSON parsing. */
     responseType?: 'json' | 'blob';
+    /**
+     * Per-request deadline in ms. A route that runs a model inside the request (the motion
+     * composition) legitimately takes minutes, and the 30s default aborted it while the server
+     * was still working, which the user saw as nothing at all.
+     */
+    timeout?: number;
 }
 
 const AUTH_ROUTE_PATTERN =
@@ -109,8 +115,8 @@ function resolveUrl(path: string, params?: object): string {
     return url.toString();
 }
 
-function timeoutSignal(caller?: AbortSignal): AbortSignal {
-    const timeout = AbortSignal.timeout(defaults.timeout);
+function timeoutSignal(caller?: AbortSignal, ms?: number): AbortSignal {
+    const timeout = AbortSignal.timeout(ms && ms > 0 ? ms : defaults.timeout);
     if (!caller) return timeout;
     return typeof AbortSignal.any === 'function' ? AbortSignal.any([caller, timeout]) : caller;
 }
@@ -165,7 +171,7 @@ async function execute<T>(
                 ...options.headers,
             },
             body: body === undefined ? undefined : JSON.stringify(body),
-            signal: timeoutSignal(options.signal),
+            signal: timeoutSignal(options.signal, options.timeout),
         });
     } catch (error) {
         // No response at all: offline, DNS, abort. Never wrap an ApiError twice.

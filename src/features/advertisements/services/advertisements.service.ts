@@ -192,7 +192,13 @@ export const advertisementsService = {
         const response = await apiClient.post<ApiEnvelope<GenerateAnimationVideoResult>>(
             `/projects/${projectId}/video/generate-animation`,
             targetDurationSec ? { targetDurationSec } : {},
-            { headers: { 'Idempotency-Key': idempotencyKey('ads-animation') } }
+            {
+                headers: { 'Idempotency-Key': idempotencyKey('ads-animation') },
+                // The composition runs inside the request and the server allows 300s. The 30s
+                // default aborted the call while the server was still working, so the user got a
+                // dead button and a draft with nothing in it.
+                timeout: 300_000,
+            }
         );
         const generated = unwrap(
             response.data,
