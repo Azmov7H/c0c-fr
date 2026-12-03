@@ -13,6 +13,7 @@ import {
     useRetryPreparationResource,
     useStartPreparation,
 } from '@/features/advertisements/hooks/use-advertisements';
+import { usePreparationStream } from '@/features/advertisements/hooks/use-preparation-stream';
 import { PreparationCostNotice } from '../preparation-cost-notice';
 import type {
     PreparationResourceKind,
@@ -38,6 +39,14 @@ export function ContentPreparationPanel({
 }) {
     const t = useTranslations('advertisements');
     const preparation = useProjectPreparation(projectId);
+    // While the run is live the page watches it: resources light up and assets
+    // land as they are produced, instead of the user reloading to find out.
+    usePreparationStream(
+        projectId,
+        preparation.data?.resources.some(
+            (resource) => resource.status === 'queued' || resource.status === 'processing'
+        ) === true
+    );
     const retry = useRetryPreparationResource(projectId);
     const start = useStartPreparation(projectId);
     const mayEdit = can(role, 'edit');

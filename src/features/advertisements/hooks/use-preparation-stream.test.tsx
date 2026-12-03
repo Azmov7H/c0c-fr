@@ -1,0 +1,102 @@
+// @vitest-environment jsdom
+import { act, renderHook } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { advertisementKeys } from '../lib/query-keys';
+import { mediaKeys } from '@/features/media/hooks/use-media';
+import { usePreparationStream } from './use-preparation-stream';
+
+class FakeEventSource {
+    static instances: FakeEventSource[] = [];
+    url: string;
+    closed = false;
+    private listeners = new Map<string, ((event: MessageEvent<string>) => void)[]>();
+    onerror: (() => void) | null = null;
+
+    constructor(url: string) {
+        this.url = url;
+        FakeEventSource.instances.push(this);
+    }
+
+    addEventListener(type: string, listener: (event: MessageEvent<string>) => void) {
+        this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
+    }
+
+    removeEventListener(type: string, listener: (event: MessageEvent<string>) => void) {
+        this.listeners.set(
+            type,
+            (this.listeners.get(type) ?? []).filter((row) => row !== listener)
+        );
+    }
+
+    close() {
+        this.closed = true;
+    }
+
+    emit(type: string, data: unknown) {
+        const event = { data: JSON.stringify(data) } as MessageEvent<string>;
+        (this.listeners.get(type) ?? []).forEach((listener) => listener(event));
+    }
+}
+
+const frame = {
+    id: 'prep-1',
+    projectId: 'p1',
+    status: 'queued',
+    contentPackageReady: false,
+    progress: { percent: 33, completed: 2, total: 6 },
+    resources: [
+        { kind: 'images', label: 'Images/visual assets', status: 'processing', resultIds: ['m1'] },
+    ],
+};
+
+const wrapper = (queryClient: QueryClient) =>
+    function Wrapper({ children }: { children: ReactNode }) {
+        return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+    };
+
+beforeEach(() => {
+    FakeEventSource.instances = [];
+    vi.stubGlobal('EventSource', FakeEventSource);
+});
+
+afterEach(() => {
+    vi.unstubAllGlobals();
+});
+
+describe('usePreparationStream', () => {
+    it('streams the run into the cache and refreshes the assets behind it', () => {
+        const queryClient = new QueryClient();
+        const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+        renderHook(() => usePreparationStream('p1', true), { wrapper: wrapper(queryClient) });
+
+        const source = FakeEventSource.instances[0]!;
+        expect(source.url).toBe('/api/v1/projects/p1/preparation/stream');
+
+        act(() => source.emit('progress', frame));
+
+        expect(queryClient.getQueryData(advertisementKeys.preparation('p1'))).toEqual(frame);
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: mediaKeys.list('p1') });
+    });
+
+    it('closes the stream on the terminal frame', () => {
+        const queryClient = new QueryClient();
+        renderHook(() => usePreparationStream('p1', true), { wrapper: wrapper(queryClient) });
+        const source = FakeEventSource.instances[0]!;
+
+        act(() => source.emit('done', { ...frame, contentPackageReady: true }));
+
+        expect(source.closed).toBe(true);
+        expect(queryClient.getQueryData(advertisementKeys.preparation('p1'))).toMatchObject({
+            contentPackageReady: true,
+        });
+    });
+
+    it('does not open a stream when the run is not live', () => {
+        const queryClient = new QueryClient();
+        renderHook(() => usePreparationStream('p1', false), { wrapper: wrapper(queryClient) });
+        expect(FakeEventSource.instances).toHaveLength(0);
+    });
+});
