@@ -10,6 +10,7 @@ import { FilterBar } from '@/components/shared/filter-bar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -38,10 +39,18 @@ export function MediaLibrary() {
     const projectId = selected === ALL_PROJECTS ? '' : selected;
     const [search, setSearch] = useState('');
     const [tab, setTab] = useState('all');
-    const { data, isLoading: projectLoading } = useProjectMedia(projectId);
+    const { data, isLoading: projectLoading, isError: projectError, error: projectErrorDetail, refetch: refetchProject } = useProjectMedia(projectId);
     const projectIds = useMemo(() => (projects.data?.data ?? []).map((project) => project._id), [projects.data]);
     const all = useAllProjectsMedia(projectIds, !projectId);
     const isLoading = projectId ? projectLoading : all.isLoading || projects.isLoading;
+    const loadError = projectId
+        ? projectError
+            ? projectErrorDetail
+            : null
+        : all.isError
+          ? all.error
+          : null;
+    const retryLoad = () => (projectId ? refetchProject() : all.refetch());
     const capability = useUploadCapability();
     const uploadMedia = useUploadMedia(projectId);
     const fileInput = useRef<HTMLInputElement>(null);
@@ -153,6 +162,16 @@ export function MediaLibrary() {
                                 <Skeleton key={i} className="h-52 rounded-xl" />
                             ))}
                         </div>
+                    ) : loadError ? (
+                        <Alert variant="destructive">
+                            <AlertTitle>{t('library.loadErrorTitle')}</AlertTitle>
+                            <AlertDescription className="flex flex-wrap items-center gap-3">
+                                {toApiError(loadError, t('library.loadErrorFallback')).message}
+                                <Button variant="outline" className="h-11" onClick={retryLoad}>
+                                    {t('library.retry')}
+                                </Button>
+                            </AlertDescription>
+                        </Alert>
                     ) : filtered.length === 0 ? (
                         <EmptyState
                             icon={Search}

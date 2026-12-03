@@ -30,7 +30,12 @@ export function useAllProjectsMedia(projectIds: string[], enabled: boolean) {
         .flatMap((result) => result.data?.data ?? [])
         .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
     const isLoading = enabled && results.some((result) => result.isLoading);
-    return { items, isLoading };
+    // A failed project fetch must surface as an error, never as an empty
+    // library: silently dropping it renders "no media" for media that exists.
+    const failed = results.find((result) => result.isError);
+    const isError = enabled && failed !== undefined;
+    const refetch = () => results.forEach((result) => result.refetch());
+    return { items, isLoading, isError, error: failed?.error ?? null, refetch };
 }
 
 /** P07.6: the counters the backend enforced (used/limit), never computed here. */

@@ -102,6 +102,9 @@
     "uploadFailed": "الرفع فشل. جرّب تاني.",
     "uploadTooLarge": "الصورة أكبر من {mb} ميجابايت.",
     "uploadsDisabled": "الرفع معطّل حتى يتم ربط مزوّد تخزين.",
+    "loadErrorTitle": "تعذّر تحميل الوسائط",
+    "loadErrorFallback": "حاول مرة أخرى بعد قليل.",
+    "retry": "إعادة المحاولة",
     "searchPlaceholder": "ابحث في الأصول...",
     "tabs": {
       "all": "الكل",
