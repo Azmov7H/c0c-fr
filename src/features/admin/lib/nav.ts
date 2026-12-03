@@ -18,6 +18,7 @@ import {
     CreditCard,
     DollarSign,
     FolderKanban,
+    Gauge,
     LayoutDashboard,
     ScrollText,
     Settings,
@@ -59,6 +60,12 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
                 url: '/admin/credits',
                 icon: DollarSign,
                 permissions: ['credits.read'],
+            },
+            {
+                titleKey: 'items.quotas',
+                url: '/admin/quotas',
+                icon: Gauge,
+                permissions: ['quotas.read'],
             },
             {
                 titleKey: 'items.payments',

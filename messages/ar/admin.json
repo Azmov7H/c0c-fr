@@ -10,6 +10,7 @@
     "items.users",
     "items.subscriptions",
     "items.credits",
+    "items.quotas",
     "items.payments",
     "items.aiOperations",
     "items.aiProviders",
@@ -60,6 +61,7 @@
     "overview": "نظرة عامة",
     "users": "المستخدمون",
     "subscriptions": "الاشتراكات",
+    "quotas": "الحصص",
     "credits": "الأرصدة",
     "payments": "المدفوعات",
     "aiOperations": "عمليات الذكاء الاصطناعي",
@@ -121,6 +123,33 @@
       "audit": "التدقيق الأخير",
       "empty": "لا يوجد نشاط في هذا النطاق",
       "emptyDescription": "ابدأ بنقل الأرصدة أو إنشاء عمليات الذكاء الاصطناعي لتظهر الأنشطة هنا."
+    },
+    "quotas": {
+      "title": "الحصص",
+      "description": "الاستهلاك المقاس لكل مستخدم وشهر وميزة. للقراءة فقط.",
+      "filters": {
+        "search": "ابحث بالبريد أو معرّف المستخدم",
+        "feature": "الميزة (مثل ads.render)",
+        "month": "الشهر (YYYY-MM)",
+        "exhausted": "المستنفدة فقط",
+        "apply": "تطبيق"
+      },
+      "columns": {
+        "user": "المستخدم",
+        "plan": "الخطة",
+        "feature": "الميزة",
+        "month": "الشهر",
+        "usage": "المستخدم",
+        "remaining": "المتبقي",
+        "resetAt": "يُعاد ضبطها"
+      },
+      "list": {
+        "empty": "لا توجد عدادات حصص مطابقة",
+        "exhausted": "مستنفدة",
+        "page": "صفحة {page} من {total}",
+        "previous": "السابق",
+        "next": "التالي"
+      }
     },
     "users": {
       "title": "المستخدمون",

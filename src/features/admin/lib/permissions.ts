@@ -32,6 +32,8 @@ export const ADMIN_PERMISSIONS = {
     'credits.grant': 'credits.grant',
     'credits.refund': 'credits.refund',
     'credits.reconcile': 'credits.reconcile',
+    // Quotas
+    'quotas.read': 'quotas.read',
     // AI
     'ai.operations.read': 'ai.operations.read',
     'ai.operations.cancel': 'ai.operations.cancel',
