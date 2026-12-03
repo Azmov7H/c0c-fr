@@ -76,6 +76,27 @@ export interface RunStepView {
     error?: string;
 }
 
+/** One script section as the run writes it. */
+export interface LiveScriptSection {
+    id: string;
+    label: string;
+    narration: string;
+    onScreen?: string;
+}
+
+/** One scene image as the run picks it. */
+export interface LiveImage {
+    id: string;
+    url: string;
+    alt: string;
+}
+
+/** What the run has produced so far, while it is still working. */
+export interface RunLive {
+    script?: LiveScriptSection[];
+    images?: LiveImage[];
+}
+
 /** Secret-free progress view returned by the run endpoints. */
 export interface RunProgress {
     id: string;
@@ -83,6 +104,8 @@ export interface RunProgress {
     progress: number;
     steps: RunStepView[];
     canGenerateVideo: boolean;
+    /** Artifacts produced so far; absent until the first one lands. */
+    live?: RunLive;
 }
 
 /** Result of `POST /generation-runs/:id/finalize`. Finalizing prepares the advertisement; it never renders or charges. */

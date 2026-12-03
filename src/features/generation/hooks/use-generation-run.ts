@@ -4,9 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { toApiError } from '@/lib/api-error';
 
-import { driveRun } from '../lib/drive-run';
+import { driveRun, isTerminal } from '../lib/drive-run';
 import { generationService } from '../services/generation.service';
 import type { GenerationInput, RunProgress } from '../types';
+import { useRunStream } from './use-run-stream';
 
 export type GenerationPhase = 'idle' | 'creating' | 'running' | 'ready' | 'failed';
 
@@ -23,6 +24,7 @@ export function useGenerationRun(): UseGenerationRun {
     const [phase, setPhase] = useState<GenerationPhase>('idle');
     const [progress, setProgress] = useState<RunProgress | null>(null);
     const [errorCode, setErrorCode] = useState<string | null>(null);
+    const [runId, setRunId] = useState<string | null>(null);
     const abortRef = useRef<AbortController | null>(null);
 
     useEffect(() => () => abortRef.current?.abort(), []);
@@ -30,10 +32,27 @@ export function useGenerationRun(): UseGenerationRun {
     const reset = useCallback(() => {
         abortRef.current?.abort();
         abortRef.current = null;
+        setRunId(null);
         setPhase('idle');
         setProgress(null);
         setErrorCode(null);
     }, []);
+
+    /**
+     * A streamed frame is the same document the polling calls return, only sooner.
+     * Once the run is terminal a later, older frame never undoes that: the execute
+     * response that finished the run stays the truth.
+     */
+    const onFrame = useCallback((frame: RunProgress) => {
+        if (abortRef.current?.signal.aborted) return;
+        setProgress((previous) => {
+            if (previous && isTerminal(previous.status) && !isTerminal(frame.status)) return previous;
+            return frame;
+        });
+        if (isTerminal(frame.status)) setPhase(frame.status === 'ready' ? 'ready' : 'failed');
+    }, []);
+
+    useRunStream(runId, onFrame, phase === 'creating' || phase === 'running');
 
     const start = useCallback(async (input: GenerationInput) => {
         abortRef.current?.abort();
@@ -45,6 +64,7 @@ export function useGenerationRun(): UseGenerationRun {
         try {
             const created = await generationService.create(input);
             if (controller.signal.aborted) return;
+            setRunId(created.id);
             setPhase('running');
             const last = await driveRun(created, {
                 execute: generationService.execute,
