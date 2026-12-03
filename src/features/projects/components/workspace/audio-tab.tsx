@@ -12,7 +12,7 @@ import { useProjectAudio } from '@/features/audio/hooks/use-audio';
 import { audioLayerOf, type AudioAssetType } from '@/features/audio/types';
 import { useProjectVideo } from '@/features/advertisements/hooks/use-advertisements';
 import { useProjectScripts } from '@/features/scripts/hooks/use-scripts';
-import { validateVoiceoverSegments, type SceneVoiceStatus } from '../../lib/voiceover-status';
+import { validateVoiceoverSegments, type SceneVoiceRow, type SceneVoiceStatus } from '../../lib/voiceover-status';
 import { toApiError } from '@/lib/api-error';
 
 import type { ProjectRole } from '../../types';
@@ -75,7 +75,40 @@ export function AudioTab({ projectId, role }: { projectId: string; role: Project
         .map((section) => section.narration || section.content);
     const voiceover = detail?.advertisement.voiceover;
     const activeScriptId = detail?.script?.id ?? script?.id;
-    const rows = validateVoiceoverSegments(narration, voiceover, activeScriptId);
+    // Generation-flow ads store narration as a project audio layer plus
+    // per-scene probe timings on the advertisement, with no VoiceoverRecord.
+    // Prefer a completed, current narration layer so an older failed row never
+    // hides a playable track.
+    const narrationTrack = layers
+        .filter(
+            (row) =>
+                !row.isDeleted &&
+                audioLayerOf(row) === 'narration' &&
+                row.status === 'completed' &&
+                Boolean(row.fileUrl)
+        )
+        .sort(
+            (a, b) =>
+                Number(b.isCurrent) - Number(a.isCurrent) ||
+                new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )[0];
+    const analysisSegments = (detail?.advertisement.audioAnalysis?.segments ?? [])
+        .slice()
+        .sort((a, b) => a.startSec - b.startSec);
+    const generationFlow = !voiceover && analysisSegments.length > 0;
+    const rows: SceneVoiceRow[] = generationFlow
+        ? narration.map((text, index) => {
+              const segment = analysisSegments[index];
+              return {
+                  index,
+                  text,
+                  status: narrationTrack ? 'ready' : 'missing',
+                  durationSec: segment
+                      ? Math.max(1, Math.round(segment.endSec - segment.startSec))
+                      : undefined,
+              };
+          })
+        : validateVoiceoverSegments(narration, voiceover, activeScriptId);
     const staleScript = Boolean(
         voiceover && activeScriptId && voiceover.scriptId && voiceover.scriptId !== activeScriptId
     );
@@ -109,6 +142,7 @@ export function AudioTab({ projectId, role }: { projectId: string; role: Project
             {detail ? (
                 <VoicePanel
                     detail={detail}
+                    playbackUrl={narrationTrack?.fileUrl}
                     canEdit={canEdit}
                     compact
                     canGenerateMissing={canGenerateMissing}
@@ -133,6 +167,19 @@ export function AudioTab({ projectId, role }: { projectId: string; role: Project
                 <p role="status" className="text-sm text-muted-foreground">
                     {t('audio.staleScript')}
                 </p>
+            ) : null}
+
+            {generationFlow && narrationTrack?.fileUrl ? (
+                <div className="space-y-1.5">
+                    <span className="text-xs font-medium">{tm('audio.narration')}</span>
+                    <audio
+                        controls
+                        preload="none"
+                        src={narrationTrack.fileUrl}
+                        className="w-full sm:w-96"
+                        aria-label={t('audio.fullTrackAria')}
+                    />
+                </div>
             ) : null}
 
             {rows.length ? (

@@ -176,6 +176,20 @@ describe('capability-driven voice panel', () => {
         });
     });
 
+    it('falls back to the generation-flow narration track for playback', async () => {
+        mocks.options.mockImplementation(disabledOptions);
+        render(
+            <NextIntlClientProvider locale="en" messages={{ advertisements: enAdvertisements }}>
+                <VoicePanel detail={detailFixture()} playbackUrl="https://res.cloudinary.com/demo/gen-narration.wav" canEdit />
+            </NextIntlClientProvider>
+        );
+
+        expect(await screen.findByLabelText('Narration playback')).toHaveAttribute(
+            'src',
+            'https://res.cloudinary.com/demo/gen-narration.wav'
+        );
+    });
+
     it('plays the durable narration and retries only failed segments', async () => {
         mocks.options.mockImplementation(enabledOptions);
         renderPanel(partialVoiceover, true);
