@@ -83,6 +83,13 @@ describe('TrendsContent (P03)', () => {
         expect(screen.queryByText(/24h/)).toBeNull();
     });
 
+    it('names the YouTube provider in plain language when the chain serves it', () => {
+        mocks.feed.data = measuredFeed({ provider: 'youtube-trending' });
+        renderUi();
+        expect(screen.getByText(/Measured · YouTube/)).toBeTruthy();
+        expect(screen.queryByText(/youtube-trending/)).toBeNull();
+    });
+
     it('shows a stale snapshot banner, not a live claim', () => {
         mocks.feed.data = measuredFeed({ freshness: 'stale', providerStatus: 'stale' });
         renderUi();
