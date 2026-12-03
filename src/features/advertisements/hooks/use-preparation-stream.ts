@@ -47,6 +47,12 @@ export function usePreparationStream(projectId: string | undefined, enabled: boo
             void queryClient.invalidateQueries({ queryKey: audioKeys.list(projectId) });
             void queryClient.invalidateQueries({ queryKey: seoKeys.project(projectId) });
             void queryClient.invalidateQueries({ queryKey: mediaKeys.list(projectId) });
+            // The workspace's preview reads the project's video/composition, and the ads
+            // lists feed the dashboard. The socket path already refreshes both; a stream
+            // that only refreshed the assets left the preview showing the old cut until a
+            // reload. Same keys on both paths, so preparation finishing always lands.
+            void queryClient.invalidateQueries({ queryKey: advertisementKeys.projectVideo(projectId) });
+            void queryClient.invalidateQueries({ queryKey: advertisementKeys.lists() });
         };
 
         const onProgress = (event: Event) => apply(event as MessageEvent<string>);

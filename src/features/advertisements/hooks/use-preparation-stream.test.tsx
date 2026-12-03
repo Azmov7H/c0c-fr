@@ -81,6 +81,17 @@ describe('usePreparationStream', () => {
         expect(invalidate).toHaveBeenCalledWith({ queryKey: mediaKeys.list('p1') });
     });
 
+    it('refreshes the preview and the ads lists the same way the socket path does', () => {
+        const queryClient = new QueryClient();
+        const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+        renderHook(() => usePreparationStream('p1', true), { wrapper: wrapper(queryClient) });
+
+        act(() => FakeEventSource.instances[0]!.emit('progress', frame));
+
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: advertisementKeys.projectVideo('p1') });
+        expect(invalidate).toHaveBeenCalledWith({ queryKey: advertisementKeys.lists() });
+    });
+
     it('closes the stream on the terminal frame', () => {
         const queryClient = new QueryClient();
         renderHook(() => usePreparationStream('p1', true), { wrapper: wrapper(queryClient) });
