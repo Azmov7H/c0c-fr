@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useProjectThumbnails, useCreateThumbnail } from '../hooks/use-thumbnails';
+import { useProjectThumbnails, useGenerateThumbnail } from '../hooks/use-thumbnails';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
@@ -62,7 +62,10 @@ export const ThumbnailGenerator = ({ projectId }: ThumbnailGeneratorProps) => {
     const [photo, setPhoto] = useState<UnsplashPhoto | null>(null);
 
     const { data: thumbnails, isLoading } = useProjectThumbnails(projectId);
-    const { mutate: generateThumbnail, isPending: isGenerating } = useCreateThumbnail();
+    // The billable /generate endpoint: it produces the concept and stores a
+    // completed row. The plain create endpoint only stores a draft row whose
+    // status stays 'pending' forever — that is the stuck "pending" thumbnail.
+    const { mutate: generateThumbnail, isPending: isGenerating } = useGenerateThumbnail();
 
     const handleGenerate = () => {
         if (!prompt.trim()) return;
