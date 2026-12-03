@@ -2,13 +2,12 @@
 
 import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { AlertTriangle, Check, Clapperboard, Info, Loader2, RotateCcw, X } from 'lucide-react';
+import { AlertTriangle, Clapperboard, Info, Loader2, RotateCcw } from 'lucide-react';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 
 import { useGenerationRun } from '../hooks/use-generation-run';
@@ -18,10 +17,8 @@ import {
     languageLabel,
     creationErrorExplanation,
     platformLabel,
-    runStatusLabel,
     stepErrorDescription,
     stepLabel,
-    stepStatusLabel,
     styleLabel,
 } from '../lib/labels';
 import {
@@ -38,6 +35,7 @@ import {
 } from '../types';
 import { validateVoiceFile, type VoiceFileProblem } from '../lib/voice-file';
 import { FinalizeVideo } from './finalize-video';
+import { LiveRunView } from './live-run-view';
 
 const DEFAULT_DURATION = 30;
 
@@ -306,76 +304,33 @@ export function GenerationWorkflow() {
                 </div>
             </form>
 
-            {run.phase !== 'idle' ? (
-                <section className="space-y-4 rounded-xl border border-border/60 bg-card/50 p-4">
-                    <div className="flex items-center justify-between gap-3">
-                        <h2 className="text-sm font-medium">
-                            {run.phase === 'failed' ? t('progress.titleFailed') : t('progress.title')}
-                        </h2>
-                        {run.progress ? (
-                            <span className="text-xs text-muted-foreground">
-                                {runStatusLabel(t, run.progress.status)}
-                            </span>
+            {run.phase !== 'idle' ? <LiveRunView progress={run.progress} phase={run.phase} /> : null}
+
+            {run.phase === 'failed' ? (
+                // One explanation, not two: a step that refused something (an
+                // unverified dialect, a provider that is off) says what happened
+                // in the reader's language, and the backend's own code stays
+                // underneath as the technical reference.
+                <Alert variant="destructive">
+                    <AlertTriangle className="size-4" aria-hidden="true" />
+                    <AlertTitle>
+                        {failedStep ? stepLabel(t, failedStep.step) : t('progress.titleFailed')}
+                    </AlertTitle>
+                    <AlertDescription className="space-y-2">
+                        {/* The title carries the red; a full sentence of body copy
+                            stays in the reader's text color so it is read, not shouted. */}
+                        <p className="text-foreground">
+                            {failure?.explanation ??
+                                creationErrorExplanation(t, run.errorCode, startedWith ?? { platform, language }) ??
+                                (run.errorCode ? t('errors.startFailed') : t('errors.runFailed'))}
+                        </p>
+                        {failure ? (
+                            <p className="font-mono text-xs text-muted-foreground" dir="ltr">
+                                {failure.code}
+                            </p>
                         ) : null}
-                    </div>
-
-                    <Progress value={run.progress?.progress ?? 0} aria-label={t('progress.title')} />
-                    <span className="text-xs text-muted-foreground" aria-live="polite">
-                        {t('progress.percent', { value: run.progress?.progress ?? 0 })}
-                    </span>
-
-                    <ol className="space-y-2">
-                        {steps.map((entry) => (
-                            <li key={entry.step} className="flex items-center gap-2 text-sm">
-                                {entry.status === 'done' ? (
-                                    <Check className="size-4 text-success" aria-hidden="true" />
-                                ) : entry.status === 'failed' ? (
-                                    <X className="size-4 text-destructive" aria-hidden="true" />
-                                ) : entry.status === 'running' ? (
-                                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                                ) : (
-                                    <span
-                                        className="size-4 rounded-full border border-border"
-                                        aria-hidden="true"
-                                    />
-                                )}
-                                <span className={cn(entry.status === 'pending' && 'text-muted-foreground')}>
-                                    {stepLabel(t, entry.step)}
-                                </span>
-                                <span className="text-xs text-muted-foreground">
-                                    {stepStatusLabel(t, entry.status)}
-                                </span>
-                            </li>
-                        ))}
-                    </ol>
-
-                    {run.phase === 'failed' ? (
-                        // One explanation, not two: a step that refused something (an
-                        // unverified dialect, a provider that is off) says what happened
-                        // in the reader's language, and the backend's own code stays
-                        // underneath as the technical reference.
-                        <Alert variant="destructive">
-                            <AlertTriangle className="size-4" aria-hidden="true" />
-                            <AlertTitle>
-                                {failedStep ? stepLabel(t, failedStep.step) : t('progress.titleFailed')}
-                            </AlertTitle>
-                            <AlertDescription className="space-y-2">
-                                {/* The title carries the red; a full sentence of body copy
-                                    stays in the reader's text color so it is read, not shouted. */}
-                                <p className="text-foreground">
-                                    {failure?.explanation ??
-                                        creationErrorExplanation(t, run.errorCode, startedWith ?? { platform, language }) ??
-                                        (run.errorCode ? t('errors.startFailed') : t('errors.runFailed'))}
-                                </p>
-                                {failure ? (
-                                    <p className="font-mono text-xs text-muted-foreground" dir="ltr">
-                                        {failure.code}
-                                    </p>
-                                ) : null}
-                            </AlertDescription>
-                        </Alert>
-                    ) : null}
-                </section>
+                    </AlertDescription>
+                </Alert>
             ) : null}
 
             {run.phase === 'ready' && run.progress ? <FinalizeVideo runId={run.progress.id} voiceFile={voiceMode === 'upload' ? voiceFile : null} /> : null}

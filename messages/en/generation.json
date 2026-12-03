@@ -118,5 +118,14 @@
       "duration": "The audio is longer than 15 minutes.",
       "unreadable": "This file could not be read as audio."
     }
+  },
+  "live": {
+    "scriptTitle": "The script as it is written",
+    "imagesTitle": "Scene images",
+    "waiting": "Waiting for the first words…",
+    "writing": "Writing the script…",
+    "imagesWaiting": "No images picked yet",
+    "imagesPicking": "Picking a photo for each scene…",
+    "sceneAlt": "Scene {index}"
   }
 }
