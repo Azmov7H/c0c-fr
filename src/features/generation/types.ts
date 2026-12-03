@@ -94,6 +94,8 @@ export interface LiveImage {
 /** What the run has produced so far, while it is still working. */
 export interface RunLive {
     script?: LiveScriptSection[];
+    /** The narration written so far, while the writer call is still streaming. */
+    scriptText?: string;
     images?: LiveImage[];
 }
 

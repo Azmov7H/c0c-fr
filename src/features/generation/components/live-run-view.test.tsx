@@ -55,6 +55,12 @@ describe('LiveRunView', () => {
         expect(screen.getByAltText('فنجان قهوة')).toHaveAttribute('src', 'https://img/1.jpg');
     });
 
+    it('shows the narration arriving before the first section is complete', () => {
+        renderView(base({ live: { scriptText: 'هل تعرف أن القهوة' } }));
+        expect(screen.getByText('هل تعرف أن القهوة')).toBeInTheDocument();
+        expect(screen.queryByText(arGeneration.live.writing)).not.toBeInTheDocument();
+    });
+
     it('says the script is being written while that step runs and nothing has landed yet', () => {
         renderView(base());
         expect(screen.getByText(arGeneration.live.writing)).toBeInTheDocument();

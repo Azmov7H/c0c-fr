@@ -21,6 +21,7 @@ export function LiveRunView({ progress, phase }: { progress: RunProgress | null;
     const steps: RunStepView[] =
         progress?.steps ?? GENERATION_STEPS.map((step) => ({ step, status: 'pending' }));
     const script = progress?.live?.script ?? [];
+    const scriptText = progress?.live?.scriptText ?? '';
     const images = progress?.live?.images ?? [];
     const working = phase === 'creating' || phase === 'running';
     const scriptRunning = steps.some((entry) => entry.step === 'script' && entry.status === 'running');
@@ -69,7 +70,17 @@ export function LiveRunView({ progress, phase }: { progress: RunProgress | null;
                             <PenLine className="size-3.5" aria-hidden="true" />
                             {t('live.scriptTitle')}
                         </h3>
-                        {script.length ? (
+                        {!script.length && scriptText ? (
+                            <p className="text-sm leading-relaxed" aria-live="polite">
+                                {scriptText}
+                                {working ? (
+                                    <span
+                                        className="ms-0.5 inline-block h-4 w-px animate-pulse bg-foreground align-middle"
+                                        aria-hidden="true"
+                                    />
+                                ) : null}
+                            </p>
+                        ) : script.length ? (
                             <ol className="space-y-2">
                                 {script.map((section, index) => (
                                     <li key={section.id} className="space-y-0.5">
