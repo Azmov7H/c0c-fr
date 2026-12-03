@@ -120,6 +120,7 @@ export function RenderPanel({
     const polled = useRenderJob(id, active?.id);
     const job = polled.data ?? active ?? latest;
 
+    const [captions, setCaptions] = useState(true);
     const start = useStartRender(id);
     const cancel = useCancelRender(id);
     const retry = useRetryRender(id);
@@ -150,6 +151,15 @@ export function RenderPanel({
                             <option value="720p">720p</option>
                             <option value="1080p">1080p</option>
                         </select>
+                    </label>
+                    <label className="flex items-center gap-2 text-xs font-medium">
+                        <input
+                            type="checkbox"
+                            checked={captions}
+                            onChange={(event) => setCaptions(event.target.checked)}
+                            disabled={Boolean(activeJob) || start.isPending}
+                        />
+                        {t('render.captions')}
                     </label>
                 </div>
             </CardHeader>
@@ -183,7 +193,7 @@ export function RenderPanel({
                         pendingLabel={t('render.starting')}
                         pending={start.isPending}
                         disabled={!canEdit || !hasComposition}
-                        onConfirm={() => start.mutate(resolution)}
+                        onConfirm={() => start.mutate({ resolution, captions })}
                     />
                 ) : null}
 

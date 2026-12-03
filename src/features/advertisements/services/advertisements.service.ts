@@ -253,11 +253,12 @@ export const advertisementsService = {
 
     startRender: async (
         id: string,
-        resolution: '720p' | '1080p' = '720p'
+        resolution: '720p' | '1080p' = '720p',
+        captions = true
     ): Promise<RenderStartResult> => {
         const response = await apiClient.post<ApiEnvelope<RenderStartResult>>(
             `/advertisements/${id}/render`,
-            { resolution, aspectRatio: '16:9' },
+            { resolution, aspectRatio: '16:9', ...(captions ? {} : { captions: false }) },
             { headers: { 'Idempotency-Key': idempotencyKey('ads-render') } }
         );
         return unwrap(response.data, null as unknown as RenderStartResult);
