@@ -56,7 +56,7 @@ export function readProjectDraft(storage: Storage): ProjectDraft | null {
         const format = parsed.values?.contentFormat;
         if (format === 'long' || format === 'short') values.contentFormat = format;
         const duration = parsed.values?.durationSeconds;
-        if (typeof duration === 'number' && Number.isInteger(duration) && duration >= 15 && duration <= 10800) {
+        if (typeof duration === 'number' && Number.isInteger(duration) && duration >= 15 && duration <= 3600) {
             values.durationSeconds = duration;
         }
 

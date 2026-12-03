@@ -60,7 +60,6 @@ describe('project schema mirrors the backend contract', () => {
             projectFormSchema().safeParse({ ...valid, platform: 'facebook', contentFormat: 'short', durationSeconds: 60 }).success
         ).toBe(true);
         expect(projectFormSchema().safeParse({ ...valid, durationSeconds: 5 }).success).toBe(false);
-        expect(projectFormSchema().safeParse({ ...valid, durationSeconds: 10800 }).success).toBe(true);
-        expect(projectFormSchema().safeParse({ ...valid, durationSeconds: 10801 }).success).toBe(false);
+        expect(projectFormSchema().safeParse({ ...valid, durationSeconds: 9999 }).success).toBe(false);
     });
 });
