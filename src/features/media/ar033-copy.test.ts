@@ -234,6 +234,9 @@ const MEDIA_ADDITIONS = {
         uploadFailed: 'The upload failed. Try again.',
         uploadTooLarge: 'The image is larger than {mb} MB.',
         uploadsDisabled: 'Uploads are disabled until a storage provider is connected.',
+        loadErrorTitle: 'Could not load media',
+        loadErrorFallback: 'Try again in a moment.',
+        retry: 'Retry',
         searchPlaceholder: 'Search assets...',
         tabs: {
             all: 'All',
