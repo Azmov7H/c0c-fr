@@ -94,6 +94,45 @@
     }
   },
   "pages": {
+    "actions": {
+      "reasonLabel": "Reason",
+      "reasonTooShort": "Write at least 10 characters.",
+      "failed": "The action failed. Try again.",
+      "quotaReset": {
+        "button": "Reset",
+        "title": "Reset {feature} for {user}",
+        "description": "Sets used back to 0 for {month}. Current: {used} of {limit}.",
+        "consequence": "The user can use the full plan allowance again this period. This is audited.",
+        "confirm": "Reset usage",
+        "success": "Usage reset"
+      },
+      "quotaAdjust": {
+        "button": "Adjust",
+        "title": "Adjust {feature} for {user}",
+        "description": "Current usage for {month}: {used} of {limit}.",
+        "unitsLabel": "Units to give back (negative adds usage)",
+        "unitsInvalid": "Enter a whole number from -1000 to 1000, not 0.",
+        "consequence": "Usage cannot go below 0, and the plan limit itself does not change. This is audited.",
+        "confirm": "Adjust usage",
+        "success": "Usage adjusted"
+      },
+      "renderRetry": {
+        "button": "Retry",
+        "title": "Retry render for {user}",
+        "description": "Starts a new render for this failed job. It does not use the user's quota.",
+        "consequence": "Only failed renders can be retried. This is audited.",
+        "confirm": "Retry render",
+        "success": "Render retried"
+      },
+      "renderCancel": {
+        "button": "Cancel",
+        "title": "Cancel render for {user}",
+        "description": "Stops this render. Current status: {status}.",
+        "consequence": "The render stops and the unit returns to the user. This is audited.",
+        "confirm": "Cancel render",
+        "success": "Render cancelled"
+      }
+    },
     "forbidden": {
       "title": "Forbidden",
       "message": "You don't have access to the admin panel — the backend denies this route to non-admins.",

@@ -1,11 +1,14 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { formatLocaleTag } from '@/lib/format';
 import { useUrlLocale } from '@/i18n/locale';
 import { Button } from '@/components/ui/button';
+import { PermissionGate } from '@/features/admin/components/permission-gate';
+import { QuotaAdjustDialog, QuotaResetDialog } from '@/features/admin/components/quota-action-dialogs';
 import { StatusBadge } from '@/features/admin/components/status-badge';
 import type { AdminPageMeta, AdminQuotaRow } from '@/features/admin/services/quotas.admin.service';
 
@@ -21,6 +24,7 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
     const locale = useUrlLocale();
     const router = useRouter();
     const searchParams = useSearchParams();
+    const [action, setAction] = useState<{ kind: 'reset' | 'adjust'; row: AdminQuotaRow } | null>(null);
 
     const formatDate = (iso: string): string =>
         new Intl.DateTimeFormat(formatLocaleTag(locale), { year: 'numeric', month: 'short', day: 'numeric' }).format(
@@ -53,12 +57,13 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
                                 {columnLabels[key]}
                             </th>
                         ))}
+                        <th className="py-2" />
                     </tr>
                 </thead>
                 <tbody>
                     {rows.length === 0 ? (
                         <tr>
-                            <td colSpan={7} className="py-8 text-center text-muted-foreground">
+                            <td colSpan={8} className="py-8 text-center text-muted-foreground">
                                 {t('pages.quotas.list.empty')}
                             </td>
                         </tr>
@@ -94,7 +99,19 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
                                         </div>
                                     </td>
                                     <td className="py-2 pe-3 tabular-nums">{row.remaining}</td>
-                                    <td className="py-2">{formatDate(row.resetAt)}</td>
+                                    <td className="py-2 pe-3">{formatDate(row.resetAt)}</td>
+                                    <td className="py-2">
+                                        <PermissionGate permission="quotas.write">
+                                            <div className="flex gap-1">
+                                                <Button size="sm" variant="outline" onClick={() => setAction({ kind: 'reset', row })}>
+                                                    {t('pages.actions.quotaReset.button')}
+                                                </Button>
+                                                <Button size="sm" variant="outline" onClick={() => setAction({ kind: 'adjust', row })}>
+                                                    {t('pages.actions.quotaAdjust.button')}
+                                                </Button>
+                                            </div>
+                                        </PermissionGate>
+                                    </td>
                                 </tr>
                             );
                         })
@@ -111,6 +128,12 @@ export function QuotasTable({ rows, meta }: { rows: AdminQuotaRow[]; meta: Admin
                         {t('pages.quotas.list.next')}
                     </Button>
                 </div>
+            ) : null}
+            {action?.kind === 'reset' ? (
+                <QuotaResetDialog open onClose={() => setAction(null)} row={action.row} />
+            ) : null}
+            {action?.kind === 'adjust' ? (
+                <QuotaAdjustDialog open onClose={() => setAction(null)} row={action.row} />
             ) : null}
         </section>
     );

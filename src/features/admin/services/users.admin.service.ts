@@ -56,18 +56,19 @@ export interface UsersPage {
     meta: UsersPageMeta;
 }
 
-async function adminApiRequest<T>(
+export async function adminApiRequest<T>(
     path: string,
     init: RequestInit = {},
     stepUpToken?: string | null,
 ): Promise<T> {
     const response = await fetch(`/api/v1${path}`, {
         credentials: 'same-origin',
+        ...init,
         headers: {
             'Content-Type': 'application/json',
             ...(stepUpToken ? { 'X-Admin-Step-Up': stepUpToken } : {}),
+            ...(init.headers as Record<string, string> | undefined),
         },
-        ...init,
     });
     const body = (await response.json().catch(() => null)) as
         | { data: T; error?: { code: string; message: string } }

@@ -1,12 +1,16 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { formatLocaleTag } from '@/lib/format';
 import { useUrlLocale } from '@/i18n/locale';
 import { Button } from '@/components/ui/button';
+import { PermissionGate } from '@/features/admin/components/permission-gate';
+import { RenderCancelDialog, RenderRetryDialog } from '@/features/admin/components/render-action-dialogs';
 import { StatusBadge } from '@/features/admin/components/status-badge';
+import { isCancellableRender } from '@/features/admin/services/admin-actions.service';
 import type { AdminRenderRow } from '@/features/admin/services/renders.admin.service';
 import type { AdminPageMeta } from '@/features/admin/services/quotas.admin.service';
 
@@ -21,6 +25,7 @@ export function RendersTable({ rows, meta }: { rows: AdminRenderRow[]; meta: Adm
     const locale = useUrlLocale();
     const router = useRouter();
     const searchParams = useSearchParams();
+    const [action, setAction] = useState<{ kind: 'retry' | 'cancel'; row: AdminRenderRow } | null>(null);
 
     const formatDate = (iso: string): string =>
         new Intl.DateTimeFormat(formatLocaleTag(locale), {
@@ -57,12 +62,13 @@ export function RendersTable({ rows, meta }: { rows: AdminRenderRow[]; meta: Adm
                                 {columnLabels[key]}
                             </th>
                         ))}
+                        <th className="py-2" />
                     </tr>
                 </thead>
                 <tbody>
                     {rows.length === 0 ? (
                         <tr>
-                            <td colSpan={7} className="py-8 text-center text-muted-foreground">
+                            <td colSpan={8} className="py-8 text-center text-muted-foreground">
                                 {t('pages.renders.list.empty')}
                             </td>
                         </tr>
@@ -104,7 +110,21 @@ export function RendersTable({ rows, meta }: { rows: AdminRenderRow[]; meta: Adm
                                           ? t('pages.renders.list.quotaHeld')
                                           : null}
                                 </td>
-                                <td className="py-2">{formatDate(row.createdAt)}</td>
+                                <td className="py-2 pe-3">{formatDate(row.createdAt)}</td>
+                                <td className="py-2">
+                                    <PermissionGate permission="renders.write">
+                                        {row.status === 'failed' ? (
+                                            <Button size="sm" variant="outline" onClick={() => setAction({ kind: 'retry', row })}>
+                                                {t('pages.actions.renderRetry.button')}
+                                            </Button>
+                                        ) : null}
+                                        {isCancellableRender(row.status) ? (
+                                            <Button size="sm" variant="outline" onClick={() => setAction({ kind: 'cancel', row })}>
+                                                {t('pages.actions.renderCancel.button')}
+                                            </Button>
+                                        ) : null}
+                                    </PermissionGate>
+                                </td>
                             </tr>
                         ))
                     )}
@@ -120,6 +140,12 @@ export function RendersTable({ rows, meta }: { rows: AdminRenderRow[]; meta: Adm
                         {t('pages.renders.list.next')}
                     </Button>
                 </div>
+            ) : null}
+            {action?.kind === 'retry' ? (
+                <RenderRetryDialog open onClose={() => setAction(null)} row={action.row} />
+            ) : null}
+            {action?.kind === 'cancel' ? (
+                <RenderCancelDialog open onClose={() => setAction(null)} row={action.row} />
             ) : null}
         </section>
     );
