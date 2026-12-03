@@ -223,7 +223,7 @@ const FLOOR: Catalog = {
       formatLabel: 'Content format',
       durationLabel: 'Target duration (seconds, optional)',
       durationPlaceholder: 'e.g. 60',
-      durationHint: '15 to 3600 seconds. Scripts target this budget.',
+      durationHint: '15 to 600 seconds. Scripts target this budget.',
       unavailableNote: 'Language, voice, and dialect options are not available until the text-to-speech provider is verified. They will appear here when available.'
     },
     review: {

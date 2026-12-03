@@ -41,7 +41,7 @@ export function projectFormSchema(messages: ProjectFormMessages = EN_PROJECT_FOR
         platform: z.enum(PROJECT_PLATFORMS),
         tone: z.enum(PROJECT_TONES),
         contentFormat: z.enum(['long', 'short']).optional(),
-        durationSeconds: z.number().int().min(15).max(3600).optional(),
+        durationSeconds: z.number().int().min(15).max(600).optional(),
     });
 }
 
