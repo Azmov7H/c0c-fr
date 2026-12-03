@@ -11,6 +11,7 @@
     "items.subscriptions",
     "items.credits",
     "items.quotas",
+    "items.renders",
     "items.payments",
     "items.aiOperations",
     "items.aiProviders",
@@ -63,6 +64,7 @@
     "subscriptions": "Subscriptions",
     "quotas": "Quotas",
     "credits": "Credits",
+    "renders": "Renders",
     "payments": "Payments",
     "aiOperations": "AI Operations",
     "aiProviders": "AI Providers",
@@ -146,6 +148,44 @@
       "list": {
         "empty": "No quota counters match your filters",
         "exhausted": "Exhausted",
+        "page": "Page {page} of {total}",
+        "previous": "Previous",
+        "next": "Next"
+      }
+    },
+    "renders": {
+      "title": "Renders",
+      "description": "Render jobs and why they failed. Read only.",
+      "filters": {
+        "search": "Search by email or user id",
+        "errorCode": "Failure code",
+        "status": "Status",
+        "allStatuses": "All statuses",
+        "apply": "Apply"
+      },
+      "stats": {
+        "title": "Last 24 hours",
+        "total": "Total",
+        "failuresTitle": "Why renders failed",
+        "noFailures": "No failed renders in this window",
+        "retryable": "Retryable",
+        "notRetryable": "Not retryable",
+        "count": "{count} jobs"
+      },
+      "columns": {
+        "user": "User",
+        "status": "Status",
+        "progress": "Progress",
+        "attempt": "Attempt",
+        "failure": "Failure",
+        "quota": "Quota",
+        "created": "Created"
+      },
+      "list": {
+        "empty": "No render jobs match your filters",
+        "attempt": "{attempt} of {max}",
+        "quotaHeld": "Held",
+        "quotaReturned": "Returned",
         "page": "Page {page} of {total}",
         "previous": "Previous",
         "next": "Next"
