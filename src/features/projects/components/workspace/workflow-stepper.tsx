@@ -85,8 +85,8 @@ export function WorkflowStepper({ projectId }: { projectId: string }) {
     const firstBlocked = stages.find((s) => s.blockedReason && !s.complete);
 
     return (
-        <nav aria-label={t('workflow.aria')}>
-            <ol className="flex items-center gap-1.5 overflow-x-auto py-1">
+        <nav aria-label={t('workflow.aria')} className="min-w-0 max-w-full">
+            <ol className="flex w-full max-w-full items-center gap-1 overflow-x-auto py-1">
                 {stages.map((stage, index) => {
                     const isCurrent = stage.id === currentStageId;
                     const isNext = stage.id === nextId;
@@ -107,7 +107,7 @@ export function WorkflowStepper({ projectId }: { projectId: string }) {
                                     state: workflowStateLabel(t, state),
                                 })}
                                 className={cn(
-                                    'flex min-h-9 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors',
+                                    'flex min-h-9 shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-xs transition-colors',
                                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                     isCurrent
                                         ? 'border-primary/60 bg-primary/5'
