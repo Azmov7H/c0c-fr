@@ -1,5 +1,6 @@
 import { serverGet } from '@/lib/server-api';
 import { UserDetailPage } from '@/features/admin/components/user-detail-page';
+import type { AdminQuotaRow } from '@/features/admin/services/quotas.admin.service';
 import type { AdminUserDetailDto } from '@/features/admin/services/users.admin.service';
 
 /**
@@ -9,5 +10,12 @@ import type { AdminUserDetailDto } from '@/features/admin/services/users.admin.s
 export default async function UserDetailRoute({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
     const user = await serverGet<AdminUserDetailDto>(`/admin/users/${id}`);
-    return <UserDetailPage user={user} />;
+    // Usage counters need `quotas.read`; without it the backend answers 403 and the section is hidden.
+    let usage: AdminQuotaRow[] | null = null;
+    try {
+        usage = (await serverGet<{ counters: AdminQuotaRow[] }>(`/admin/quotas/${id}`)).counters;
+    } catch {
+        usage = null;
+    }
+    return <UserDetailPage user={user} usage={usage} />;
 }
