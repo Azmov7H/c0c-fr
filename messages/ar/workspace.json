@@ -162,7 +162,8 @@
     "noMissing": "لا توجد مقاطع مفقودة لإعادة التوليد",
     "regenerateMissing": "إعادة توليد المقاطع المفقودة",
     "sceneNarrationAria": "تعليق المشهد {n}",
-    "layerRecords": "{title}: {count} سجل(ًا)"
+    "layerRecords": "{title}: {count} سجل(ًا)",
+    "fullTrackAria": "التعليق الصوتي الكامل"
   },
   "assets": {
     "loading": "جارٍ تحميل الأصول",

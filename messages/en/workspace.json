@@ -162,7 +162,8 @@
     "noMissing": "No missing segments to regenerate",
     "regenerateMissing": "Regenerate missing segments",
     "sceneNarrationAria": "Scene {n} narration",
-    "layerRecords": "{title}: {count} record(s)"
+    "layerRecords": "{title}: {count} record(s)",
+    "fullTrackAria": "Full narration"
   },
   "assets": {
     "loading": "Loading assets",

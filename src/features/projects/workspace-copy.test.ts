@@ -212,6 +212,7 @@ const FLOOR = {
         "noMissing": "No missing segments to regenerate",
         "regenerateMissing": "Regenerate missing segments",
         "sceneNarrationAria": "Scene {n} narration",
+        "fullTrackAria": "Full narration",
         "layerRecords": "{title}: {count} record(s)"
     },
     "assets": {

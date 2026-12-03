@@ -31,12 +31,15 @@ const UNAVAILABLE_DIALECTS = ['ar-EG', 'ar-XA', 'en-US'] as const;
 
 export function VoicePanel({
     detail,
+    playbackUrl,
     canEdit,
     compact = false,
     canGenerateMissing = true,
     generateLabel,
 }: {
     detail: AdvertisementDetail;
+    /** Generation-flow narration track: shown for playback when the ad has no attached audio. */
+    playbackUrl?: string;
     canEdit: boolean;
     compact?: boolean;
     /** WP5: false when every stored segment is still valid for the script. */
@@ -240,7 +243,7 @@ export function VoicePanel({
                     </div>
                 )}
 
-                {detail.audio?.fileUrl ? (
+                {detail.audio?.fileUrl ?? playbackUrl ? (
                     <div className="space-y-1.5">
                         <span className="text-xs font-medium">{t('voice.playback')}</span>
                         <audio
@@ -248,7 +251,7 @@ export function VoicePanel({
                             controls
                             dir="ltr"
                             preload="none"
-                            src={detail.audio.fileUrl}
+                            src={detail.audio?.fileUrl ?? playbackUrl}
                             className="w-full"
                         />
                     </div>
