@@ -76,7 +76,7 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
                 narration: z.string().max(5000).optional(),
                 visualDirection: z.string().max(2000).optional(),
                 transition: z.enum(SCENE_TRANSITIONS).optional(),
-                durationSeconds: z.number().int().min(0).max(600).optional(),
+                durationSeconds: z.number().int().min(0).max(3600).optional(),
                 assetIds: z.array(z.string()).max(20).optional(),
             }),
         []
@@ -256,7 +256,7 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
                                             type="number"
                                             inputMode="numeric"
                                             min={0}
-                                            max={600}
+                                            max={3600}
                                             value={field.durationSeconds ?? 0}
                                             onChange={(e) => form.setValue(`sections.${index}.durationSeconds`, Number(e.target.value), { shouldDirty: true })}
                                             className="h-11 text-base"
