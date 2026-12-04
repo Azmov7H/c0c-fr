@@ -2,9 +2,10 @@ import { NextIntlClientProvider } from 'next-intl';
 
 import { AppProviders } from '@/components/app-providers';
 import { getLocale, getMessages } from '@/i18n/server';
-import { serverGet } from '@/lib/server-api';
+import { ServerApiError, serverGet } from '@/lib/server-api';
 import { isAdminRole } from '@/features/admin/lib/permissions';
 import { AdminForbiddenPage } from '@/features/admin/components/admin-forbidden-page';
+import { AdminLoadErrorPage } from '@/features/admin/components/admin-load-error-page';
 import { AdminMeProvider } from '@/features/admin/components/admin-me-provider';
 import { AdminShell } from '@/features/admin/components/admin-shell';
 import { StepUpProvider } from '@/features/admin/lib/step-up-context';
@@ -20,11 +21,16 @@ import type { AdminMe } from '@/features/admin/types';
  */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
     let me: AdminMe | undefined;
+    let loadFailed = false;
     try {
         me = await serverGet<AdminMe>('/admin/me');
-    } catch {
-        // Not an admin / not signed in — the backend is the authority here.
-        me = undefined;
+    } catch (error) {
+        // The backend is the authority on access, but only when it answers. An
+        // explicit 401/403 is its answer ("not for you"); a timeout, a network
+        // failure or a 5xx means we do not know yet, and telling an admin they
+        // are forbidden because the API was slow is wrong. That case is a retry.
+        const status = error instanceof ServerApiError ? error.status : undefined;
+        loadFailed = status !== 401 && status !== 403;
     }
     // The (admin) group sits outside the dashboard and auth layouts, so it has to
     // mount the intl context and the app providers itself. Without them every
@@ -32,6 +38,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     // error boundary.
     const locale = await getLocale();
     const messages = await getMessages();
+    if (loadFailed) {
+        return (
+            <NextIntlClientProvider locale={locale} messages={messages}>
+                <AppProviders>
+                    <AdminLoadErrorPage />
+                </AppProviders>
+            </NextIntlClientProvider>
+        );
+    }
     if (!me || !isAdminRole(me.role)) {
         return (
             <NextIntlClientProvider locale={locale} messages={messages}>
