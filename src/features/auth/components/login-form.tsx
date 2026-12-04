@@ -75,6 +75,10 @@ export function LoginForm() {
         ? t(`login.success.${SUCCESS_MESSAGE_KEYS[successKey as keyof typeof SUCCESS_MESSAGE_KEYS]}`)
         : null;
 
+    // The OAuth callback sends the browser back here with a code, never a token,
+    // so a failed provider sign-in is a message and nothing else.
+    const oauthFailed = searchParams.has('oauthError');
+
     // AUTH-05: a failed login always says the same thing — never a variant
     // that confirms whether an account exists.
     const mappedError = error
@@ -98,6 +102,16 @@ export function LoginForm() {
                 </p>
             }
         >
+            {oauthFailed ? (
+                <div
+                    role="alert"
+                    data-testid="login-oauth-error"
+                    className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+                >
+                    {t('errors.oauthFailed')}
+                </div>
+            ) : null}
+
             {successMessage ? (
                 <div
                     role="status"

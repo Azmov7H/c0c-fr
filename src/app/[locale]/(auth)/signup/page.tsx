@@ -1,3 +1,4 @@
+import { OAuthButtons } from '@/features/auth/components/oauth-buttons';
 import { SignupForm } from '@/features/auth/components/signup-form';
 
 /**
@@ -5,5 +6,10 @@ import { SignupForm } from '@/features/auth/components/signup-form';
  * src/app/(auth)/register/route.ts.
  */
 export default function SignupPage() {
-    return <SignupForm />;
+    return (
+        <div className="space-y-4">
+            <OAuthButtons />
+            <SignupForm />
+        </div>
+    );
 }
