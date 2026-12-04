@@ -82,6 +82,36 @@ describe('BFF /api/auth/session', () => {
         expect(cookies.find((c) => c.name === refreshName)?.value).toBe('refresh-2');
     });
 
+    it('only the API OAuth cookie → adopted, promoted to our cookies, API copy cleared', async () => {
+        backend.install([
+            {
+                status: 200,
+                body: { success: true, data: { accessToken: 'access-9', refreshToken: 'refresh-9' } },
+            },
+            { status: 200, body: ME },
+        ]);
+
+        const res = await GET(
+            makeRequest({
+                method: 'GET',
+                url: 'http://localhost/api/auth/session',
+                // What an OAuth callback leaves behind: the API's cookie, no app cookies.
+                cookies: { refreshToken: 'api-refresh' },
+            })
+        );
+
+        expect(res.status).toBe(200);
+        await expect(res.json()).resolves.toEqual({
+            success: true,
+            data: { authenticated: true, user: ME.data },
+        });
+        const cookies = cookiesOf(res);
+        expect(cookies.find((c) => c.name === sessionName)?.value).toBe('access-9');
+        expect(cookies.find((c) => c.name === refreshName)?.value).toBe('refresh-9');
+        // Otherwise the API's copy signs the visitor back in after a logout.
+        expect(cookies.filter((c) => c.name === 'refreshToken').every((c) => c.value === '')).toBe(true);
+    });
+
     it('refresh fails after an expired access token → cookies cleared, unauthenticated', async () => {
         backend.install([
             { status: 401, body: { success: false, error: { code: 'UNAUTHORIZED' } } }, // me

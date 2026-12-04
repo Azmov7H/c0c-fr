@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SERVER_API_URL } from '@/services/server-api';
-import { SESSION_COOKIE, REFRESH_COOKIE, clearCookieOptions } from '@/lib/auth-cookies';
+import { SESSION_COOKIE, REFRESH_COOKIE, API_REFRESH_COOKIE, API_REFRESH_COOKIE_PATHS, clearCookieOptions } from '@/lib/auth-cookies';
 import { enforceAuthBodyLimit, methodNotAllowed } from '@/lib/route-guards';
 
 const REVOCATION_TIMEOUT_MS = 2000;
@@ -34,5 +34,10 @@ export async function POST(request: NextRequest) {
   const res = NextResponse.json({ success: true });
   res.cookies.set(SESSION_COOKIE, '', clearCookieOptions());
   res.cookies.set(REFRESH_COOKIE, '', clearCookieOptions());
+  // An OAuth sign-in leaves the API's own refresh cookie behind; leaving it
+  // would make the next page load sign the visitor straight back in.
+  for (const path of API_REFRESH_COOKIE_PATHS) {
+    res.cookies.set(API_REFRESH_COOKIE, '', { ...clearCookieOptions(), path });
+  }
   return res;
 }

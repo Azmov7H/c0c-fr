@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SERVER_API_URL } from '@/services/server-api';
-import { SESSION_COOKIE, REFRESH_COOKIE, SESSION_COOKIE_MAX_AGE, authCookieOptions, clearCookieOptions } from '@/lib/auth-cookies';
+import { SESSION_COOKIE, REFRESH_COOKIE, API_REFRESH_COOKIE, API_REFRESH_COOKIE_PATHS, SESSION_COOKIE_MAX_AGE, authCookieOptions, clearCookieOptions } from '@/lib/auth-cookies';
 import { methodNotAllowed } from '@/lib/route-guards';
 
 export function POST() {
@@ -9,7 +9,10 @@ export function POST() {
 
 export async function GET(request: NextRequest) {
   const sessionCookie = request.cookies.get(SESSION_COOKIE);
-  const refreshCookie = request.cookies.get(REFRESH_COOKIE);
+  // A provider sign-in leaves the API's own refresh cookie behind, not ours:
+  // adopt it so the first load after the redirect is a signed-in one.
+  const refreshCookie =
+    request.cookies.get(REFRESH_COOKIE) ?? request.cookies.get(API_REFRESH_COOKIE);
 
   if (!sessionCookie?.value && !refreshCookie?.value) {
     return NextResponse.json({ success: true, data: { authenticated: false } });
@@ -40,6 +43,11 @@ export async function GET(request: NextRequest) {
         res.cookies.set(SESSION_COOKIE, refreshed.token, authCookieOptions({ maxAge: SESSION_COOKIE_MAX_AGE }));
         if (refreshed.refreshToken) {
           res.cookies.set(REFRESH_COOKIE, refreshed.refreshToken, authCookieOptions({ maxAge: SESSION_COOKIE_MAX_AGE }));
+        }
+        // The session now lives in our cookies; the API's copy is dead weight
+        // that would otherwise sign the visitor back in after a logout.
+        for (const path of API_REFRESH_COOKIE_PATHS) {
+          res.cookies.set(API_REFRESH_COOKIE, '', { ...clearCookieOptions(), path });
         }
         return res;
       }
