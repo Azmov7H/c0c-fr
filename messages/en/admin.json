@@ -139,6 +139,11 @@
       "goToDashboard": "Back to your dashboard",
       "mutation403Toast": "You do not have permission for this action"
     },
+    "loadError": {
+      "title": "Couldn't load the admin panel",
+      "message": "The server didn't answer in time. This is usually temporary, so try again.",
+      "retry": "Try again"
+    },
     "overview": {
       "title": "Overview",
       "ranges": {
