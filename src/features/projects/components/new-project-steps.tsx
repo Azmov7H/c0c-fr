@@ -296,7 +296,7 @@ export function StepConfiguration({ form }: StepProps) {
                                 type="number"
                                 inputMode="numeric"
                                 min={15}
-                                max={600}
+                                max={3600}
                                 value={field.value ?? ''}
                                 onChange={(event) => {
                                     const raw = event.target.value;

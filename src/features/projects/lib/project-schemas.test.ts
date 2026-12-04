@@ -61,6 +61,8 @@ describe('project schema mirrors the backend contract', () => {
         ).toBe(true);
         expect(projectFormSchema().safeParse({ ...valid, durationSeconds: 5 }).success).toBe(false);
         expect(projectFormSchema().safeParse({ ...valid, durationSeconds: 600 }).success).toBe(true);
-        expect(projectFormSchema().safeParse({ ...valid, durationSeconds: 601 }).success).toBe(false);
+        // A long-form brief can run up to an hour; the bake API accepts 3600 too.
+        expect(projectFormSchema().safeParse({ ...valid, durationSeconds: 3600 }).success).toBe(true);
+        expect(projectFormSchema().safeParse({ ...valid, durationSeconds: 3601 }).success).toBe(false);
     });
 });
