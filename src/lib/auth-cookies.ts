@@ -14,6 +14,13 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 export const SESSION_COOKIE = IS_PROD ? '__Host-auth_session' : 'auth_session';
 export const REFRESH_COOKIE = IS_PROD ? '__Host-refresh_token' : 'refresh_token';
 
+// The API's OAuth callback sets its own refresh cookie on this host, under its
+// own name and (historically) its own path. The app adopts it on first load —
+// see /api/auth/session — and has to clear it everywhere it may live, including
+// the older /api/v1/auth scope that older deployments still write.
+export const API_REFRESH_COOKIE = 'refreshToken';
+export const API_REFRESH_COOKIE_PATHS = ['/', '/api/v1/auth'] as const;
+
 // Session cookie lifetime tracks the refresh lifetime (AUTH-03), NOT the short
 // access-token TTL. The 401->refresh interceptor is the single recovery path.
 const DEFAULT_SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60; // 7 days
