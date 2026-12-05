@@ -1,5 +1,8 @@
 {
-  "stageBadge": {"current": "Now", "next": "Next"},
+  "stageBadge": {
+    "current": "Now",
+    "next": "Next"
+  },
   "metadata": {
     "title": "Projects",
     "description": "Manage your AI content projects, scripts, and workflows.",
@@ -272,5 +275,16 @@
     "descriptionTooLong": "Description must be {limit} characters or fewer",
     "ideaRequired": "Content idea is required",
     "ideaTooLong": "Idea must be {limit} characters or fewer"
+  },
+  "inviteRequests": {
+    "title": "Invitations waiting for you",
+    "description": "Someone invited you to a project. Accept or decline it here.",
+    "listAria": "Project invitations",
+    "invitedBy": "From {name}, as {role}",
+    "accept": "Accept",
+    "decline": "Decline",
+    "accepted": "Invitation accepted.",
+    "declined": "Invitation declined.",
+    "answerFailed": "Could not send your answer."
   }
 }

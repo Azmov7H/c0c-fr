@@ -3,6 +3,8 @@ import type { ApiResponse, PaginatedResponse, PaginatedMeta } from '@/types';
 import type {
     CreateInviteResponse,
     InvitePreview,
+    MyInvite,
+    PersonSearchResult,
     ProjectActivityItem,
     ProjectInvite,
     ProjectMemberRole,
@@ -41,7 +43,7 @@ export const projectInvitesService = {
 
     async create(
         projectId: string,
-        data: { email: string; role: ProjectMemberRole }
+        data: { email?: string; userId?: string; role: ProjectMemberRole }
     ): Promise<CreateInviteResponse> {
         const response = await apiClient.post<ApiResponse<CreateInviteResponse>>(
             `/projects/${projectId}/invites`,
@@ -63,6 +65,38 @@ export const projectInvitesService = {
         const response = await apiClient.post<
             ApiResponse<{ projectId: string; role: string; accepted: boolean }>
         >(`/invites/${token}/accept`);
+        return response.data.data;
+    },
+};
+
+/**
+ * The signed-in person's own pending requests. Inviting is one side of the
+ * exchange; this is the other, so nobody has to dig an accept link out of mail.
+ */
+export const myInvitesService = {
+    async list(): Promise<MyInvite[]> {
+        const response = await apiClient.get<ApiResponse<MyInvite[]>>('/invites/mine');
+        return response.data.data;
+    },
+
+    async accept(inviteId: string): Promise<{ projectId: string; role: string }> {
+        const response = await apiClient.post<ApiResponse<{ projectId: string; role: string }>>(
+            `/invites/mine/${inviteId}/accept`
+        );
+        return response.data.data;
+    },
+
+    async decline(inviteId: string): Promise<void> {
+        await apiClient.post(`/invites/mine/${inviteId}/decline`);
+    },
+};
+
+/** Directory lookup: a name or address in, people who matched out. */
+export const peopleService = {
+    async search(query: string): Promise<PersonSearchResult[]> {
+        const response = await apiClient.get<ApiResponse<PersonSearchResult[]>>('/users/search', {
+            params: { q: query },
+        });
         return response.data.data;
     },
 };

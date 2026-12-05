@@ -64,6 +64,11 @@ vi.mock('./services/collaboration.service', () => ({
     projectInvitesService: { preview: mocks.preview, accept: mocks.accept },
 }));
 
+vi.mock('./hooks/use-collaboration', () => ({
+    useMyInvites: () => ({ data: [], isLoading: false }),
+    useAnswerInvite: () => ({ mutate: vi.fn(), isPending: false }),
+}));
+
 afterEach(() => {
     cleanup();
     vi.clearAllMocks();

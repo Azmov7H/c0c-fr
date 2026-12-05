@@ -12,8 +12,10 @@ import {
     Copy,
     Loader2,
     MailPlus,
+    Search,
     ShieldAlert,
     Trash2,
+    UserPlus,
     Users,
     X,
 } from 'lucide-react';
@@ -55,6 +57,7 @@ import { toApiError } from '@/lib/api-error';
 
 import {
     useCreateInvite,
+    usePeopleSearch,
     useProjectInvites,
     useProjectMembers,
     useRemoveMember,
@@ -71,6 +74,7 @@ import {
 } from '../../lib/workspace-labels';
 import type {
     CreateInviteResponse,
+    PersonSearchResult,
     ProjectMember,
     ProjectMemberRole,
     ProjectRole,
@@ -102,16 +106,32 @@ export function MembersTab({ projectId, role }: { projectId: string; role: Proje
 
     const [removeTarget, setRemoveTarget] = useState<ProjectMember | null>(null);
     const [createdInvite, setCreatedInvite] = useState<CreateInviteResponse | null>(null);
+    const [createdFor, setCreatedFor] = useState('');
+
+    // Inviting starts from the person, not from their address: search the
+    // directory, pick them, and the server resolves the address itself. The
+    // address field stays as the fallback for someone who has no account yet.
+    const [personQuery, setPersonQuery] = useState('');
+    const [selectedPerson, setSelectedPerson] = useState<PersonSearchResult | null>(null);
+    const [byEmail, setByEmail] = useState(false);
+    const people = usePeopleSearch(personQuery);
 
     // The validation message is catalog copy, so the schema is built where the
     // translator lives; `useMemo` keeps the resolver identity stable per locale.
     const inviteSchema = useMemo(
         () =>
-            z.object({
-                email: z.string().trim().email(t('members.validationEmail')).max(254),
-                role: z.enum(['editor', 'commenter', 'viewer']),
-            }),
-        [t]
+            z
+                .object({
+                    email: z.string().trim().max(254),
+                    role: z.enum(['editor', 'commenter', 'viewer']),
+                })
+                .refine(
+                    (values) =>
+                        Boolean(selectedPerson) ||
+                        /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(values.email),
+                    { message: t('members.validationEmail'), path: ['email'] }
+                ),
+        [t, selectedPerson]
     );
 
     const form = useForm<InviteValues>({
@@ -142,9 +162,16 @@ export function MembersTab({ projectId, role }: { projectId: string; role: Proje
     }, [data]);
 
     const submitInvite = form.handleSubmit((values) => {
-        createInvite.mutate(values, {
+        const payload = selectedPerson
+            ? { userId: selectedPerson.id, role: values.role }
+            : { email: values.email, role: values.role };
+        createInvite.mutate(payload, {
             onSuccess: (invite) => {
                 setCreatedInvite(invite);
+                setCreatedFor(selectedPerson?.name ?? '');
+                setSelectedPerson(null);
+                setPersonQuery('');
+                setByEmail(false);
                 form.reset({ email: '', role: values.role });
             },
             onError: (error) => {
@@ -316,9 +343,7 @@ export function MembersTab({ projectId, role }: { projectId: string; role: Proje
                         <MailPlus className="size-5" aria-hidden="true" />
                         {t('members.inviteTitle')}
                     </CardTitle>
-                    <CardDescription>
-                        {t('members.inviteDescription', { email: email ? `${email} ` : '' })}
-                    </CardDescription>
+                    <CardDescription>{t('members.inviteDescriptionSearch')}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     {atLimit && (
@@ -340,28 +365,129 @@ export function MembersTab({ projectId, role }: { projectId: string; role: Proje
                         </p>
                     )}
 
+                    {mayManage && !atLimit && (
+                        <div className="space-y-2">
+                            {selectedPerson ? (
+                                <div className="flex items-center gap-3 rounded-md border border-border/60 bg-muted/30 p-2">
+                                    <Avatar className="size-8">
+                                        {selectedPerson.avatar && <AvatarImage src={selectedPerson.avatar} alt="" />}
+                                        <AvatarFallback><bdi>{initials(selectedPerson.name, '')}</bdi></AvatarFallback>
+                                    </Avatar>
+                                    <div className="min-w-0 flex-1">
+                                        <p className="truncate text-sm font-medium"><bdi>{selectedPerson.name || selectedPerson.emailHint}</bdi></p>
+                                        <p className="truncate text-xs text-muted-foreground"><bdi>{selectedPerson.emailHint}</bdi></p>
+                                    </div>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className="size-11"
+                                        aria-label={t('members.clearPerson')}
+                                        onClick={() => setSelectedPerson(null)}
+                                    >
+                                        <X className="size-4" aria-hidden="true" />
+                                    </Button>
+                                </div>
+                            ) : (
+                                <>
+                                    <label htmlFor="member-search" className="text-sm font-medium">
+                                        {t('members.searchLabel')}
+                                    </label>
+                                    <div className="relative">
+                                        <Search
+                                            className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted-foreground"
+                                            aria-hidden="true"
+                                        />
+                                        <Input
+                                            id="member-search"
+                                            className="h-11 ps-9"
+                                            value={personQuery}
+                                            onChange={(event) => setPersonQuery(event.target.value)}
+                                            placeholder={t('members.searchPlaceholder')}
+                                            autoComplete="off"
+                                        />
+                                    </div>
+                                    {personQuery.trim().length >= 2 && (
+                                        <div aria-live="polite">
+                                            {people.isLoading ? (
+                                                <p className="text-sm text-muted-foreground" role="status">
+                                                    {t('members.searchLoading')}
+                                                </p>
+                                            ) : (people.data ?? []).length === 0 ? (
+                                                <p className="text-sm text-muted-foreground">
+                                                    {t('members.searchEmpty')}
+                                                </p>
+                                            ) : (
+                                                <ul
+                                                    className="divide-y divide-border/60 rounded-md border border-border/60"
+                                                    aria-label={t('members.searchResultsAria')}
+                                                >
+                                                    {(people.data ?? []).map((person) => (
+                                                        <li key={person.id} className="flex items-center gap-3 p-2">
+                                                            <Avatar className="size-8">
+                                                                {person.avatar && <AvatarImage src={person.avatar} alt="" />}
+                                                                <AvatarFallback><bdi>{initials(person.name, '')}</bdi></AvatarFallback>
+                                                            </Avatar>
+                                                            <div className="min-w-0 flex-1">
+                                                                <p className="truncate text-sm font-medium"><bdi>{person.name || person.emailHint}</bdi></p>
+                                                                <p className="truncate text-xs text-muted-foreground"><bdi>{person.emailHint}</bdi></p>
+                                                            </div>
+                                                            <Button
+                                                                type="button"
+                                                                variant="outline"
+                                                                className="h-11"
+                                                                onClick={() => {
+                                                                    setSelectedPerson(person);
+                                                                    setPersonQuery('');
+                                                                    form.setValue('email', '');
+                                                                }}
+                                                            >
+                                                                <UserPlus className="me-2 size-4" aria-hidden="true" />
+                                                                {t('members.choose')}
+                                                            </Button>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            )}
+                                        </div>
+                                    )}
+                                    {!byEmail ? (
+                                        <button
+                                            type="button"
+                                            className="text-xs text-muted-foreground underline underline-offset-2"
+                                            onClick={() => setByEmail(true)}
+                                        >
+                                            {t('members.inviteByEmail')}
+                                        </button>
+                                    ) : null}
+                                </>
+                            )}
+                        </div>
+                    )}
+
                     <Form {...form}>
                         <form onSubmit={submitInvite} className="flex flex-col gap-3 sm:flex-row sm:items-start" noValidate>
-                            <FormField
-                                control={form.control}
-                                name="email"
-                                render={({ field }) => (
-                                    <FormItem className="flex-1">
-                                        <FormLabel>{t('members.emailLabel')}</FormLabel>
-                                        <FormControl>
-                                            <Input
-                                                {...field}
-                                                type="email"
-                                                autoComplete="email"
-                                                placeholder={t('members.emailPlaceholder')}
-                                                className="h-11"
-                                                disabled={!mayManage || atLimit}
-                                            />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
+                            {byEmail && !selectedPerson && mayManage && !atLimit && (
+                                <FormField
+                                    control={form.control}
+                                    name="email"
+                                    render={({ field }) => (
+                                        <FormItem className="flex-1">
+                                            <FormLabel>{t('members.emailLabel')}</FormLabel>
+                                            <FormControl>
+                                                <Input
+                                                    {...field}
+                                                    type="email"
+                                                    autoComplete="email"
+                                                    placeholder={t('members.emailPlaceholder')}
+                                                    className="h-11"
+                                                />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            )}
                             <FormField
                                 control={form.control}
                                 name="role"
@@ -393,7 +519,12 @@ export function MembersTab({ projectId, role }: { projectId: string; role: Proje
                             <Button
                                 type="submit"
                                 className="mt-0 h-11 sm:mt-8"
-                                disabled={!mayManage || atLimit || !email || createInvite.isPending}
+                                disabled={
+                                    !mayManage ||
+                                    atLimit ||
+                                    createInvite.isPending ||
+                                    (!selectedPerson && !email)
+                                }
                             >
                                 {createInvite.isPending ? (
                                     <Loader2 className="me-2 size-4 animate-spin" aria-hidden="true" />
@@ -402,6 +533,11 @@ export function MembersTab({ projectId, role }: { projectId: string; role: Proje
                             </Button>
                         </form>
                     </Form>
+                    {byEmail && !selectedPerson && (
+                        <p className="text-xs text-muted-foreground">
+                            {t('members.inviteDescription', { email: email ? `${email} ` : '' })}
+                        </p>
+                    )}
                     <p className="text-xs text-muted-foreground">
                         {roleDescription(tp, inviteRole)}
                     </p>
@@ -500,7 +636,11 @@ export function MembersTab({ projectId, role }: { projectId: string; role: Proje
             <Dialog open={!!createdInvite} onOpenChange={(open) => !open && setCreatedInvite(null)}>
                 <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
-                        <DialogTitle>{t('members.inviteReadyTitle', { email: createdInvite?.email ?? '' })}</DialogTitle>
+                        <DialogTitle>
+                            {createdFor
+                                ? t('members.inviteReadyTitlePerson', { name: createdFor })
+                                : t('members.inviteReadyTitle', { email: createdInvite?.email ?? '' })}
+                        </DialogTitle>
                         <DialogDescription>
                             {t('members.inviteReadyDescription')}
                         </DialogDescription>

@@ -312,7 +312,17 @@
       "alreadyMember": "Already a member.",
       "selfInvite": "You cannot invite yourself.",
       "limitReached": "Collaborator limit reached on your plan."
-    }
+    },
+    "choose": "Select",
+    "clearPerson": "Clear the selected person",
+    "inviteByEmail": "Invite by email instead",
+    "inviteDescriptionSearch": "Search for the person, pick them, and choose their role. You do not need their address.",
+    "inviteReadyTitlePerson": "Invite ready for {name}",
+    "searchEmpty": "No one matches that name or address.",
+    "searchLabel": "Find a person",
+    "searchLoading": "Searching…",
+    "searchPlaceholder": "Name or email",
+    "searchResultsAria": "People found"
   },
   "activity": {
     "title": "Activity",

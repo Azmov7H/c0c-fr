@@ -89,6 +89,7 @@ vi.mock('./hooks/use-collaboration', () => {
             refetch: vi.fn(),
         }),
         useProjectInvites: () => ({ data: [], isLoading: false, refetch: vi.fn() }),
+        usePeopleSearch: () => ({ data: [], isLoading: false }),
         useUpdateMemberRole: mutation,
         useRemoveMember: mutation,
         useCreateInvite: mutation,

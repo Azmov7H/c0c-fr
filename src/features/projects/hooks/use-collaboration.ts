@@ -5,6 +5,8 @@ import { toast } from '@/lib/toast';
 import { toApiError } from '@/lib/api-error';
 import { projectKeys } from '../lib/query-keys';
 import {
+    myInvitesService,
+    peopleService,
     projectActivityService,
     projectInvitesService,
     projectMembersService,
@@ -103,7 +105,7 @@ export function useCreateInvite(projectId: string) {
     const t = useTranslations('workspace');
 
     return useMutation({
-        mutationFn: (data: { email: string; role: ProjectMemberRole }) =>
+        mutationFn: (data: { email?: string; userId?: string; role: ProjectMemberRole }) =>
             projectInvitesService.create(projectId, data),
         onSuccess: () => {
             toast.success(t('collab.inviteCreated'));
@@ -150,5 +152,54 @@ export function useProjectActivity(
             }),
         enabled: !!projectId,
         placeholderData: (previous) => previous,
+    });
+}
+
+/** Directory search, debounced by the caller's query state. */
+export function usePeopleSearch(query: string) {
+    const trimmed = query.trim();
+    return useQuery({
+        queryKey: projectKeys.people(trimmed),
+        queryFn: () => peopleService.search(trimmed),
+        enabled: trimmed.length >= 2,
+        staleTime: 30_000,
+    });
+}
+
+/** Requests addressed to the signed-in person. */
+export function useMyInvites() {
+    return useQuery({
+        queryKey: projectKeys.myInvites(),
+        queryFn: () => myInvitesService.list(),
+        refetchInterval: 60_000,
+    });
+}
+
+export function useAnswerInvite() {
+    const queryClient = useQueryClient();
+    const t = useTranslations('projects');
+
+    return useMutation({
+        mutationFn: async ({ inviteId, answer }: { inviteId: string; answer: 'accept' | 'decline' }) => {
+            if (answer === 'accept') {
+                await myInvitesService.accept(inviteId);
+                return;
+            }
+            await myInvitesService.decline(inviteId);
+        },
+        onSuccess: (_data, variables) => {
+            toast.success(
+                variables.answer === 'accept'
+                    ? t('inviteRequests.accepted')
+                    : t('inviteRequests.declined')
+            );
+        },
+        onError: (error) => {
+            toast.error(toApiError(error, t('inviteRequests.answerFailed')).message);
+        },
+        onSettled: () => {
+            void queryClient.invalidateQueries({ queryKey: projectKeys.myInvites() });
+            void queryClient.invalidateQueries({ queryKey: projectKeys.lists() });
+        },
     });
 }

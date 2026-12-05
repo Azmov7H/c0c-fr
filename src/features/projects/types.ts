@@ -42,6 +42,24 @@ export interface ProjectInvite {
     state: InviteState;
 }
 
+/** A pending request addressed to the signed-in person, answered in the app. */
+export interface MyInvite {
+    id: string;
+    projectId: string;
+    projectTitle: string;
+    role: ProjectMemberRole;
+    invitedByName: string;
+    expiresAt: string;
+}
+
+/** A registered person found by name or address. The address itself is masked. */
+export interface PersonSearchResult {
+    id: string;
+    name: string;
+    avatar: string | null;
+    emailHint: string;
+}
+
 export interface CreateInviteResponse {
     inviteId: string;
     projectId: string;

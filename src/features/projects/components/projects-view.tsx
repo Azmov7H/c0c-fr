@@ -22,6 +22,7 @@ import {
     type ProjectFilters,
 } from '../lib/project-filters';
 import { platformLabel, projectNoun, statusLabel } from '../lib/projects-labels';
+import { InviteRequests } from './invite-requests';
 import { ProjectCard } from './project-card';
 import { ProjectsSkeleton } from './projects-skeletons';
 import { ProjectsTable } from './projects-table';
@@ -139,6 +140,8 @@ export function ProjectsView() {
                         : t('pageHeader.description')
                 }
             />
+
+            <InviteRequests />
 
             <ProjectsToolbar
                 filters={filters}
