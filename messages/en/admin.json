@@ -224,6 +224,30 @@
         "seo": "SEO"
       }
     },
+    "settings": {
+      "title": "Settings",
+      "description": "Allowlisted platform settings and the configuration they apply to. Read only.",
+      "empty": "No settings stored",
+      "unset": "Not set",
+      "yes": "On",
+      "no": "Off",
+      "updatedAt": "Last changed {when}",
+      "config": {
+        "title": "Configuration",
+        "environment": "Environment",
+        "ai": "AI provider",
+        "stripe": "Stripe",
+        "cloudinary": "Media storage",
+        "sentry": "Sentry"
+      },
+      "values": {
+        "title": "Settings"
+      },
+      "columns": {
+        "key": "Key",
+        "value": "Value"
+      }
+    },
     "aiOperations": {
       "title": "AI operations",
       "description": "Every model call and generation job: provider, model, latency, credits and the error it left. Read only.",
