@@ -12,13 +12,15 @@ import { advertisementKeys } from '../lib/query-keys';
 import type { ProjectPreparationState } from '../types';
 
 /**
- * How often one frame is allowed to pull the asset queries behind the
- * workspace. Every frame is one preparation change, and each refresh is six
- * authenticated requests; a run that changes state once a second (a retrying
- * voice-over step does exactly that) otherwise spends the API's whole per-IP
- * allowance and the page starts answering 429 instead of loading.
+ * How often a frame is allowed to pull the asset queries behind the
+ * workspace. Every refresh is six authenticated requests, and the API's per-IP
+ * allowance (500 requests / 15 min in production) has to cover a whole run:
+ * measured on a live run, a two-second window still spent ~2 requests a
+ * second, which is over the allowance on its own. Ten seconds keeps a live run
+ * inside it, while the status document — a cache write, not a request — still
+ * lands on every frame.
  */
-const ASSET_REFRESH_WINDOW_MS = 2_000;
+const ASSET_REFRESH_WINDOW_MS = 10_000;
 
 /**
  * Watch a preparation run as it happens.
