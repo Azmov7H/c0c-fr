@@ -127,5 +127,20 @@
     "imagesWaiting": "No images picked yet",
     "imagesPicking": "Picking a photo for each scene…",
     "sceneAlt": "Scene {index}"
+  },
+  "videoStyle": {
+    "legend": "Video style",
+    "images": {
+      "label": "Images",
+      "hint": "Photos with animated text. What every video renders today."
+    },
+    "animation": {
+      "label": "Animation",
+      "hint": "Fully animated scenes, no photos."
+    },
+    "hybrid": {
+      "label": "Hybrid",
+      "hint": "Animated scenes with photos behind them."
+    }
   }
 }
