@@ -105,6 +105,59 @@ describe('usePreparationStream', () => {
         });
     });
 
+
+    it('coalesces the asset refreshes a burst of frames would otherwise repeat', () => {
+        vi.useFakeTimers();
+        try {
+            const queryClient = new QueryClient();
+            const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+            renderHook(() => usePreparationStream('p1', true), { wrapper: wrapper(queryClient) });
+
+            const source = FakeEventSource.instances[0]!;
+            // The first frame refreshes at once: the page must not wait to look live.
+            act(() => source.emit('progress', frame));
+            const afterFirst = invalidate.mock.calls.length;
+            expect(afterFirst).toBeGreaterThan(0);
+
+            // Five more changes inside the same window are one refresh, not five.
+            act(() => {
+                for (let percent = 34; percent < 39; percent += 1) {
+                    source.emit('progress', {
+                        ...frame,
+                        progress: { ...frame.progress, percent },
+                    });
+                }
+            });
+            expect(invalidate.mock.calls.length).toBe(afterFirst);
+
+            // The newest frame is still applied to the cache immediately.
+            expect(queryClient.getQueryData(advertisementKeys.preparation('p1'))).toMatchObject({
+                progress: { percent: 38 },
+            });
+
+            // The window closes with exactly one more refresh.
+            act(() => {
+                vi.advanceTimersByTime(2000);
+            });
+            expect(invalidate.mock.calls.length).toBe(afterFirst * 2);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('does not refresh the assets for a frame it already applied', () => {
+        const queryClient = new QueryClient();
+        const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+        renderHook(() => usePreparationStream('p1', true), { wrapper: wrapper(queryClient) });
+
+        const source = FakeEventSource.instances[0]!;
+        act(() => source.emit('progress', frame));
+        const afterFirst = invalidate.mock.calls.length;
+
+        act(() => source.emit('progress', frame));
+        expect(invalidate.mock.calls.length).toBe(afterFirst);
+    });
+
     it('does not open a stream when the run is not live', () => {
         const queryClient = new QueryClient();
         renderHook(() => usePreparationStream('p1', false), { wrapper: wrapper(queryClient) });
