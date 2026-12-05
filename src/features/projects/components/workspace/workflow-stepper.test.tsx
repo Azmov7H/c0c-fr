@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { render } from '../../../../../tests/helpers/workspace-intl';
 import type { StageState } from '../../lib/stages';
@@ -31,6 +32,12 @@ const stage = (overrides: Partial<StageState> = {}): StageState => ({
     ...overrides,
 });
 
+/** The trigger names the current step; the menu holds the whole path. */
+const openMenu = async () => {
+    await userEvent.click(screen.getByRole('button', { name: /Current step/i }));
+    return screen.findByTestId('stage-menu');
+};
+
 beforeEach(() => {
     mocks.stages = [
         stage({ id: 'creation', label: 'Project', complete: true, detail: 'A project' }),
@@ -49,10 +56,25 @@ afterEach(() => {
 });
 
 describe('workflow stepper (P11.2)', () => {
-    it('renders every stage in order', () => {
+    it('names the current step and its position on the trigger', () => {
         render(<WorkflowStepper projectId="p1" />);
 
-        const links = screen.getAllByRole('link');
+        const trigger = screen.getByRole('button', { name: /Current step/i });
+        expect(trigger.textContent).toContain('Script');
+        expect(screen.getByTestId('stage-progress').textContent).toContain('3 of 5');
+    });
+
+    it('says what to do now instead of leaving the step name alone', () => {
+        render(<WorkflowStepper projectId="p1" />);
+
+        expect(screen.getByTestId('stage-next-action').textContent).toContain('Script');
+    });
+
+    it('renders every stage in order inside the dropdown', async () => {
+        render(<WorkflowStepper projectId="p1" />);
+
+        const menu = await openMenu();
+        const links = within(menu).getAllByRole('link');
         expect(links.map((link) => link.textContent)).toEqual([
             expect.stringContaining('Project'),
             expect.stringContaining('Configuration'),
@@ -62,54 +84,60 @@ describe('workflow stepper (P11.2)', () => {
         ]);
     });
 
-    it('marks the current stage for assistive tech', () => {
+    it('marks the current stage for assistive tech', async () => {
         render(<WorkflowStepper projectId="p1" />);
 
-        const current = screen.getByRole('link', { name: 'Script — current step' });
+        const menu = await openMenu();
+        const current = within(menu).getByRole('link', { name: 'Script — current step' });
         expect(current.getAttribute('aria-current')).toBe('step');
     });
 
-    it('marks completed stages and shows what they produced', () => {
+    it('marks completed stages and shows what they produced', async () => {
         render(<WorkflowStepper projectId="p1" />);
 
-        const project = screen.getByRole('link', { name: 'Project — completed' });
+        const menu = await openMenu();
+        const project = within(menu).getByRole('link', { name: 'Project — completed' });
         expect(project.textContent).toContain('A project');
     });
 
-    it('shows WHY a stage is blocked, not a bare lock', () => {
+    it('shows WHY a stage is blocked, not a bare lock', async () => {
         render(<WorkflowStepper projectId="p1" />);
 
-        const blocked = screen.getByRole('link', { name: 'Script edit — blocked' });
+        const menu = await openMenu();
+        const blocked = within(menu).getByRole('link', { name: 'Script edit — blocked' });
         expect(blocked.textContent).toContain('Generate the script first');
     });
 
-    it('deep-links each stage into the tab that performs it', () => {
+    it('deep-links each stage into the tab that performs it', async () => {
         render(<WorkflowStepper projectId="p1" />);
 
+        const menu = await openMenu();
         expect(
-            screen.getByRole('link', { name: 'Script — current step' }).getAttribute('href')
+            within(menu).getByRole('link', { name: 'Script — current step' }).getAttribute('href')
         ).toBe('/projects/p1?stage=script');
         expect(
-            screen.getByRole('link', { name: 'Preview — not started' }).getAttribute('href')
-        ).toBe('/projects/p1?tab=preview&stage=preview');    });
+            within(menu).getByRole('link', { name: 'Preview — not started' }).getAttribute('href')
+        ).toBe('/projects/p1?tab=preview&stage=preview');
+    });
 
     it('shows a skeleton while the stages are being derived', () => {
         mocks.isLoading = true;
         render(<WorkflowStepper projectId="p1" />);
 
         expect(screen.getByLabelText('Loading workflow stages')).toBeTruthy();
-        expect(screen.queryByRole('link')).toBeNull();
+        expect(screen.queryByRole('button', { name: /Current step/i })).toBeNull();
     });
 
-    it('numbers every stage and marks the current and next one', () => {
+    it('numbers every stage and marks the current and next one', async () => {
         render(<WorkflowStepper projectId="p1" />);
 
-        expect(screen.getAllByTestId('stage-number').map((n) => n.textContent)).toEqual([
+        const menu = await openMenu();
+        expect(within(menu).getAllByTestId('stage-number').map((n) => n.textContent)).toEqual([
             '1.', '2.', '3.', '4.', '5.',
         ]);
-        expect(screen.getAllByTestId('stage-current')).toHaveLength(1);
+        expect(within(menu).getAllByTestId('stage-current')).toHaveLength(1);
         // Script edit is blocked, so the next open stage is Preview.
-        const next = screen.getByTestId('stage-next');
+        const next = within(menu).getByTestId('stage-next');
         expect(next.closest('a')?.textContent).toContain('Preview');
     });
 });

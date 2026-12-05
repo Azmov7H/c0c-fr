@@ -48,6 +48,12 @@
     "loading": "جارٍ تحميل مراحل سير العمل",
     "aria": "سير عمل الإنتاج",
     "stageAria": "{label} — {state}",
+    "currentStep": "الخطوة الحالية",
+    "stepProgress": "{index} من {total}",
+    "openSteps": "كل خطوات الإنتاج",
+    "nextAction": "المطلوب الآن: {stage}",
+    "allDone": "كل الخطوات مكتملة",
+    "noStage": "لا توجد خطوة",
     "states": {
       "completed": "مكتملة",
       "blocked": "محجوبة",
