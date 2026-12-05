@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Download, FileImage, Music, RefreshCw } from 'lucide-react';
+import { FileImage, Music, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 
@@ -32,7 +32,7 @@ import {
     type UnsplashPhoto,
 } from '@/features/images/types';
 import type { MediaItem } from '@/features/media/services/media.service';
-import type { Thumbnail, ThumbnailStatus } from '@/features/thumbnails/types';
+import type { ThumbnailStatus } from '@/features/thumbnails/types';
 
 /**
  * The Unsplash dialog is loaded only when someone picks a photo; the project
@@ -196,8 +196,19 @@ export function MediaWorkspace({ projectId }: { projectId: string }) {
     const imagesAtCap = imagesLimit !== null && imagesUsed >= imagesLimit;
     const freeSlot = MEDIA_SLOTS.find((slot) => !imageRows.some((row) => slotOf(row) === slot));
 
+    const trackPhoto = (photo: UnsplashPhoto) => {
+        trackDownload.mutate({
+            photoId: photo.photoId,
+            downloadLocation: photo.downloadLocation,
+        });
+    };
+
     const applyPhoto = (slot: number, item: MediaItem | undefined, photo: UnsplashPhoto) => {
         const metadata = { ...unsplashMetadataFromPhoto(photo), slot };
+        // Unsplash requires the download endpoint to be hit when a photo is
+        // used. The library no longer offers a raw file download (export is
+        // metered), so selection is the moment that counts.
+        trackPhoto(photo);
         if (item) {
             regenMedia.mutate({
                 id: item._id,
@@ -222,15 +233,6 @@ export function MediaWorkspace({ projectId }: { projectId: string }) {
             height: photo.height,
             metadata,
             projectId,
-        });
-    };
-
-    const track = (item: Thumbnail | MediaItem) => {
-        const unsplash = unsplashMetadataOf(item.metadata);
-        if (!unsplash) return;
-        trackDownload.mutate({
-            photoId: unsplash.photoId,
-            downloadLocation: unsplash.downloadLocation,
         });
     };
 
@@ -320,19 +322,6 @@ export function MediaWorkspace({ projectId }: { projectId: string }) {
                                             >
                                                 {t('thumbnail.review')}
                                             </Button>
-                                            {url ? (
-                                                <Button asChild size="sm" variant="ghost" className="h-11">
-                                                    <a
-                                                        href={url}
-                                                        download="thumbnail.png"
-                                                        rel="noreferrer"
-                                                        onClick={() => track(candidate)}
-                                                    >
-                                                        <Download className="me-1 size-4" aria-hidden="true" />
-                                                        {t('download')}
-                                                    </a>
-                                                </Button>
-                                            ) : null}
                                             <ImagePicker
                                                 selected={unsplash}
                                                 triggerLabel={t('thumbnail.replace')}
@@ -452,19 +441,6 @@ export function MediaWorkspace({ projectId }: { projectId: string }) {
                                                 onSelect={(photo) => applyPhoto(slot, item, photo)}
                                                 onClear={() => deleteMedia.mutate(item._id)}
                                             />
-                                            {item.fileUrl ? (
-                                                <Button asChild size="sm" variant="ghost" className="h-11">
-                                                    <a
-                                                        href={item.fileUrl}
-                                                        download={`image-${slot + 1}.jpg`}
-                                                        rel="noreferrer"
-                                                        onClick={() => track(item)}
-                                                    >
-                                                        <Download className="me-1 size-4" aria-hidden="true" />
-                                                        {t('download')}
-                                                    </a>
-                                                </Button>
-                                            ) : null}
                                         </div>
                                     </li>
                                 );
@@ -486,7 +462,6 @@ export function MediaWorkspace({ projectId }: { projectId: string }) {
             <AudioSummary layer="narration" rows={grouped('narration')} projectId={projectId} />
             <AudioSummary layer="music" rows={grouped('music')} projectId={projectId} />
             <AudioSummary layer="sfx" rows={grouped('sfx')} projectId={projectId} />
-            <AudioSummary layer="soundmail" rows={grouped('soundmail')} projectId={projectId} />
             {hasLegacy ? (
                 <p role="note" className="text-sm text-muted-foreground">
                     {t('audio.legacyNote')}

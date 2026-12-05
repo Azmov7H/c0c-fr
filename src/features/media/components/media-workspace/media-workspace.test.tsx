@@ -90,7 +90,9 @@ describe('MediaWorkspace audio records (WP4)', () => {
         expect(screen.getAllByText('1 record(s)')).toHaveLength(3);
         expect(screen.queryByLabelText(/Volume/)).toBeNull();
         expect(screen.queryByLabelText(/Enable/)).toBeNull();
-        expect(screen.getAllByText('Playback and generation live in Audio.')).toHaveLength(4);
+        expect(screen.getAllByText('Playback and generation live in Audio.')).toHaveLength(3);
+        // Dec 5: the Sound Mail panel is gone - he does not use voice messages.
+        expect(screen.queryByText('Sound Mail')).toBeNull();
         mocks.audio = [];
     });
 
