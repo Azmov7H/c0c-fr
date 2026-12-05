@@ -224,6 +224,25 @@
         "seo": "SEO"
       }
     },
+    "projects": {
+      "title": "Projects",
+      "description": "Every project with its owner, platform and pipeline status. Read only.",
+      "empty": "No projects match this filter",
+      "deleted": "Deleted",
+      "unknownOwner": "No owner",
+      "counts": "{assets} assets, {scripts} scripts, {audio} audio, {thumbnails} thumbnails",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {totalPages}",
+      "columns": {
+        "project": "Project",
+        "owner": "Owner",
+        "platform": "Platform",
+        "status": "Status",
+        "assets": "Produced",
+        "created": "Created"
+      }
+    },
     "systemHealth": {
       "title": "System health",
       "description": "Dependency state, AI capabilities, queue depth and the slowest endpoints. Read only.",
