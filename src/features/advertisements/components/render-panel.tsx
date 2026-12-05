@@ -33,6 +33,9 @@ import type { AdvertisementDetail } from '../types';
 import { GateError } from './gate-error';
 import { RenderCostGate } from './render-cost-gate';
 
+/** Waits before each playback fetch attempt; the first is immediate. */
+const PLAYBACK_RETRY_DELAYS_MS = [0, 800, 2_500];
+
 /**
  * The MP4 lives behind the authenticated download route, so playback uses the
  * same blob fetch as the download button — never a bare Cloudinary URL.
@@ -56,16 +59,28 @@ function FinalVideoPlayer({
         if (!mp4Url) return;
         let cancelled = false;
         let objectUrl: string | null = null;
-        void advertisementsService
-            .download(id)
-            .then(({ blob }) => {
+        // A render finishes a moment before the download route can serve it, so one failed fetch is
+        // not a verdict: the first attempt lands inside that window often enough to be the normal
+        // case, not an edge. Retry a couple of times before saying the MP4 cannot be loaded, because
+        // the alternative is a finished video behind an error the customer cannot clear without a
+        // reload.
+        const attempt = async () => {
+            for (const delayMs of PLAYBACK_RETRY_DELAYS_MS) {
+                if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
                 if (cancelled) return;
-                objectUrl = URL.createObjectURL(blob);
-                setLoaded({ key: requestKey, src: objectUrl });
-            })
-            .catch(() => {
-                if (!cancelled) setFailedKey(requestKey);
-            });
+                try {
+                    const { blob } = await advertisementsService.download(id);
+                    if (cancelled) return;
+                    objectUrl = URL.createObjectURL(blob);
+                    setLoaded({ key: requestKey, src: objectUrl });
+                    return;
+                } catch {
+                    // Keep trying; the last attempt decides.
+                }
+            }
+            if (!cancelled) setFailedKey(requestKey);
+        };
+        void attempt();
         return () => {
             cancelled = true;
             if (objectUrl) URL.revokeObjectURL(objectUrl);
