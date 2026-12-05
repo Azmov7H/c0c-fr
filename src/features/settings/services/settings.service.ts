@@ -1,5 +1,5 @@
 import apiClient from '@/services/api-client';
-import { UserProfile, UpdateProfileDTO, VideoStylePreference, BrandPreference, LinkedChannel } from '../types';
+import { UserProfile, UpdateProfileDTO, VideoStylePreference, BrandPreference, LinkedChannel, ChannelNarrationSettings } from '../types';
 import { ApiResponse } from '@/types';
 
 class SettingsService {
@@ -43,6 +43,21 @@ class SettingsService {
 
     async unlinkChannel(): Promise<void> {
         await apiClient.delete(`${this.baseUrl}/profile/preferences/channel`);
+    }
+
+    async getChannelNarration(): Promise<ChannelNarrationSettings | null> {
+        const response = await apiClient.get<ApiResponse<ChannelNarrationSettings | null>>(
+            `${this.baseUrl}/profile/preferences/channel/narration`
+        );
+        return response.data.data;
+    }
+
+    async setChannelNarration(settings: ChannelNarrationSettings): Promise<ChannelNarrationSettings> {
+        const response = await apiClient.put<ApiResponse<ChannelNarrationSettings>>(
+            `${this.baseUrl}/profile/preferences/channel/narration`,
+            settings
+        );
+        return response.data.data;
     }
 
     async setVideoStyle(stylePreset: string | null): Promise<VideoStylePreference> {

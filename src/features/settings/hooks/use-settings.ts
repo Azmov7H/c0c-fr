@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { settingsService } from '../services/settings.service';
-import { UpdateProfileDTO, BrandPreference } from '../types';
+import { UpdateProfileDTO, BrandPreference, ChannelNarrationSettings } from '../types';
 import { toast } from '@/lib/toast';
 import { toApiError } from '@/lib/api-error';
 import {
@@ -105,6 +105,29 @@ export const useLinkChannel = () => {
         onSuccess: (data) => {
             queryClient.setQueryData(['channel-preference'], data);
             toast.success(t('videoStyle.channel.linked'));
+        },
+        onError: () => {
+            toast.error(t('videoStyle.channel.failed'));
+        },
+    });
+};
+
+export const useChannelNarration = () =>
+    useQuery({
+        queryKey: ['channel-narration'],
+        queryFn: () => settingsService.getChannelNarration(),
+    });
+
+export const useSetChannelNarration = () => {
+    const queryClient = useQueryClient();
+    const t = useTranslations('settings');
+
+    return useMutation({
+        mutationFn: (settings: ChannelNarrationSettings) =>
+            settingsService.setChannelNarration(settings),
+        onSuccess: (data) => {
+            queryClient.setQueryData(['channel-narration'], data);
+            toast.success(t('videoStyle.channel.narrationSaved'));
         },
         onError: () => {
             toast.error(t('videoStyle.channel.failed'));
