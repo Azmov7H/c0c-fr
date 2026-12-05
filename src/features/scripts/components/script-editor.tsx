@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 import { useScript, useUpdateScript, useGenerateScript } from '../hooks/use-scripts';
 import type { SceneTransition, ScriptSection } from '../types';
 import { scriptSceneLabel } from '../lib/script-labels';
+import { ScriptReadView } from './script-read-view';
 import { SCENE_TRANSITIONS, SCENE_TRANSITION_LABELS } from '../lib/transition-labels';
 import { useUnsavedChangesBlock } from '../../projects/components/workspace/unsaved-changes';
 
@@ -180,7 +181,12 @@ export const ScriptEditor = ({ scriptId }: { scriptId: string }) => {
                         </Badge>
                     ) : null}
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                    <ScriptReadView
+                        version={savedVersion}
+                        sections={sections}
+                        sceneLabel={(label) => (label ? scriptSceneLabel(t, label) : t('editor.untitled'))}
+                    />
                     <Button
                         variant="outline"
                         className="h-11 rounded-xl"
