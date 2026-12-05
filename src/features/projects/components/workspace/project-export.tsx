@@ -77,12 +77,23 @@ function statusBadge(t: WorkspaceTranslator, record: ExportRecordView) {
  * it: the export history, so a failed or cancelled export is visible and
  * never silently paid for.
  */
-export function ProjectExport({ projectId, title }: { projectId: string; title: string }) {
+export function ProjectExport({
+    projectId,
+    title,
+    canManageAllowance = false,
+}: {
+    projectId: string;
+    title: string;
+    /** Only the project owner may change how many exports it allows. */
+    canManageAllowance?: boolean;
+}) {
     const locale = useUrlLocale();
     const t = useTranslations('workspace');
     const [scope, setScope] = React.useState<Scope>('full');
     const [pending, setPending] = React.useState(false);
     const [idempotencyKey, setIdempotencyKey] = React.useState(newIdempotencyKey);
+    const [allowanceDraft, setAllowanceDraft] = React.useState<string | null>(null);
+    const [savingAllowance, setSavingAllowance] = React.useState(false);
     const queryClient = useQueryClient();
 
     const estimateQuery = useQuery({
@@ -139,6 +150,35 @@ export function ProjectExport({ projectId, title }: { projectId: string; title: 
 
     const records = historyQuery.data?.records ?? [];
 
+    // The allowance is the plan's number until the owner sets one here; the
+    // server decides both the range and who may write it.
+    const allowance = estimate?.allowance;
+    const allowanceEditable = canManageAllowance && Boolean(allowance && allowance.limit !== null);
+    const allowanceValue = allowanceDraft ?? String(allowance?.limit ?? 0);
+
+    const saveAllowance = async (limit: number | null) => {
+        setSavingAllowance(true);
+        try {
+            await exportService.setAllowance(projectId, limit);
+            setAllowanceDraft(null);
+            toast.success(t('export.allowanceEditorSaved'));
+            void queryClient.invalidateQueries({ queryKey: ['export'] });
+        } catch {
+            toast.error(t('export.allowanceEditorFailed'));
+        } finally {
+            setSavingAllowance(false);
+        }
+    };
+
+    const submitAllowance = () => {
+        const next = Number(allowanceValue);
+        if (!Number.isInteger(next) || next < 0 || next > 1000) {
+            toast.error(t('export.allowanceEditorFailed'));
+            return;
+        }
+        void saveAllowance(next);
+    };
+
     return (
         <div className="space-y-3" aria-label={t('export.aria')}>
             <div className="flex flex-wrap items-center gap-2">
@@ -190,6 +230,52 @@ export function ProjectExport({ projectId, title }: { projectId: string; title: 
                           })
                         : ''}
                 </p>
+            ) : null}
+
+            {allowanceEditable && allowance ? (
+                <div className="rounded-lg border border-border/60 p-3">
+                    <Label htmlFor="export-allowance" className="text-xs font-medium">
+                        {t('export.allowanceEditorLabel')}
+                    </Label>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                        <input
+                            id="export-allowance"
+                            type="number"
+                            min={0}
+                            max={1000}
+                            step={1}
+                            inputMode="numeric"
+                            value={allowanceValue}
+                            onChange={(e) => setAllowanceDraft(e.target.value)}
+                            className="h-9 w-20 rounded-md border border-input bg-background px-2 text-sm tabular-nums"
+                        />
+                        <Button
+                            size="sm"
+                            className="h-9"
+                            disabled={savingAllowance}
+                            onClick={submitAllowance}
+                        >
+                            {savingAllowance ? (
+                                <Loader2 className="me-1 size-4 animate-spin" aria-hidden="true" />
+                            ) : null}
+                            {t('export.allowanceEditorSave')}
+                        </Button>
+                        {allowance.source === 'manual' && allowance.planLimit != null ? (
+                            <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-9"
+                                disabled={savingAllowance}
+                                onClick={() => void saveAllowance(null)}
+                            >
+                                {t('export.allowanceEditorReset')} ({allowance.planLimit})
+                            </Button>
+                        ) : null}
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                        {t('export.allowanceEditorHint')}
+                    </p>
+                </div>
             ) : null}
 
             {blocked ? (

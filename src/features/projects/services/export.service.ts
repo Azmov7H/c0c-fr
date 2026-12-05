@@ -18,6 +18,10 @@ export interface ExportAllowance {
     /** `null` = the plan is not counted here (paid plans are priced). */
     limit: number | null;
     remaining: number | null;
+    /** Where `limit` came from: the plan's number, or one set on this project. */
+    source?: 'plan' | 'manual';
+    /** The plan's own number, so the panel can offer a way back to it. */
+    planLimit?: number | null;
 }
 
 export interface ExportEstimate {
@@ -53,6 +57,18 @@ export const exportService = {
         const response = await apiClient.get<ApiResponse<ExportEstimate>>(
             `/projects/${projectId}/export/estimate`,
             { params: { scope } }
+        );
+        return response.data.data;
+    },
+
+    /**
+     * Set this project's export allowance. `null` puts it back on the plan's
+     * number. The server is the authority on who may do this and on the range.
+     */
+    async setAllowance(projectId: string, limit: number | null): Promise<ExportAllowance> {
+        const response = await apiClient.patch<ApiResponse<ExportAllowance>>(
+            `/projects/${projectId}/export/allowance`,
+            { limit }
         );
         return response.data.data;
     },

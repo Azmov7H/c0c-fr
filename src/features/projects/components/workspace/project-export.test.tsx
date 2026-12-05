@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
     estimate: vi.fn(),
     history: vi.fn(),
     download: vi.fn(),
+    setAllowance: vi.fn(),
     toastSuccess: vi.fn(),
     toastError: vi.fn(),
 }));
@@ -30,6 +31,8 @@ vi.mock('@/features/projects/services/export.service', async () => {
             history: (projectId: string) => mocks.history(projectId),
             download: (projectId: string, scope: string, key: string) =>
                 mocks.download(projectId, scope, key),
+            setAllowance: (projectId: string, limit: number | null) =>
+                mocks.setAllowance(projectId, limit),
         },
     };
 });
@@ -65,14 +68,18 @@ const record = (overrides: Partial<ExportRecordView> = {}): ExportRecordView => 
     ...overrides,
 });
 
-function renderExport(locale: 'en' | 'ar' = 'en') {
+function renderExport(locale: 'en' | 'ar' = 'en', canManageAllowance = false) {
     const client = new QueryClient({
         defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     });
     return render(
         <WorkspaceIntlProvider locale={locale}>
             <QueryClientProvider client={client}>
-                <ProjectExport projectId="project-1" title="My Project" />
+                <ProjectExport
+                    projectId="project-1"
+                    title="My Project"
+                    canManageAllowance={canManageAllowance}
+                />
             </QueryClientProvider>
         </WorkspaceIntlProvider>
     );
@@ -82,6 +89,7 @@ beforeEach(() => {
     mocks.estimate.mockResolvedValue(estimate());
     mocks.history.mockResolvedValue({ records: [], meta: { page: 1, limit: 10, total: 0 } });
     mocks.download.mockResolvedValue(new Blob(['PK']));
+    mocks.setAllowance.mockResolvedValue({ used: 0, limit: 5, remaining: 5, source: 'manual', planLimit: 1 });
     vi.stubGlobal('URL', {
         ...URL,
         createObjectURL: () => 'blob:mock',
@@ -201,5 +209,59 @@ describe('project export', () => {
                 expect.stringContaining('free export')
             );
         });
+    });
+
+    it('lets the owner change the allowance, and saves the number the server accepts', async () => {
+        renderExport('en', true);
+
+        expect(await screen.findByLabelText(/allowed exports/i, {}, { timeout: 5000 })).toBeTruthy();
+        const input = screen.getByLabelText(/allowed exports/i) as HTMLInputElement;
+        expect(input.value).toBe('1');
+
+        fireEvent.change(input, { target: { value: '5' } });
+        fireEvent.click(screen.getByRole('button', { name: /^save$/i }));
+
+        await vi.waitFor(() => {
+            expect(mocks.setAllowance).toHaveBeenCalledWith('project-1', 5);
+        });
+        await vi.waitFor(() => {
+            expect(mocks.toastSuccess).toHaveBeenCalledWith('Export allowance updated');
+        });
+    });
+
+    it('offers a way back to the plan default only when a number was set', async () => {
+        mocks.estimate.mockResolvedValue(
+            estimate({
+                allowance: { used: 2, limit: 5, remaining: 3, source: 'manual', planLimit: 1 },
+            })
+        );
+
+        renderExport('en', true);
+
+        const reset = await screen.findByRole('button', { name: /use plan default/i }, { timeout: 5000 });
+        fireEvent.click(reset);
+
+        await vi.waitFor(() => {
+            expect(mocks.setAllowance).toHaveBeenCalledWith('project-1', null);
+        });
+    });
+
+    it('shows no allowance editor to someone who does not own the project, or on a priced plan', async () => {
+        // Not the owner.
+        renderExport('en', false);
+        expect(await screen.findByText(/4 KB/, {}, { timeout: 5000 })).toBeTruthy();
+        expect(screen.queryByLabelText(/allowed exports/i)).toBeNull();
+        cleanup();
+
+        // Priced plan: there is no allowance number to edit.
+        mocks.estimate.mockResolvedValue(
+            estimate({
+                plan: 'pro',
+                allowance: { used: 0, limit: null, remaining: null },
+            })
+        );
+        renderExport('en', true);
+        expect(await screen.findByText(/4 KB/, {}, { timeout: 5000 })).toBeTruthy();
+        expect(screen.queryByLabelText(/allowed exports/i)).toBeNull();
     });
 });

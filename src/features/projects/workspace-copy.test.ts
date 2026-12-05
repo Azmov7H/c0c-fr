@@ -193,6 +193,12 @@ const FLOOR = {
             "minutes": "expires in {minutes, plural, one {# minute} other {# minutes}}"
         },
         "export": {
+            "allowanceEditorFailed": "Could not change the allowance. Enter a whole number from 0 to 1000.",
+            "allowanceEditorHint": "How many exports this project allows. Only this project changes.",
+            "allowanceEditorLabel": "Allowed exports",
+            "allowanceEditorReset": "Use plan default",
+            "allowanceEditorSave": "Save",
+            "allowanceEditorSaved": "Export allowance updated",
             "allowanceLeft": " · {remaining} of {limit} {limit, plural, one {free export} other {free exports}} left",
             "aria": "Export project",
             "blockedAllowance": "You have used your {limit} {limit, plural, one {free export} other {free exports}} for this project.",

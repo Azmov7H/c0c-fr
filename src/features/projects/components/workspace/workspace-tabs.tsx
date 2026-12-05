@@ -174,7 +174,11 @@ function WorkspaceTabsInner({ projectId, role, tab, onTabChange }: WorkspaceTabs
                 <div className="space-y-6">
                     <PreviewPanel projectId={projectId} />
                     <div id="export">
-                        <ProjectExport projectId={projectId} title={t('assets.projectTitle')} />
+                        <ProjectExport
+                            projectId={projectId}
+                            title={t('assets.projectTitle')}
+                            canManageAllowance={role === 'owner'}
+                        />
                     </div>
                 </div>
             </TabsContent>
