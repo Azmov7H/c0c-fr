@@ -224,6 +224,23 @@
         "seo": "SEO"
       }
     },
+    "aiOperations": {
+      "title": "AI operations",
+      "description": "Every model call and generation job: provider, model, latency, credits and the error it left. Read only.",
+      "empty": "No operations match this filter",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {totalPages}",
+      "columns": {
+        "when": "When",
+        "operation": "Operation",
+        "status": "Status",
+        "provider": "Provider",
+        "latency": "Latency",
+        "credits": "Credits",
+        "tokens": "Tokens"
+      }
+    },
     "credits": {
       "title": "Credit accounts",
       "description": "Balance, credits held by running jobs, and the last movement for every account. Read only.",
