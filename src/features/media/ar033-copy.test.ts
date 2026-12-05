@@ -219,6 +219,11 @@ const MEDIA_ADDITIONS = {
     attribution: {
         photoBy: 'Photo by',
         on: 'on',
+        // Added with the Wikimedia Commons source: the credit a Commons file owes.
+        credit: 'Photo:',
+        viaCommons: 'via Wikimedia Commons',
+        licenseUnknown: 'license on the file page',
+        unknownAuthor: 'Wikimedia Commons contributor',
     },
     library: {
         title: 'Media library',

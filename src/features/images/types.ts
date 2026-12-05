@@ -75,6 +75,37 @@ export interface ImageSearchParams {
  * This is what travels with the asset, so the attribution is always
  * available — including its referral parameters.
  */
+/** What a Wikimedia Commons asset carries so its credit can be shown. */
+export interface CommonsAssetMetadata {
+    provider: 'wikimedia';
+    author?: string;
+    license?: string;
+    pageUrl?: string;
+    commonsTitle?: string;
+}
+
+/**
+ * The Commons equivalent of `unsplashMetadataOf`: null for anything that is not a Commons
+ * asset, so a surface can ask each source in turn without inspecting the shape.
+ */
+export const commonsMetadataOf = (
+    metadata: Record<string, unknown> | undefined
+): CommonsAssetMetadata | null => {
+    if (!metadata || metadata.provider !== 'wikimedia') return null;
+    const str = (value: unknown): string | undefined =>
+        typeof value === 'string' && value !== '' ? value : undefined;
+    const pageUrl = str(metadata.pageUrl);
+    const commonsTitle = str(metadata.commonsTitle);
+    if (!pageUrl && !commonsTitle) return null;
+    return {
+        provider: 'wikimedia',
+        author: str(metadata.author),
+        license: str(metadata.license),
+        pageUrl,
+        commonsTitle,
+    };
+};
+
 export const unsplashMetadataFromPhoto = (photo: UnsplashPhoto): UnsplashAssetMetadata => ({
     source: 'unsplash',
     photoId: photo.photoId,
