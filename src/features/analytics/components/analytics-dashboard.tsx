@@ -74,9 +74,9 @@ export function AnalyticsDashboard() {
                     <>
                         <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
                             <Metric label={t('metrics.projects')} value={data.overview.totalProjects} icon={FolderKanban} sub={t('metrics.projectsSub', { count: data.overview.completedProjects })} locale={locale} />
-                            <Metric label={t('metrics.scripts')} value={data.overview.totalScripts} icon={FileText} sub={t('metrics.scriptsSub', { count: data.overview.activeProjects })} locale={locale} />
-                            <Metric label={t('metrics.thumbnails')} value={data.overview.totalThumbnails} icon={ImageIcon} sub={t('metrics.thumbnailsSub', { count: data.overview.draftProjects })} locale={locale} />
-                            <Metric label={t('metrics.mediaAudio')} value={data.overview.totalMediaItems + data.overview.totalAudioSuggestions} icon={Music} sub={t('metrics.mediaAudioSub', { count: data.overview.archivedProjects })} locale={locale} />
+                            <Metric label={t('metrics.scripts')} value={data.overview.totalScripts} icon={FileText} sub={t('metrics.scriptsSub', { count: data.overview.totalProjects })} locale={locale} />
+                            <Metric label={t('metrics.thumbnails')} value={data.overview.totalThumbnails} icon={ImageIcon} locale={locale} />
+                            <Metric label={t('metrics.mediaAudio')} value={data.overview.totalMediaItems + data.overview.totalAudioSuggestions} icon={Music} locale={locale} />
                         </div>
 
                         <Card className="border-border/50">
@@ -88,20 +88,35 @@ export function AnalyticsDashboard() {
                                 <Badge variant="outline">{t('activity.measured')}</Badge>
                             </CardHeader>
                             <CardContent className="p-4">
-                                <div dir="ltr" role="table" aria-label={t('activity.aria')} className="space-y-2">
+                                {/*
+                                 * The bars scale to the busiest day of the week. A fixed
+                                 * multiplier made five events and twenty look identical and
+                                 * left a quiet week looking like a busy one.
+                                 */}
+                                <div role="table" aria-label={t('activity.aria')} className="space-y-2">
                                     {data.weeklyActivity.map((row) => {
                                         const total = row.projects + row.scripts;
+                                        const busiest = Math.max(
+                                            1,
+                                            ...data.weeklyActivity.map((day) => day.projects + day.scripts)
+                                        );
                                         return (
                                             <div key={row.day} role="row" className="flex items-center gap-3">
                                                 <span className="w-12 text-xs font-semibold">{weekdayLabel(row.day, locale)}</span>
                                                 <div className="h-3 flex-1 overflow-hidden rounded bg-muted" aria-hidden="true">
-                                                    <div className="h-full rounded bg-primary" style={{ width: `${Math.min(100, total * 20)}%` }} />
+                                                    <div
+                                                        className="h-full rounded bg-primary"
+                                                        style={{ width: `${Math.round((total / busiest) * 100)}%` }}
+                                                    />
                                                 </div>
-                                                <span className="w-8 text-right text-xs tabular-nums">{total}</span>
+                                                <span className="w-8 text-end text-xs tabular-nums">{formatNumber(total, locale as "en" | "ar")}</span>
                                             </div>
                                         );
                                     })}
                                 </div>
+                                {data.weeklyActivity.every((row) => row.projects + row.scripts === 0) && (
+                                    <p className="mt-3 text-xs text-muted-foreground">{t('activity.quietWeek')}</p>
+                                )}
                             </CardContent>
                         </Card>
 
@@ -177,7 +192,7 @@ export function AnalyticsDashboard() {
     );
 }
 
-function Metric({ label, value, sub, icon: Icon, locale }: { label: string; value: number; sub: string; icon: React.ElementType; locale: string }) {
+function Metric({ label, value, sub, icon: Icon, locale }: { label: string; value: number; sub?: string; icon: React.ElementType; locale: string }) {
     return (
         <Card className="border-border/50">
             <CardContent className="p-5">
@@ -186,7 +201,7 @@ function Metric({ label, value, sub, icon: Icon, locale }: { label: string; valu
                     <Icon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                 </div>
                 <p className="mt-2 text-3xl font-black tracking-tight tabular-nums">{formatNumber(value, locale as "en" | "ar")}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{sub}</p>
+                {sub ? <p className="mt-1 text-xs text-muted-foreground">{sub}</p> : null}
             </CardContent>
         </Card>
     );
