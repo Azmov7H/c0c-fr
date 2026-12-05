@@ -64,5 +64,13 @@
     "saveFailed": "فشل حفظ تغييرات النص",
     "deleted": "تم حذف النص",
     "deleteFailed": "فشل حذف النص"
+  },
+  "readView": {
+    "trigger": "عرض للقراءة",
+    "title": "السيناريو — الإصدار {version}",
+    "description": "النص كما سيُسمع، بخط كبير ومسافات مريحة للقراءة.",
+    "empty": "لا توجد مشاهد لعرضها بعد.",
+    "emptyScene": "—",
+    "duration": "{seconds} ث"
   }
 }
