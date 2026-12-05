@@ -261,6 +261,19 @@ describe('deriveStages (P11.1)', () => {
         expect(stage(withEffects, 'sfx').detail).toContain('1 effect layer(s)');
     });
 
+    it('a narration stored as ordered parts counts as finished', () => {
+        const split = audio({
+            fileUrl: undefined,
+            narrationSegments: [
+                { index: 0, fileUrl: 'https://res.cloudinary.com/x/part-0.wav', durationSec: 54 },
+                { index: 1, fileUrl: 'https://res.cloudinary.com/x/part-1.wav', durationSec: 38 },
+            ],
+        });
+        const stages = deriveStages(snapshot({ audio: [split] }));
+        expect(stage(stages, 'narration').complete).toBe(true);
+        expect(stage(stages, 'narration').detail).toBe('Narration ready');
+    });
+
     it('an audio row without a file is not a finished layer', () => {
         const stages = deriveStages(snapshot({ audio: [audio({ fileUrl: undefined })] }));
         expect(stage(stages, 'narration').complete).toBe(false);

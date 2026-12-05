@@ -85,7 +85,9 @@ export function AudioTab({ projectId, role }: { projectId: string; role: Project
                 !row.isDeleted &&
                 audioLayerOf(row) === 'narration' &&
                 row.status === 'completed' &&
-                Boolean(row.fileUrl)
+                // A narration too long for one file is stored as ordered parts
+                // with no fileUrl; it is still a finished narration.
+                (Boolean(row.fileUrl) || (row.narrationSegments?.length ?? 0) > 0)
         )
         .sort(
             (a, b) =>
@@ -142,7 +144,9 @@ export function AudioTab({ projectId, role }: { projectId: string; role: Project
             {detail ? (
                 <VoicePanel
                     detail={detail}
-                    playbackUrl={narrationTrack?.fileUrl}
+                    playbackUrl={
+                        narrationTrack?.fileUrl ?? narrationTrack?.narrationSegments?.[0]?.fileUrl
+                    }
                     canEdit={canEdit}
                     compact
                     canGenerateMissing={canGenerateMissing}
@@ -179,6 +183,26 @@ export function AudioTab({ projectId, role }: { projectId: string; role: Project
                         className="w-full sm:w-96"
                         aria-label={t('audio.fullTrackAria')}
                     />
+                </div>
+            ) : null}
+
+            {narrationTrack && !narrationTrack.fileUrl && narrationTrack.narrationSegments?.length ? (
+                <div className="space-y-1.5">
+                    <span className="text-xs font-medium">
+                        {tm('audio.narration')} · {narrationTrack.narrationSegments.length}
+                    </span>
+                    <div className="space-y-1.5">
+                        {narrationTrack.narrationSegments.map((part) => (
+                            <audio
+                                key={`${part.index}-${part.fileUrl}`}
+                                controls
+                                preload="none"
+                                src={part.fileUrl}
+                                className="w-full sm:w-96"
+                                aria-label={t('audio.sceneNarrationAria', { n: part.index + 1 })}
+                            />
+                        ))}
+                    </div>
                 </div>
             ) : null}
 

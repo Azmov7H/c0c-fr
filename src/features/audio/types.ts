@@ -39,6 +39,12 @@ export interface AudioSuggestion {
     analysisConfidence: number;
     status: AudioStatus;
     fileUrl?: string;
+    /**
+     * A narration too long to store as one file is kept as ordered parts (the
+     * render worker joins them). Such a row has no fileUrl, so anything that
+     * asks "is there narration?" has to look here too.
+     */
+    narrationSegments?: { index: number; fileUrl: string; durationSec: number }[];
     durationSeconds?: number;
     format?: AudioAssetFormat;
     fileSize?: number;
