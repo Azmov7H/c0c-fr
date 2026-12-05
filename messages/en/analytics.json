@@ -9,15 +9,14 @@
     "thumbnails": "Thumbnails",
     "mediaAudio": "Media & audio",
     "projectsSub": "{count} completed",
-    "scriptsSub": "{count} in progress",
-    "thumbnailsSub": "{count} drafts",
-    "mediaAudioSub": "{count} archived · by platform below"
+    "scriptsSub": "Across {count, plural, one {# project} other {# projects}}"
   },
   "activity": {
     "title": "Creation activity (last 7 days)",
     "description": "Projects + scripts created per day — measured, not views",
     "measured": "Measured",
-    "aria": "Creation activity by day"
+    "aria": "Creation activity by day",
+    "quietWeek": "No work recorded this week yet."
   },
   "completion": {
     "title": "Project completion",

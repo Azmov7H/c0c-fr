@@ -116,6 +116,31 @@ describe('AnalyticsDashboard (P01)', () => {
         expect(screen.queryByText('2.4M')).toBeNull();
     });
 
+    it('scales the week to its busiest day and says when nothing happened', () => {
+        mocks.stats.data = stats({
+            weeklyActivity: [
+                { day: 'Mon', projects: 0, scripts: 0 },
+                { day: 'Tue', projects: 0, scripts: 0 },
+            ],
+        }) as never;
+        mocks.stats.isLoading = false;
+        mocks.stats.isError = false;
+        renderUi();
+        expect(screen.getByText('No work recorded this week yet.')).toBeTruthy();
+    });
+
+    it('does not attach a project count to a metric it does not describe', () => {
+        mocks.stats.data = stats() as never;
+        mocks.stats.isLoading = false;
+        mocks.stats.isError = false;
+        renderUi();
+        // Thumbnails and media used to carry "1 drafts" and "0 archived" under
+        // them - project counts dressed as sub-counts of something else.
+        expect(screen.queryByText('1 drafts')).toBeNull();
+        expect(screen.queryByText('0 archived · by platform below')).toBeNull();
+        expect(screen.getByText('Across 3 projects')).toBeTruthy();
+    });
+
     it('error state explains itself', () => {
         mocks.stats.data = undefined;
         mocks.stats.isLoading = false;
