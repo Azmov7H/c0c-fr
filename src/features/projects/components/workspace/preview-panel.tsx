@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useProjectVideo } from '@/features/advertisements/hooks/use-advertisements';
 import { useProjectMedia } from '@/features/media/hooks/use-media';
+import dynamic from 'next/dynamic';
 import { useProjectScripts } from '@/features/scripts/hooks/use-scripts';
 import { useProjectThumbnails } from '@/features/thumbnails/hooks/use-thumbnails';
 import { SCENE_TRANSITION_LABELS } from '@/features/scripts/lib/transition-labels';
@@ -19,6 +20,14 @@ import { useProject } from '../../hooks/use-projects';
 import { sceneImages } from '../../lib/stages';
 import { missingAssetLabel } from '../../lib/workspace-labels';
 import { validateVoiceoverSegments, type SceneVoiceStatus } from '../../lib/voiceover-status';
+
+// The sound review card is only needed on this tab; keeping its audio hooks
+// and markup out of the route's first load leaves the project route inside its
+// 260 kB budget.
+const PreviewSoundCard = dynamic(
+    () => import('./preview-sound-card').then((mod) => mod.PreviewSoundCard),
+    { ssr: false, loading: () => null }
+);
 
 /**
  * WP6 — a read-only review surface. The cover follows stored project/thumbnail
@@ -78,11 +87,15 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
 
     if (!script && !thumbUrl && images.length === 0 && voiceRows.length === 0) {
         return (
-            <EmptyState
-                title={t('preview.emptyTitle')}
-                description={t('preview.emptyDescription')}
-                icon={PackageOpen}
-            />
+            <div className="space-y-6">
+                <EmptyState
+                    title={t('preview.emptyTitle')}
+                    description={t('preview.emptyDescription')}
+                    icon={PackageOpen}
+                />
+                {/* A project can hold audio before it holds anything else. */}
+                <PreviewSoundCard projectId={projectId} />
+            </div>
         );
     }
 
@@ -176,6 +189,8 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
                     </CardContent>
                 </Card>
             ) : null}
+
+            <PreviewSoundCard projectId={projectId} />
 
             {sections.length ? (
                 <Card>
