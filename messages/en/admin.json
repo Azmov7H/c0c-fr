@@ -224,6 +224,24 @@
         "seo": "SEO"
       }
     },
+    "auditLogs": {
+      "title": "Audit log",
+      "description": "Every privileged write: who did it, what it touched, and why. Read only.",
+      "empty": "No audit entries match this filter",
+      "noReason": "No reason recorded",
+      "unknownActor": "Unknown actor",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {totalPages}",
+      "columns": {
+        "when": "When",
+        "action": "Action",
+        "actor": "Actor",
+        "target": "Target",
+        "outcome": "Result",
+        "reason": "Reason"
+      }
+    },
     "renders": {
       "title": "Renders",
       "description": "Render jobs and why they failed. Read only.",
