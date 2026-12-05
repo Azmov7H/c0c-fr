@@ -25,11 +25,15 @@ export function PreviewSoundCard({ projectId }: { projectId: string }) {
     const suggested = layers
         .filter((row) => audioLayerOf(row) === 'sfx')
         .flatMap((row) => row.sfxSuggestions ?? []);
-    const fullNarration = layers.find(
-        (row) => audioLayerOf(row) === 'narration' && row.status === 'completed' && Boolean(row.fileUrl)
+    const narrationRow = layers.find(
+        (row) => audioLayerOf(row) === 'narration' && row.status === 'completed'
     );
+    const narrationParts = narrationRow?.narrationSegments ?? [];
+    // A narration past the upload cap is stored as ordered parts with no merged
+    // file; the player starts on part one and the label says how many there are.
+    const narrationUrl = narrationRow?.fileUrl ?? narrationParts[0]?.fileUrl;
 
-    if (!playable.length && !suggested.length && !fullNarration?.fileUrl) return null;
+    if (!playable.length && !suggested.length && !narrationUrl) return null;
 
     return (
         <Card id="preview-sound">
@@ -42,16 +46,21 @@ export function PreviewSoundCard({ projectId }: { projectId: string }) {
                 <CardDescription>{t('preview.soundDescription')}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-                {fullNarration?.fileUrl ? (
+                {narrationUrl ? (
                     <div className="space-y-1.5">
                         <span className="text-xs font-medium">{t('preview.fullNarration')}</span>
                         <audio
                             controls
                             preload="none"
-                            src={fullNarration.fileUrl}
+                            src={narrationUrl}
                             className="w-full sm:w-96"
                             aria-label={t('preview.fullNarrationAria')}
                         />
+                        {narrationParts.length > 1 ? (
+                            <span className="block text-[11px] text-muted-foreground">
+                                {t('preview.narrationParts', { count: narrationParts.length })}
+                            </span>
+                        ) : null}
                     </div>
                 ) : null}
                 {playable.length ? (

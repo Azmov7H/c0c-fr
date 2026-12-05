@@ -157,7 +157,8 @@
       "thumbnail": "thumbnail",
       "sceneImages": "scene images",
       "narration": "narration"
-    }
+    },
+    "narrationParts": "{count, plural, one {# part, playing part 1} other {# parts, playing part 1}}"
   },
   "content": {
     "versionsTitle": "Script versions",
