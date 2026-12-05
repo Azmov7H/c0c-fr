@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { getQueryClient, makeQueryClient } from './query-client';
+import { ApiError } from './api-error';
+import { getQueryClient, isRateLimitedError, makeQueryClient } from './query-client';
 
 /**
  * T18 — the QueryClient boundary rule: the browser keeps ONE client (module
@@ -14,8 +15,29 @@ describe('query-client', () => {
         const options = client.getDefaultOptions().queries as Record<string, unknown>;
         expect(options.staleTime).toBe(5 * 60 * 1000);
         expect(options.gcTime).toBe(10 * 60 * 1000);
-        expect(options.retry).toBe(1);
+        expect(typeof options.retry).toBe('function');
         expect(options.refetchOnWindowFocus).toBe(false);
+    });
+
+    it('retries a transient failure once and a rate-limited one never', () => {
+        const client = makeQueryClient();
+        const retry = client.getDefaultOptions().queries?.retry as (
+            failureCount: number,
+            error: unknown
+        ) => boolean;
+
+        const rateLimited = new ApiError({
+            code: 'TOO_MANY_REQUESTS',
+            message: 'Too many requests, please try again later.',
+            status: 429,
+        });
+
+        expect(retry(0, new Error('network'))).toBe(true);
+        expect(retry(1, new Error('network'))).toBe(false);
+        // The counter is still running: a retry only spends another hit.
+        expect(retry(0, rateLimited)).toBe(false);
+        expect(isRateLimitedError(rateLimited)).toBe(true);
+        expect(isRateLimitedError(new Error('network'))).toBe(false);
     });
 
     it('on the server every call returns a FRESH client (no SSR request sharing)', () => {
