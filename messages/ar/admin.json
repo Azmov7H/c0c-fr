@@ -16,6 +16,7 @@
     "items.aiOperations",
     "items.aiProviders",
     "items.projects",
+    "items.preparations",
     "items.systemHealth",
     "items.auditLogs",
     "items.settings",
@@ -59,6 +60,7 @@
     "admin": "الإدارة"
   },
   "items": {
+    "preparations": "التحضير",
     "overview": "نظرة عامة",
     "users": "المستخدمون",
     "subscriptions": "الاشتراكات",
@@ -195,6 +197,31 @@
         "page": "صفحة {page} من {total}",
         "previous": "السابق",
         "next": "التالي"
+      }
+    },
+    "preparations": {
+      "title": "التحضير",
+      "description": "تحضير الأصول لكل مشروع: أي خطوة تعطلت أو فشلت، وعدد المحاولات، والخطأ الذي تركته. للقراءة فقط.",
+      "empty": "لا توجد عمليات تحضير مطابقة لهذا الفلتر",
+      "noError": "لا يوجد خطأ",
+      "attempts": "{count} محاولة",
+      "previous": "السابق",
+      "next": "التالي",
+      "pageOf": "صفحة {page} من {totalPages}",
+      "columns": {
+        "project": "المشروع",
+        "status": "التشغيل",
+        "resources": "الخطوات",
+        "error": "آخر خطأ",
+        "updated": "آخر تحديث"
+      },
+      "kinds": {
+        "script": "النص",
+        "voiceover": "التعليق الصوتي",
+        "music": "الموسيقى",
+        "images": "الصور",
+        "sfx": "المؤثرات",
+        "seo": "تحسين الظهور"
       }
     },
     "renders": {
