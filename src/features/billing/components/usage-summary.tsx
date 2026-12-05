@@ -118,20 +118,20 @@ export function UsageSummary({ summary }: UsageSummaryProps) {
                     <h3 className="text-sm font-semibold">{billingT('usage.included')}</h3>
                     <dl className="mt-3 grid gap-3 sm:grid-cols-3">
                         {limitRows.map(([key, value]) => (
-                            <div key={key} className="rounded-lg border border-border/50 px-3 py-2">
+                            <div key={key} className="rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
                                 <dt className="text-xs text-muted-foreground">
                                     {copy.quotaLabel(key)}
                                 </dt>
-                                <dd className="mt-0.5 text-sm font-medium">
+                                <dd className="mt-1.5 text-base font-semibold">
                                     {copy.limit(value, locale)}
                                 </dd>
                             </div>
                         ))}
-                        <div className="rounded-lg border border-border/50 px-3 py-2">
+                        <div className="rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
                             <dt className="text-xs text-muted-foreground">
                                 {billingT('usage.concurrent')}
                             </dt>
-                            <dd className="mt-0.5 text-sm font-medium">
+                            <dd className="mt-1.5 text-base font-semibold">
                                 {summary.concurrentGenerations}
                             </dd>
                         </div>
