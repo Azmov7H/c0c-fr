@@ -35,6 +35,11 @@ vi.mock('../hooks/use-projects', () => ({
     useProjects: () => mocks.projects,
 }));
 
+vi.mock('../hooks/use-collaboration', () => ({
+    useMyInvites: () => ({ data: [], isLoading: false }),
+    useAnswerInvite: () => ({ mutate: vi.fn(), isPending: false }),
+}));
+
 describe('ProjectsView empty states', () => {
     afterEach(() => {
         cleanup();

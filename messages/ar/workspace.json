@@ -312,7 +312,17 @@
       "alreadyMember": "هذا الشخص عضو بالفعل.",
       "selfInvite": "لا يمكنك دعوة نفسك.",
       "limitReached": "وصلت لحدّ المتعاونين في خطتك."
-    }
+    },
+    "choose": "اختيار",
+    "clearPerson": "إلغاء اختيار الشخص",
+    "inviteByEmail": "الدعوة بالبريد الإلكتروني بدلًا من ذلك",
+    "inviteDescriptionSearch": "ابحث عن الشخص واختره وحدّد دوره. لا تحتاج إلى معرفة بريده.",
+    "inviteReadyTitlePerson": "الدعوة جاهزة إلى {name}",
+    "searchEmpty": "لا أحد يطابق هذا الاسم أو البريد.",
+    "searchLabel": "ابحث عن شخص",
+    "searchLoading": "جارٍ البحث…",
+    "searchPlaceholder": "الاسم أو البريد الإلكتروني",
+    "searchResultsAria": "الأشخاص الذين عُثِر عليهم"
   },
   "activity": {
     "title": "النشاط",

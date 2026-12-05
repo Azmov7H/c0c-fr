@@ -32,6 +32,14 @@ const mocks = vi.hoisted(() => ({
         refetch: vi.fn(),
     },
     invites: { data: [], isLoading: false, refetch: vi.fn() },
+    people: [
+        {
+            id: 'u3',
+            name: 'Katherine Johnson',
+            avatar: null,
+            emailHint: 'k...@example.com',
+        },
+    ],
 }));
 
 vi.mock('@/store/auth-store', () => ({
@@ -44,6 +52,7 @@ vi.mock('../../hooks/use-collaboration', () => {
     return {
         useProjectMembers: () => mocks.members,
         useProjectInvites: () => mocks.invites,
+        usePeopleSearch: () => ({ data: mocks.people, isLoading: false }),
         useUpdateMemberRole: mutation,
         useRemoveMember: mutation,
         useCreateInvite: mutation,

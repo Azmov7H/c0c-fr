@@ -55,6 +55,17 @@ const FLOOR: Catalog = {
     archiveDescription: 'Projects you have archived. Restore one to put it back in the active list.',
     newProject: 'New Project'
   },
+  inviteRequests: {
+    title: 'Invitations waiting for you',
+    description: 'Someone invited you to a project. Accept or decline it here.',
+    listAria: 'Project invitations',
+    invitedBy: 'From {name}, as {role}',
+    accept: 'Accept',
+    decline: 'Decline',
+    accepted: 'Invitation accepted.',
+    declined: 'Invitation declined.',
+    answerFailed: 'Could not send your answer.'
+  },
   toolbar: {
     searchAria: 'Search projects',
     searchPlaceholder: 'Search projects...',

@@ -1,5 +1,8 @@
 {
-  "stageBadge": {"current": "الآن", "next": "التالي"},
+  "stageBadge": {
+    "current": "الآن",
+    "next": "التالي"
+  },
   "metadata": {
     "title": "المشاريع",
     "description": "أدر مشاريع المحتوى والنصوص وسير العمل بالذكاء الاصطناعي.",
@@ -272,5 +275,16 @@
     "descriptionTooLong": "يجب ألا يتجاوز الوصف {limit} حرفًا",
     "ideaRequired": "فكرة المحتوى مطلوبة",
     "ideaTooLong": "يجب ألا تتجاوز الفكرة {limit} حرفًا"
+  },
+  "inviteRequests": {
+    "title": "دعوات بانتظار ردك",
+    "description": "أرسل لك أحدهم دعوة للانضمام إلى مشروع. اقبلها أو ارفضها من هنا.",
+    "listAria": "دعوات المشاريع",
+    "invitedBy": "من {name} بدور {role}",
+    "accept": "قبول",
+    "decline": "رفض",
+    "accepted": "تم قبول الدعوة.",
+    "declined": "تم رفض الدعوة.",
+    "answerFailed": "تعذّر إرسال ردك."
   }
 }
