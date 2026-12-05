@@ -25,6 +25,7 @@ vi.mock('@/features/thumbnails/hooks/use-thumbnails', () => ({
 vi.mock('@/features/media/hooks/use-media', () => ({
     useProjectMedia: () => mocks.media,
 }));
+vi.mock('@/features/audio/hooks/use-audio', () => ({ useProjectAudio: () => ({ data: [], isLoading: false }) }));
 vi.mock('@/features/advertisements/hooks/use-advertisements', () => ({
     useProjectVideo: () => ({ data: mocks.detail, isLoading: false }),
 }));
