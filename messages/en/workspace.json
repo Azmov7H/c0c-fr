@@ -115,7 +115,8 @@
         "ready": "Exported at least once",
         "empty": "Not exported yet"
       }
-    }
+    },
+    "waitingOnYou": "Waiting on you: {stage}"
   },
   "preview": {
     "loading": "Loading preview",

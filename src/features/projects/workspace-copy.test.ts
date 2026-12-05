@@ -405,6 +405,7 @@ const FLOOR = {
             "currentStep": "Current step",
             "loading": "Loading workflow stages",
             "nextAction": "Do this now: {stage}",
+            "waitingOnYou": "Waiting on you: {stage}",
             "noStage": "No step yet",
             "openSteps": "All production steps",
             "stageAria": "{label} — {state}",
