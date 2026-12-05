@@ -16,6 +16,7 @@ import { seoKeys } from '@/features/seo/hooks/use-seo';
 import { thumbnailsKeys } from '@/features/thumbnails/hooks/use-thumbnails';
 import { useAuthStore } from '@/store/auth-store';
 import { useRealtimeStore } from '@/store/realtime-store';
+import { resetRealtimeRouteAvailability } from '@/lib/realtime-availability';
 import type { User } from '@/types';
 
 /**
@@ -62,8 +63,12 @@ const mockUser: User = {
     updatedAt: '2026-01-01T00:00:00.000Z',
 };
 
-/** Token endpoint stub; the hook must never read the httpOnly cookie itself. */
-function stubTokenEndpoint(ok = true, fail = false) {
+/**
+ * Token endpoint stub; the hook must never read the httpOnly cookie itself.
+ * `routeAvailable` answers the one-shot engine.io handshake probe: false is a
+ * host that has no socket route (the Vercel deployment).
+ */
+function stubTokenEndpoint(ok = true, fail = false, routeAvailable = true) {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
         if (String(input).includes('/api/auth/ws-token')) {
             if (fail) throw new Error('offline');
@@ -72,11 +77,17 @@ function stubTokenEndpoint(ok = true, fail = false) {
                 status: 200,
             });
         }
+        if (String(input).includes('/api/v1/ws')) {
+            return new Response('{}', { status: routeAvailable ? 200 : 404 });
+        }
         return new Response('{}', { status: 404 });
     });
     vi.stubGlobal('fetch', fetchMock);
     return fetchMock;
 }
+
+const callsTo = (fetchMock: ReturnType<typeof vi.fn>, fragment: string) =>
+    fetchMock.mock.calls.filter((call) => String(call[0]).includes(fragment)).length;
 
 function setup(user: User | null) {
     st.userBox.user = user;
@@ -117,6 +128,7 @@ const invalidatedKeys = (invalidate: {
 beforeEach(() => {
     vi.clearAllMocks(); // per-test counts: io, toasts, socket.disconnect accumulate otherwise
     st.handlers.clear();
+    resetRealtimeRouteAvailability(); // the probe answer is per page load
     useRealtimeStore.setState({ isConnected: false });
     useAuthStore.setState({ user: mockUser, isAuthenticated: true, isLoading: false });
 });
@@ -167,24 +179,24 @@ describe('useWebSocket', () => {
         await act(async () => {});
 
         expect(st.io.mock.calls.length).toBe(0); // no socket without a token
-        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(callsTo(fetchMock, '/api/auth/ws-token')).toBe(1);
 
         await act(async () => {
             await vi.advanceTimersByTimeAsync(1000);
         });
-        expect(fetchMock).toHaveBeenCalledTimes(2); // the retry fired
+        expect(callsTo(fetchMock, '/api/auth/ws-token')).toBe(2); // the retry fired
 
         // Unmount while a retry is pending → the timer must be cancelled (no
         // post-logout socket attempts).
         await act(async () => {
             await vi.advanceTimersByTimeAsync(2000);
         });
-        const callsAtUnmount = fetchMock.mock.calls.length;
+        const callsAtUnmount = callsTo(fetchMock, '/api/auth/ws-token');
         unmount();
         await act(async () => {
             await vi.advanceTimersByTimeAsync(32_000);
         });
-        expect(fetchMock.mock.calls.length).toBe(callsAtUnmount);
+        expect(callsTo(fetchMock, '/api/auth/ws-token')).toBe(callsAtUnmount);
     });
 
     it('a token endpoint that throws (offline) takes the same silent-retry path', async () => {
@@ -293,6 +305,79 @@ describe('useWebSocket', () => {
             description: 'no access',
         });
         expect(toasts.error).toHaveBeenCalledWith('WebSocket Error', { description: 'boom' });
+    });
+
+    it('a host without the socket route stops after one probe instead of retrying', async () => {
+        vi.useFakeTimers();
+        const fetchMock = stubTokenEndpoint(true, false, false);
+        setup(mockUser);
+        await act(async () => {});
+
+        // One handshake probe, no token fetch, no socket, and no backoff loop.
+        expect(callsTo(fetchMock, '/api/v1/ws')).toBe(1);
+        expect(callsTo(fetchMock, '/api/auth/ws-token')).toBe(0);
+        expect(st.io.mock.calls.length).toBe(0);
+        expect(useRealtimeStore.getState().gaveUp).toBe(true);
+
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(60_000);
+        });
+        expect(callsTo(fetchMock, '/api/v1/ws')).toBe(1); // nothing retried
+        expect(callsTo(fetchMock, '/api/auth/ws-token')).toBe(0);
+    });
+
+    it('a ws-token route that is absent stops retrying the same way', async () => {
+        vi.useFakeTimers();
+        const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+            if (String(input).includes('/api/auth/ws-token')) return new Response('{}', { status: 404 });
+            return new Response('{}', { status: 200 });
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        setup(mockUser);
+        await act(async () => {});
+
+        expect(st.io.mock.calls.length).toBe(0);
+        expect(useRealtimeStore.getState().gaveUp).toBe(true);
+
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(60_000);
+        });
+        expect(callsTo(fetchMock, '/api/auth/ws-token')).toBe(1); // no retry
+    });
+
+    it('a connect_error carrying a 404 handshake gives up instead of backing off', async () => {
+        vi.useFakeTimers();
+        stubTokenEndpoint();
+        setup(mockUser);
+        await act(async () => {});
+        expect(st.io.mock.calls.length).toBe(1);
+
+        await act(async () => {
+            st.handlers.get('connect_error')?.(
+                Object.assign(new Error('xhr poll error'), { context: { status: 404 } })
+            );
+        });
+        expect(useRealtimeStore.getState().gaveUp).toBe(true);
+
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(60_000);
+        });
+        expect(st.io.mock.calls.length).toBe(1); // no reconnect
+    });
+
+    it('the probe answer is reused for every reconnect in the same page load', async () => {
+        vi.useFakeTimers();
+        const fetchMock = stubTokenEndpoint();
+        setup(mockUser);
+        await act(async () => {});
+        await fire('connect');
+        await fire('disconnect');
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(1000);
+        });
+
+        expect(st.io.mock.calls.length).toBe(2);
+        expect(callsTo(fetchMock, '/api/v1/ws')).toBe(1); // one probe, not one per attempt
     });
 
     it('unmount tears the socket down and drops the realtime flag', async () => {
