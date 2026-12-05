@@ -9,7 +9,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { ProjectRole } from '../../types';
 import { workspaceTabLabel } from '../../lib/workspace-labels';
 import { AssetsTab } from './assets-tab';
-import { PreviewPanel } from './preview-panel';
 import { UnsavedChangesProvider, useUnsavedChanges } from './unsaved-changes';
 
 /**
@@ -44,6 +43,14 @@ const ContentTab = dynamic(
 
 const AudioTab = dynamic(
     () => import('./audio-tab').then((mod) => mod.AudioTab),
+    { ssr: false, loading: () => <TabSkeleton /> },
+);
+
+// The preview panel renders the composition player and the review surface; it
+// is only reachable from its own tab, so it belongs on the click, not in the
+// workspace's first load (the same rule as the other tabs above).
+const PreviewPanel = dynamic(
+    () => import('./preview-panel').then((mod) => mod.PreviewPanel),
     { ssr: false, loading: () => <TabSkeleton /> },
 );
 
