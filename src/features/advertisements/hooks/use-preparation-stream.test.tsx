@@ -137,7 +137,7 @@ describe('usePreparationStream', () => {
 
             // The window closes with exactly one more refresh.
             act(() => {
-                vi.advanceTimersByTime(2000);
+                vi.advanceTimersByTime(10_000);
             });
             expect(invalidate.mock.calls.length).toBe(afterFirst * 2);
         } finally {
