@@ -165,7 +165,9 @@
       "ar-EG": "Egyptian Arabic",
       "ar-XA": "Modern Standard Arabic",
       "en-US": "English (US)"
-    }
+    },
+    "stored": "Stored narration: {locale} · voice {voice}",
+    "speed": "Speed"
   },
   "render": {
     "title": "Render",
