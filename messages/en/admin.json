@@ -224,6 +224,24 @@
         "seo": "SEO"
       }
     },
+    "credits": {
+      "title": "Credit accounts",
+      "description": "Balance, credits held by running jobs, and the last movement for every account. Read only.",
+      "empty": "No credit accounts match this filter",
+      "held": "{count} held",
+      "noMovement": "No movement yet",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {totalPages}",
+      "columns": {
+        "account": "Account",
+        "plan": "Plan",
+        "balance": "Balance",
+        "available": "Available",
+        "lastMovement": "Last movement",
+        "resets": "Resets"
+      }
+    },
     "subscriptions": {
       "title": "Subscriptions",
       "description": "Plan, status and billing period for every account. Read only.",
