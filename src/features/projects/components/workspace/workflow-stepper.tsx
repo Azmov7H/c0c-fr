@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
 import { useWorkflowStages } from '../../hooks/use-workflow-stages';
-import { stageHref, type StageState } from '../../lib/stages';
+import { stageHref, stageWaitsOnUser, type StageState } from '../../lib/stages';
 import { workflowStateLabel, type WorkflowState } from '../../lib/workspace-labels';
 
 function StageIcon({ stage, isCurrent, className }: { stage: StageState; isCurrent: boolean; className?: string }) {
@@ -120,7 +120,9 @@ export function WorkflowStepper({ projectId }: { projectId: string }) {
         : actionStage
           ? actionStage.blockedReason && !actionStage.complete
               ? actionStage.blockedReason
-              : t('workflow.nextAction', { stage: actionStage.label })
+              : stageWaitsOnUser(actionStage.id) && !actionStage.complete
+                ? t('workflow.waitingOnYou', { stage: actionStage.label })
+                : t('workflow.nextAction', { stage: actionStage.label })
           : null;
 
     const stateOf = (stage: StageState, isCurrent: boolean): WorkflowState =>

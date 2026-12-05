@@ -51,6 +51,20 @@ export interface StageDefinition {
     ready: boolean;
 }
 
+/**
+ * The stages whose next move belongs to the person, not to a generation job.
+ * A project can sit on one of these for hours; the stepper has to say so
+ * instead of looking like it is still working.
+ */
+const USER_OWNED_STAGES: ReadonlySet<StageId> = new Set<StageId>([
+    'script-edit',
+    'scene-images',
+    'preview',
+    'export',
+]);
+
+export const stageWaitsOnUser = (id: StageId): boolean => USER_OWNED_STAGES.has(id);
+
 export interface StageState extends StageDefinition {
     /** The stage's work is done (derived from the assets). */
     complete: boolean;
