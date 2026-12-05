@@ -138,10 +138,10 @@ describe('WP4 media library', () => {
         expect(gallery?.querySelector('.overflow-x-auto')).not.toBeNull();
         expect(gallery?.querySelectorAll('img')).toHaveLength(2);
 
-        const downloads = screen.getAllByRole('link', { name: 'Download' });
-        const hrefs = downloads.map((link) => link.getAttribute('href'));
-        expect(hrefs).toContain('https://res.cloudinary.com/c0c/t1.jpg');
-        expect(hrefs).toContain('https://res.cloudinary.com/c0c/m1.jpg');
+        // Dec 5: export is metered in Preview, so the library no longer hands
+        // out raw file downloads (that was the loophole he spotted).
+        expect(screen.queryByRole('link', { name: 'Download' })).toBeNull();
+        expect(gallery?.querySelectorAll('a[download]')).toHaveLength(0);
         expect(screen.queryByText('Slot 4')).toBeNull();
     });
 });
