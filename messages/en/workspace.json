@@ -48,6 +48,12 @@
     "loading": "Loading workflow stages",
     "aria": "Production workflow",
     "stageAria": "{label} — {state}",
+    "currentStep": "Current step",
+    "stepProgress": "{index} of {total}",
+    "openSteps": "All production steps",
+    "nextAction": "Do this now: {stage}",
+    "allDone": "Every step is complete",
+    "noStage": "No step yet",
     "states": {
       "completed": "completed",
       "blocked": "blocked",
