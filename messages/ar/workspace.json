@@ -1,186 +1,45 @@
 {
-  "shell": {
-    "loadErrorTitle": "تعذّر تحميل هذا المشروع",
-    "loadErrorFallback": "حاول مرة أخرى بعد قليل.",
-    "retry": "إعادة المحاولة"
-  },
-  "notFound": {
-    "title": "المشروع غير موجود",
-    "description": "هذا المشروع غير متاح، أو أن الرابط غير صحيح.",
-    "back": "العودة إلى المشاريع"
-  },
-  "skeleton": {
-    "loading": "جارٍ تحميل المشروع"
-  },
-  "tabs": {
-    "loading": "جارٍ تحميل التبويب",
-    "assets": "نظرة عامة",
-    "content": "المحتوى",
-    "media": "مكتبة الوسائط",
-    "audio": "الصوتيات",
-    "preview": "معاينة",
-    "members": "الأعضاء",
-    "activity": "النشاط"
-  },
-  "header": {
-    "breadcrumb": "مسار التنقل",
-    "dashboard": "لوحة التحكم",
-    "projects": "المشاريع",
-    "titleAria": "عنوان المشروع",
-    "editTitleAria": "تعديل عنوان المشروع: {title}",
-    "updated": "آخر تحديث {time}",
-    "created": "أُنشئ {time}",
-    "restore": "استعادة",
-    "archive": "أرشفة",
-    "actionsAria": "إجراءات المشروع",
-    "duplicate": "نسخ المشروع",
-    "duplicateTitle": "{title} (نسخة)",
-    "statusMarked": "تم تعليم المشروع كـ{status}.",
-    "markAs": "تعليم كـ{status}",
-    "remove": "إزالة…",
-    "idea": "فكرة المشروع",
-    "archiveTitle": "أرشفة «{title}»؟",
-    "archiveDescription": "ينتقل المشروع إلى أرشيف المشاريع ويخرج من القائمة النشطة. يمكنك استعادته إلى المسودات لاحقًا.",
-    "keepActive": "الإبقاء نشطًا",
-    "archiveProject": "أرشفة المشروع"
-  },
-  "workflow": {
-    "loading": "جارٍ تحميل مراحل سير العمل",
-    "aria": "سير عمل الإنتاج",
-    "stageAria": "{label} — {state}",
-    "currentStep": "الخطوة الحالية",
-    "stepProgress": "{index} من {total}",
-    "openSteps": "كل خطوات الإنتاج",
-    "nextAction": "المطلوب الآن: {stage}",
-    "allDone": "كل الخطوات مكتملة",
-    "noStage": "لا توجد خطوة",
-    "states": {
-      "completed": "مكتملة",
-      "blocked": "محجوبة",
-      "current": "المرحلة الحالية",
-      "notStarted": "لم تبدأ"
+  "activity": {
+    "title": "النشاط",
+    "filterAria": "تصفية النشاط حسب النوع",
+    "loading": "جارٍ تحميل النشاط",
+    "errorTitle": "تعذّر تحميل النشاط",
+    "errorFallback": "حاول مرة أخرى بعد قليل.",
+    "retry": "إعادة المحاولة",
+    "emptyTitle": "لا يوجد نشاط بعد",
+    "emptyDescription": "ستظهر الدعوات وتغييرات الأعضاء وعمليات الإنشاء هنا أثناء عمل فريقك.",
+    "filteredTitle": "لا يوجد نشاط يطابق هذا المرشّح",
+    "filteredDescription": "جرّب نوع نشاط آخر، أو اعرض كل شيء.",
+    "showAll": "عرض كل النشاطات",
+    "listAria": "نشاط المشروع",
+    "someone": "شخص ما",
+    "asRole": " كـ{role}",
+    "pageOf": "صفحة {page} من {total} · {count} حدث",
+    "previous": "السابق",
+    "next": "التالي",
+    "types": {
+      "memberAdded": "أضاف عضوًا",
+      "memberRemoved": "أزال عضوًا",
+      "roleChanged": "غيّر دورًا",
+      "inviteCreated": "أرسل دعوة",
+      "inviteAccepted": "قبل دعوة",
+      "inviteRevoked": "ألغى دعوة",
+      "scriptGenerated": "أنشأ نصًا",
+      "thumbnailGenerated": "أنشأ صورة مصغّرة",
+      "audioGenerated": "أنشأ صوتًا"
     },
-    "stages": {
-      "creation": {
-        "label": "المشروع",
-        "detail": "{title}",
-        "empty": "لا يوجد مشروع محمّل"
-      },
-      "configuration": {
-        "label": "الإعداد",
-        "detail": "{platform} · {tone}{duration}",
-        "duration": " · {seconds}ث",
-        "empty": "غير مُعدّ"
-      },
-      "script": {
-        "label": "النص",
-        "detail": "{scenes} مشهد(ًا) · الإصدار {version}",
-        "empty": "لا يوجد نص بعد"
-      },
-      "scriptEdit": {
-        "label": "تحرير النص",
-        "blocked": "أنشئ النص أولًا",
-        "edited": "مُحرَّر · الإصدار {version}",
-        "notEdited": "لم يُحرَّر بعد · الإصدار {version}",
-        "empty": "لا يوجد نص لتحريره"
-      },
-      "thumbnail": {
-        "label": "الصورة المصغّرة",
-        "ready": "الصورة المصغّرة جاهزة",
-        "empty": "لا توجد صورة مصغّرة بعد"
-      },
-      "sceneImages": {
-        "label": "صور المشاهد",
-        "detail": "{filled} من {slots} موضع صورة ممتلئ"
-      },
-      "narration": {
-        "label": "التعليق الصوتي",
-        "ready": "التعليق الصوتي جاهز",
-        "empty": "لا يوجد تعليق صوتي بعد"
-      },
-      "sfx": {
-        "label": "المؤثرات الصوتية",
-        "detail": "{count, plural, zero {لا توجد طبقات تأثيرات} one {طبقة تأثير واحدة جاهزة} two {طبقتا تأثير جاهزتان} few {# طبقات تأثير جاهزة} many {# طبقة تأثير جاهزة} other {# طبقة تأثير جاهزة}}",
-        "empty": "لا توجد مؤثرات صوتية بعد"
-      },
-      "preview": {
-        "label": "معاينة",
-        "blocked": "أكمل مراحل الأصول لمعاينة المشروع بالكامل",
-        "ready": "كل شيء جاهز",
-        "partial": "يعرض ما هو متاح حاليًا"
-      },
-      "export": {
-        "label": "تصدير",
-        "blocked": "أنشئ نصًا للتصدير",
-        "ready": "تم التصدير مرة واحدة على الأقل",
-        "empty": "لم يتم التصدير بعد"
-      }
-    },
-    "waitingOnYou": "بانتظارك: {stage}"
-  },
-  "preview": {
-    "loading": "جارٍ تحميل المعاينة",
-    "emptyTitle": "لا شيء للمعاينة بعد",
-    "emptyDescription": "أنشئ نصًا وبعض الأصول — ستظهر هنا فور توفرها.",
-    "stillMissing": "ما زال ينقص: {list}. تعرض المعاينة ما هو متاح حاليًا.",
-    "thumbnailTitle": "الصورة المصغّرة",
-    "thumbnailDescription": "الصورة الغلافية للمشروع.",
-    "thumbnailAlt": "صورة المشروع المصغّرة",
-    "thumbnailNote": "مرشّح للمراجعة فقط — لا توجد صورة مصغّرة أساسية محفوظة.",
-    "imagesTitle": "صور المشاهد",
-    "imageAlt": "صورة مشهد",
-    "sceneImageAlt": "صورة المشهد {n}",
-    "sceneText": "النص",
-    "sceneDuration": "المدة",
-    "sceneTransition": "الانتقال",
-    "sceneVoiceAria": "تعليق المشهد {n}",
-    "voiceReady": "جاهز",
-    "voiceFailed": "فاشل",
-    "voiceMissing": "مفقود",
-    "voiceStale": "قديم",
-    "seconds": "{seconds} ث",
-    "scriptTitle": "النص",
-    "scriptVersion": "الإصدار {version}",
-    "scriptDetail": "{scenes} مشهد(ًا) · {words} كلمة",
-    "narrationTitle": "التعليق الصوتي",
-    "narrationAria": "تشغيل التعليق الصوتي",
-    "soundTitle": "الصوت والمؤثرات",
-    "soundDescription": "اسمع الموسيقى والمؤثرات والتعليق الصوتي هنا قبل التصدير.",
-    "fullNarration": "التعليق الصوتي الكامل",
-    "fullNarrationAria": "تشغيل التعليق الصوتي الكامل",
-    "musicLabel": "موسيقى: {title}",
-    "sfxLabel": "مؤثر: {name}",
-    "layerAria": "تشغيل طبقة {title}",
-    "suggestedTitle": "مؤثرات مقترحة",
-    "suggestedNote": "مقترحات نصية لم تُولَّد بعد؛ تُسمع بعد التوليد من تبويب الصوتيات.",
-    "missing": {
-      "script": "النص",
-      "thumbnail": "الصورة المصغّرة",
-      "sceneImages": "صور المشاهد",
-      "narration": "التعليق الصوتي"
-    },
-    "narrationParts": "{count, plural, one {جزء واحد، يُشغّل الجزء الأول} other {# أجزاء، يُشغّل الجزء الأول}}"
-  },
-  "content": {
-    "versionsTitle": "إصدارات النص",
-    "versionAction": "الإصدار {version}",
-    "unsavedMessage": "هذا النص يحتوي تغييرات غير محفوظة. هل تريد المغادرة دون حفظ؟"
-  },
-  "audio": {
-    "scenesTitle": "المشاهد والتعليق الصوتي",
-    "scene": "المشهد {n}",
-    "ready": "جاهز",
-    "failed": "فاشل",
-    "missing": "مفقود",
-    "invalid": "قديم",
-    "duration": "{seconds} ث",
-    "storedVersion": "الإصدار المخزّن {version}",
-    "staleScript": "التعليق الصوتي المخزّن يعود لإصدار نص آخر؛ أعد توليده من النص الحالي.",
-    "noMissing": "لا توجد مقاطع مفقودة لإعادة التوليد",
-    "regenerateMissing": "إعادة توليد المقاطع المفقودة",
-    "sceneNarrationAria": "تعليق المشهد {n}",
-    "layerRecords": "{title}: {count} سجل(ًا)",
-    "fullTrackAria": "التعليق الصوتي الكامل"
+    "filters": {
+      "all": "كل النشاطات",
+      "memberAdded": "الأعضاء المضافون",
+      "memberRemoved": "الأعضاء المزالون",
+      "roleChanged": "تغييرات الأدوار",
+      "inviteCreated": "الدعوات المرسلة",
+      "inviteAccepted": "الدعوات المقبولة",
+      "inviteRevoked": "الدعوات الملغية",
+      "scriptGenerated": "النصوص",
+      "thumbnailGenerated": "الصور المصغّرة",
+      "audioGenerated": "الصوت"
+    }
   },
   "assets": {
     "loading": "جارٍ تحميل الأصول",
@@ -245,6 +104,118 @@
         "open": "فتح الصوتيات"
       }
     }
+  },
+  "audio": {
+    "scenesTitle": "المشاهد والتعليق الصوتي",
+    "scene": "المشهد {n}",
+    "ready": "جاهز",
+    "failed": "فاشل",
+    "missing": "مفقود",
+    "invalid": "قديم",
+    "duration": "{seconds} ث",
+    "storedVersion": "الإصدار المخزّن {version}",
+    "staleScript": "التعليق الصوتي المخزّن يعود لإصدار نص آخر؛ أعد توليده من النص الحالي.",
+    "noMissing": "لا توجد مقاطع مفقودة لإعادة التوليد",
+    "regenerateMissing": "إعادة توليد المقاطع المفقودة",
+    "sceneNarrationAria": "تعليق المشهد {n}",
+    "layerRecords": "{title}: {count} سجل(ًا)",
+    "fullTrackAria": "التعليق الصوتي الكامل"
+  },
+  "collab": {
+    "roleChanged": "تم تغيير الدور إلى {role}.",
+    "roleFailed": "فشل تغيير الدور.",
+    "memberRemoved": "تمت إزالة العضو من المشروع.",
+    "memberRemoveFailed": "فشل إزالة العضو.",
+    "inviteCreated": "تم إنشاء الدعوة. شارك الرابط أدناه.",
+    "inviteFailed": "فشل إنشاء الدعوة.",
+    "inviteRevoked": "تم إلغاء الدعوة.",
+    "inviteRevokeFailed": "فشل إلغاء الدعوة."
+  },
+  "content": {
+    "versionsTitle": "إصدارات النص",
+    "versionAction": "الإصدار {version}",
+    "unsavedMessage": "هذا النص يحتوي تغييرات غير محفوظة. هل تريد المغادرة دون حفظ؟"
+  },
+  "expiry": {
+    "expired": "منتهية",
+    "days": "تنتهي خلال {days} يوم",
+    "hours": "تنتهي خلال {hours, plural, one {# ساعة} other {# ساعات}}",
+    "minutes": "تنتهي خلال {minutes, plural, one {# دقيقة} other {# دقائق}}"
+  },
+  "export": {
+    "allowanceEditorFailed": "لم يتم تغيير العدد. أدخل رقمًا صحيحًا من 0 إلى 1000.",
+    "allowanceEditorHint": "كم تصديرًا يسمح به هذا المشروع. التغيير يخص هذا المشروع وحده.",
+    "allowanceEditorLabel": "الصادرات المسموحة",
+    "allowanceEditorReset": "استخدم افتراضي الخطة",
+    "allowanceEditorSave": "حفظ",
+    "allowanceEditorSaved": "تم تحديث عدد الصادرات المسموح",
+    "allowanceLeft": " · متبقٍ {remaining} من {limit, plural, one {# تصدير مجاني} other {# صادرات مجانية}}",
+    "aria": "تصدير المشروع",
+    "blockedAllowance": "لقد استخدمت {limit, plural, one {# تصدير مجاني} other {# صادرات مجانية}} لهذا المشروع.",
+    "blockedNothing": "لا شيء للتصدير بعد — أنشئ نصًا أو بعض الأصول أولًا.",
+    "blockedPricing": "تفتح عمليات التصدير المدفوعة بمجرد نشر سعر التصدير. تصديرك المجاني غير متأثر.",
+    "costPending": " · التكلفة قيد التحديد",
+    "creditCost": " · {count} رصيد",
+    "export": "تصدير",
+    "failureAllowance": "رُفض — التصدير المجاني مستخدم بالفعل.",
+    "failureCancelled": "أُلغي — لم يتم تحصيل أي رسوم.",
+    "failureNone": "لم يتم تحصيل أي رسوم.",
+    "filenameFallback": "مشروع",
+    "history": "سجل التصدير",
+    "historyCredits": "{count} رصيد",
+    "preparing": "جارٍ التحضير…",
+    "preparingStatus": "جارٍ تحضير التصدير…",
+    "scopeAria": "نطاق التصدير",
+    "scopes": {
+      "full": "كامل (الكل)",
+      "script": "النص",
+      "images": "الصور",
+      "audio": "الصوت",
+      "media": "الوسائط + النص",
+      "video": "فيديو",
+      "seo": "تحليل مُحسّنات محرّكات البحث"
+    },
+    "statusCompleted": "مكتمل",
+    "statusFailed": "فشل",
+    "statusInProgress": "قيد التنفيذ",
+    "toastAllowance": "لقد استخدمت تصديرك المجاني لهذا المشروع.",
+    "toastDownloaded": "تم تنزيل التصدير",
+    "toastFailed": "فشل التصدير. تحقق من وجود الأصول وأعد المحاولة.",
+    "toastNothing": "لا شيء للتصدير بعد.",
+    "toastPricing": "تفتح عمليات التصدير المدفوعة بمجرد نشر سعر التصدير."
+  },
+  "generation": {
+    "remaining": "متبقٍ {remaining} {noun} هذا الشهر",
+    "unlimited": "{feature} غير محدود",
+    "credits": "{balance} رصيد",
+    "nouns": {
+      "generation": "عملية إنشاء"
+    }
+  },
+  "header": {
+    "breadcrumb": "مسار التنقل",
+    "dashboard": "لوحة التحكم",
+    "projects": "المشاريع",
+    "titleAria": "عنوان المشروع",
+    "editTitleAria": "تعديل عنوان المشروع: {title}",
+    "updated": "آخر تحديث {time}",
+    "created": "أُنشئ {time}",
+    "restore": "استعادة",
+    "archive": "أرشفة",
+    "actionsAria": "إجراءات المشروع",
+    "duplicate": "نسخ المشروع",
+    "duplicateTitle": "{title} (نسخة)",
+    "statusMarked": "تم تعليم المشروع كـ{status}.",
+    "markAs": "تعليم كـ{status}",
+    "remove": "إزالة…",
+    "idea": "فكرة المشروع",
+    "archiveTitle": "أرشفة «{title}»؟",
+    "archiveDescription": "ينتقل المشروع إلى أرشيف المشاريع ويخرج من القائمة النشطة. يمكنك استعادته إلى المسودات لاحقًا.",
+    "keepActive": "الإبقاء نشطًا",
+    "archiveProject": "أرشفة المشروع"
+  },
+  "media": {
+    "loading": "جارٍ تحميل الوسائط"
   },
   "members": {
     "validationEmail": "أدخل عنوان بريد إلكتروني صحيحًا",
@@ -324,113 +295,148 @@
     "searchPlaceholder": "الاسم أو البريد الإلكتروني",
     "searchResultsAria": "الأشخاص الذين عُثِر عليهم"
   },
-  "activity": {
-    "title": "النشاط",
-    "filterAria": "تصفية النشاط حسب النوع",
-    "loading": "جارٍ تحميل النشاط",
-    "errorTitle": "تعذّر تحميل النشاط",
-    "errorFallback": "حاول مرة أخرى بعد قليل.",
-    "retry": "إعادة المحاولة",
-    "emptyTitle": "لا يوجد نشاط بعد",
-    "emptyDescription": "ستظهر الدعوات وتغييرات الأعضاء وعمليات الإنشاء هنا أثناء عمل فريقك.",
-    "filteredTitle": "لا يوجد نشاط يطابق هذا المرشّح",
-    "filteredDescription": "جرّب نوع نشاط آخر، أو اعرض كل شيء.",
-    "showAll": "عرض كل النشاطات",
-    "listAria": "نشاط المشروع",
-    "someone": "شخص ما",
-    "asRole": " كـ{role}",
-    "pageOf": "صفحة {page} من {total} · {count} حدث",
-    "previous": "السابق",
-    "next": "التالي",
-    "types": {
-      "memberAdded": "أضاف عضوًا",
-      "memberRemoved": "أزال عضوًا",
-      "roleChanged": "غيّر دورًا",
-      "inviteCreated": "أرسل دعوة",
-      "inviteAccepted": "قبل دعوة",
-      "inviteRevoked": "ألغى دعوة",
-      "scriptGenerated": "أنشأ نصًا",
-      "thumbnailGenerated": "أنشأ صورة مصغّرة",
-      "audioGenerated": "أنشأ صوتًا"
-    },
-    "filters": {
-      "all": "كل النشاطات",
-      "memberAdded": "الأعضاء المضافون",
-      "memberRemoved": "الأعضاء المزالون",
-      "roleChanged": "تغييرات الأدوار",
-      "inviteCreated": "الدعوات المرسلة",
-      "inviteAccepted": "الدعوات المقبولة",
-      "inviteRevoked": "الدعوات الملغية",
-      "scriptGenerated": "النصوص",
-      "thumbnailGenerated": "الصور المصغّرة",
-      "audioGenerated": "الصوت"
-    }
+  "notFound": {
+    "title": "المشروع غير موجود",
+    "description": "هذا المشروع غير متاح، أو أن الرابط غير صحيح.",
+    "back": "العودة إلى المشاريع"
   },
-  "export": {
-    "aria": "تصدير المشروع",
-    "scopeAria": "نطاق التصدير",
-    "preparing": "جارٍ التحضير…",
-    "preparingStatus": "جارٍ تحضير التصدير…",
-    "export": "تصدير",
-    "costPending": " · التكلفة قيد التحديد",
-    "creditCost": " · {count} رصيد",
-    "allowanceLeft": " · متبقٍ {remaining} من {limit, plural, one {# تصدير مجاني} other {# صادرات مجانية}}",
-    "history": "سجل التصدير",
-    "historyCredits": "{count} رصيد",
-    "filenameFallback": "مشروع",
-    "blockedAllowance": "لقد استخدمت {limit, plural, one {# تصدير مجاني} other {# صادرات مجانية}} لهذا المشروع.",
-    "blockedPricing": "تفتح عمليات التصدير المدفوعة بمجرد نشر سعر التصدير. تصديرك المجاني غير متأثر.",
-    "blockedNothing": "لا شيء للتصدير بعد — أنشئ نصًا أو بعض الأصول أولًا.",
-    "statusCompleted": "مكتمل",
-    "statusFailed": "فشل",
-    "statusInProgress": "قيد التنفيذ",
-    "failureCancelled": "أُلغي — لم يتم تحصيل أي رسوم.",
-    "failureAllowance": "رُفض — التصدير المجاني مستخدم بالفعل.",
-    "failureNone": "لم يتم تحصيل أي رسوم.",
-    "toastDownloaded": "تم تنزيل التصدير",
-    "toastFailed": "فشل التصدير. تحقق من وجود الأصول وأعد المحاولة.",
-    "toastAllowance": "لقد استخدمت تصديرك المجاني لهذا المشروع.",
-    "toastPricing": "تفتح عمليات التصدير المدفوعة بمجرد نشر سعر التصدير.",
-    "toastNothing": "لا شيء للتصدير بعد.",
-    "scopes": {
-      "full": "كامل (الكل)",
+  "preview": {
+    "loading": "جارٍ تحميل المعاينة",
+    "emptyTitle": "لا شيء للمعاينة بعد",
+    "emptyDescription": "أنشئ نصًا وبعض الأصول — ستظهر هنا فور توفرها.",
+    "stillMissing": "ما زال ينقص: {list}. تعرض المعاينة ما هو متاح حاليًا.",
+    "thumbnailTitle": "الصورة المصغّرة",
+    "thumbnailDescription": "الصورة الغلافية للمشروع.",
+    "thumbnailAlt": "صورة المشروع المصغّرة",
+    "thumbnailNote": "مرشّح للمراجعة فقط — لا توجد صورة مصغّرة أساسية محفوظة.",
+    "imagesTitle": "صور المشاهد",
+    "imageAlt": "صورة مشهد",
+    "sceneImageAlt": "صورة المشهد {n}",
+    "sceneText": "النص",
+    "sceneDuration": "المدة",
+    "sceneTransition": "الانتقال",
+    "sceneVoiceAria": "تعليق المشهد {n}",
+    "voiceReady": "جاهز",
+    "voiceFailed": "فاشل",
+    "voiceMissing": "مفقود",
+    "voiceStale": "قديم",
+    "seconds": "{seconds} ث",
+    "scriptTitle": "النص",
+    "scriptVersion": "الإصدار {version}",
+    "scriptDetail": "{scenes} مشهد(ًا) · {words} كلمة",
+    "narrationTitle": "التعليق الصوتي",
+    "narrationAria": "تشغيل التعليق الصوتي",
+    "soundTitle": "الصوت والمؤثرات",
+    "soundDescription": "اسمع الموسيقى والمؤثرات والتعليق الصوتي هنا قبل التصدير.",
+    "fullNarration": "التعليق الصوتي الكامل",
+    "fullNarrationAria": "تشغيل التعليق الصوتي الكامل",
+    "musicLabel": "موسيقى: {title}",
+    "sfxLabel": "مؤثر: {name}",
+    "layerAria": "تشغيل طبقة {title}",
+    "suggestedTitle": "مؤثرات مقترحة",
+    "suggestedNote": "مقترحات نصية لم تُولَّد بعد؛ تُسمع بعد التوليد من تبويب الصوتيات.",
+    "missing": {
       "script": "النص",
-      "images": "الصور",
-      "audio": "الصوت",
-      "media": "الوسائط + النص",
-      "video": "فيديو",
-      "seo": "تحليل مُحسّنات محرّكات البحث"
-    }
+      "thumbnail": "الصورة المصغّرة",
+      "sceneImages": "صور المشاهد",
+      "narration": "التعليق الصوتي"
+    },
+    "narrationParts": "{count, plural, one {جزء واحد، يُشغّل الجزء الأول} other {# أجزاء، يُشغّل الجزء الأول}}"
   },
-  "collab": {
-    "roleChanged": "تم تغيير الدور إلى {role}.",
-    "roleFailed": "فشل تغيير الدور.",
-    "memberRemoved": "تمت إزالة العضو من المشروع.",
-    "memberRemoveFailed": "فشل إزالة العضو.",
-    "inviteCreated": "تم إنشاء الدعوة. شارك الرابط أدناه.",
-    "inviteFailed": "فشل إنشاء الدعوة.",
-    "inviteRevoked": "تم إلغاء الدعوة.",
-    "inviteRevokeFailed": "فشل إلغاء الدعوة."
+  "shell": {
+    "loadErrorTitle": "تعذّر تحميل هذا المشروع",
+    "loadErrorFallback": "حاول مرة أخرى بعد قليل.",
+    "retry": "إعادة المحاولة"
   },
-  "expiry": {
-    "expired": "منتهية",
-    "days": "تنتهي خلال {days} يوم",
-    "hours": "تنتهي خلال {hours, plural, one {# ساعة} other {# ساعات}}",
-    "minutes": "تنتهي خلال {minutes, plural, one {# دقيقة} other {# دقائق}}"
+  "skeleton": {
+    "loading": "جارٍ تحميل المشروع"
   },
-  "generation": {
-    "remaining": "متبقٍ {remaining} {noun} هذا الشهر",
-    "unlimited": "{feature} غير محدود",
-    "credits": "{balance} رصيد",
-    "nouns": {
-      "generation": "عملية إنشاء"
-    }
+  "tabs": {
+    "loading": "جارٍ تحميل التبويب",
+    "assets": "نظرة عامة",
+    "content": "المحتوى",
+    "media": "مكتبة الوسائط",
+    "audio": "الصوتيات",
+    "preview": "معاينة",
+    "members": "الأعضاء",
+    "activity": "النشاط"
   },
   "time": {
     "unknownDate": "تاريخ غير معروف",
     "unknownTime": "وقت غير معروف"
   },
-  "media": {
-    "loading": "جارٍ تحميل الوسائط"
+  "workflow": {
+    "loading": "جارٍ تحميل مراحل سير العمل",
+    "aria": "سير عمل الإنتاج",
+    "stageAria": "{label} — {state}",
+    "currentStep": "الخطوة الحالية",
+    "stepProgress": "{index} من {total}",
+    "openSteps": "كل خطوات الإنتاج",
+    "nextAction": "المطلوب الآن: {stage}",
+    "allDone": "كل الخطوات مكتملة",
+    "noStage": "لا توجد خطوة",
+    "states": {
+      "completed": "مكتملة",
+      "blocked": "محجوبة",
+      "current": "المرحلة الحالية",
+      "notStarted": "لم تبدأ"
+    },
+    "stages": {
+      "creation": {
+        "label": "المشروع",
+        "detail": "{title}",
+        "empty": "لا يوجد مشروع محمّل"
+      },
+      "configuration": {
+        "label": "الإعداد",
+        "detail": "{platform} · {tone}{duration}",
+        "duration": " · {seconds}ث",
+        "empty": "غير مُعدّ"
+      },
+      "script": {
+        "label": "النص",
+        "detail": "{scenes} مشهد(ًا) · الإصدار {version}",
+        "empty": "لا يوجد نص بعد"
+      },
+      "scriptEdit": {
+        "label": "تحرير النص",
+        "blocked": "أنشئ النص أولًا",
+        "edited": "مُحرَّر · الإصدار {version}",
+        "notEdited": "لم يُحرَّر بعد · الإصدار {version}",
+        "empty": "لا يوجد نص لتحريره"
+      },
+      "thumbnail": {
+        "label": "الصورة المصغّرة",
+        "ready": "الصورة المصغّرة جاهزة",
+        "empty": "لا توجد صورة مصغّرة بعد"
+      },
+      "sceneImages": {
+        "label": "صور المشاهد",
+        "detail": "{filled} من {slots} موضع صورة ممتلئ"
+      },
+      "narration": {
+        "label": "التعليق الصوتي",
+        "ready": "التعليق الصوتي جاهز",
+        "empty": "لا يوجد تعليق صوتي بعد"
+      },
+      "sfx": {
+        "label": "المؤثرات الصوتية",
+        "detail": "{count, plural, zero {لا توجد طبقات تأثيرات} one {طبقة تأثير واحدة جاهزة} two {طبقتا تأثير جاهزتان} few {# طبقات تأثير جاهزة} many {# طبقة تأثير جاهزة} other {# طبقة تأثير جاهزة}}",
+        "empty": "لا توجد مؤثرات صوتية بعد"
+      },
+      "preview": {
+        "label": "معاينة",
+        "blocked": "أكمل مراحل الأصول لمعاينة المشروع بالكامل",
+        "ready": "كل شيء جاهز",
+        "partial": "يعرض ما هو متاح حاليًا"
+      },
+      "export": {
+        "label": "تصدير",
+        "blocked": "أنشئ نصًا للتصدير",
+        "ready": "تم التصدير مرة واحدة على الأقل",
+        "empty": "لم يتم التصدير بعد"
+      }
+    },
+    "waitingOnYou": "بانتظارك: {stage}"
   }
 }
