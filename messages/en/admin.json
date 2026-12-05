@@ -16,6 +16,7 @@
     "items.aiOperations",
     "items.aiProviders",
     "items.projects",
+    "items.preparations",
     "items.systemHealth",
     "items.auditLogs",
     "items.settings",
@@ -59,6 +60,7 @@
     "admin": "Admin"
   },
   "items": {
+    "preparations": "Preparations",
     "overview": "Overview",
     "users": "Users",
     "subscriptions": "Subscriptions",
@@ -195,6 +197,31 @@
         "page": "Page {page} of {total}",
         "previous": "Previous",
         "next": "Next"
+      }
+    },
+    "preparations": {
+      "title": "Preparation",
+      "description": "Asset preparation per project: which step stalled or failed, how many attempts, and the error it left. Read only.",
+      "empty": "No preparation runs match this filter",
+      "noError": "No error",
+      "attempts": "{count} attempts",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {totalPages}",
+      "columns": {
+        "project": "Project",
+        "status": "Run",
+        "resources": "Steps",
+        "error": "Last error",
+        "updated": "Updated"
+      },
+      "kinds": {
+        "script": "Script",
+        "voiceover": "Voice-over",
+        "music": "Music",
+        "images": "Images",
+        "sfx": "SFX",
+        "seo": "SEO"
       }
     },
     "renders": {
