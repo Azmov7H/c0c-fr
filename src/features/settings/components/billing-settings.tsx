@@ -97,17 +97,17 @@ function CurrentPlan({ summary, onPortal, portalPending }: {
                     <CreditCard className="size-8 text-muted-foreground" aria-hidden />
                 </div>
             </CardHeader>
-            <CardContent className="space-y-5">
-                <dl className="grid gap-4 text-sm sm:grid-cols-3">
-                    <div>
-                        <dt className="text-muted-foreground">{billingT('currentPlan.price')}</dt>
-                        <dd className="mt-1 font-medium">
+            <CardContent className="space-y-6">
+                <dl className="grid gap-3 text-sm sm:grid-cols-3">
+                    <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
+                        <dt className="text-xs text-muted-foreground">{billingT('currentPlan.price')}</dt>
+                        <dd className="mt-1.5 text-base font-semibold">
                             {copy.monthlyPrice(summary.plan, locale)}
                         </dd>
                     </div>
-                    <div>
-                        <dt className="text-muted-foreground">{renewalLabel}</dt>
-                        <dd className="mt-1 font-medium">
+                    <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
+                        <dt className="text-xs text-muted-foreground">{renewalLabel}</dt>
+                        <dd className="mt-1.5 text-base font-semibold">
                             {summary.plan === 'starter' && !summary.renewalDate
                                 ? billingT('currentPlan.noPeriod')
                                 : formatDate(
@@ -117,9 +117,9 @@ function CurrentPlan({ summary, onPortal, portalPending }: {
                                   )}
                         </dd>
                     </div>
-                    <div>
-                        <dt className="text-muted-foreground">{billingT('currentPlan.billing')}</dt>
-                        <dd className="mt-1 font-medium">
+                    <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
+                        <dt className="text-xs text-muted-foreground">{billingT('currentPlan.billing')}</dt>
+                        <dd className="mt-1.5 text-base font-semibold">
                             {summary.managedByStripe
                                 ? billingT('currentPlan.managedByStripe')
                                 : billingT('currentPlan.grantedManually')}
@@ -127,7 +127,10 @@ function CurrentPlan({ summary, onPortal, portalPending }: {
                     </div>
                 </dl>
 
-                <div className="flex flex-wrap gap-3">
+                {/* The hint and the action used to share one line and read as a
+                    single run-on sentence; the hint gets its own line and the
+                    actions sit apart from it. */}
+                <div className="flex flex-col gap-3 border-t border-border/60 pt-5 sm:flex-row sm:items-center sm:justify-between">
                     {summary.managedByStripe ? (
                         <Button
                             type="button"
