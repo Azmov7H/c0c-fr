@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { audioAssetsToMedia } from './project-audio-assets';
+import { audioAssetsToMedia, audioPartsOf } from './project-audio-assets';
 import type { AudioSuggestion } from '@/features/audio/types';
 
 const labels = { narration: 'Narration', music: 'Music', sfx: 'Sound effects', soundmail: 'Sound Mail' };
@@ -60,6 +60,26 @@ describe('audioAssetsToMedia', () => {
             labels
         );
         expect(items).toEqual([]);
+    });
+
+    it('plays the first part of a segmented narration and says how many parts there are', () => {
+        const [item] = audioAssetsToMedia(
+            [
+                row({
+                    id: 'a6',
+                    assetType: 'narration',
+                    durationSeconds: 1723,
+                    narrationSegments: [
+                        { index: 0, fileUrl: 'https://cdn.example.com/part1.mp3', durationSec: 50 },
+                        { index: 1, fileUrl: 'https://cdn.example.com/part2.mp3', durationSec: 50 },
+                    ],
+                }),
+            ],
+            'p1',
+            labels
+        );
+        expect(item.fileUrl).toBe('https://cdn.example.com/part1.mp3');
+        expect(audioPartsOf(item)).toBe(2);
     });
 
     it('returns nothing when the project has no audio rows', () => {

@@ -250,6 +250,7 @@ const MEDIA_ADDITIONS = {
             music: 'Music',
             sfx: 'Sound effects',
             soundmail: 'Sound Mail',
+            parts: '{count, plural, one {# part, playing part 1} other {# parts, playing part 1}}',
         },
         loading: 'Loading media',
         emptyFoundTitle: 'No assets found',
