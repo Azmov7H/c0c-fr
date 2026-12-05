@@ -31,6 +31,18 @@ import { formatRelativeTime } from '@/lib/relative-time';
 
 const ALL_PROJECTS = 'all';
 
+/**
+ * Tab ids are plural, `MediaItem.category` is singular. Comparing the two
+ * directly left the images/videos/documents tabs permanently empty.
+ */
+const TAB_CATEGORY: Record<string, string> = {
+    all: '',
+    images: 'image',
+    videos: 'video',
+    audio: 'audio',
+    documents: 'document',
+};
+
 export function MediaLibrary() {
     const t = useTranslations('media');
     const locale = useLocale();
@@ -72,8 +84,9 @@ export function MediaLibrary() {
     const items = useMemo(() => (projectId ? data?.data ?? [] : all.items), [projectId, data, all.items]);
     const filtered = useMemo(() => {
         const query = search.trim().toLowerCase();
+        const wantedCategory = TAB_CATEGORY[tab] ?? '';
         return items.filter((item) => {
-            const tabMatch = tab === 'all' || item.category === tab;
+            const tabMatch = !wantedCategory || item.category === wantedCategory;
             const queryMatch =
                 !query ||
                 item.title.toLowerCase().includes(query) ||
@@ -193,11 +206,34 @@ export function MediaLibrary() {
                                             : item.category === 'audio'
                                                 ? FileAudio
                                                 : Search;
+                                const previewUrl = item.thumbnailUrl ?? item.fileUrl;
                                 return (
                                     <Card key={item._id} className="overflow-hidden">
-                                        <div className="flex h-28 items-center justify-center bg-muted/40">
-                                            <Icon className="h-8 w-8 text-muted-foreground" />
-                                        </div>
+                                        {item.category === 'image' && previewUrl ? (
+                                            <div className="h-28 w-full overflow-hidden bg-muted/40">
+                                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                <img
+                                                    src={previewUrl}
+                                                    alt={item.title}
+                                                    loading="lazy"
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            </div>
+                                        ) : item.category === 'audio' && item.fileUrl ? (
+                                            <div className="flex h-28 items-center justify-center bg-muted/40 px-3">
+                                                <audio
+                                                    controls
+                                                    preload="none"
+                                                    src={item.fileUrl}
+                                                    className="w-full"
+                                                    data-testid="media-audio-player"
+                                                />
+                                            </div>
+                                        ) : (
+                                            <div className="flex h-28 items-center justify-center bg-muted/40">
+                                                <Icon className="h-8 w-8 text-muted-foreground" />
+                                            </div>
+                                        )}
                                         <CardContent className="space-y-2 p-3">
                                             <p className="truncate text-sm font-medium">{item.title}</p>
                                             <div className="flex items-center justify-between text-xs text-muted-foreground">
