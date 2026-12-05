@@ -117,6 +117,12 @@
     "emptyFoundTitle": "لم يتم العثور على أصول",
     "emptyFoundDescription": "جرّب تعديل البحث أو عوامل التصفية.",
     "emptyTitle": "لا توجد وسائط بعد",
-    "emptyDescription": "ستظهر هنا الوسائط المولّدة من مشاريعك."
+    "emptyDescription": "ستظهر هنا الوسائط المولّدة من مشاريعك.",
+    "audioAssets": {
+      "narration": "التعليق الصوتي",
+      "music": "الموسيقى",
+      "sfx": "المؤثرات الصوتية",
+      "soundmail": "الرسائل الصوتية"
+    }
   }
 }
