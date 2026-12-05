@@ -29,6 +29,12 @@ export interface LinkedChannel {
     profile: { name: string; topics: string[]; avatarUrl: string | null; dominantColor: string | null };
 }
 
+/** GET/PUT /users/profile/preferences/channel/narration. Both fields optional; unset means "use the default". */
+export interface ChannelNarrationSettings {
+    speed?: number;
+    voiceId?: string;
+}
+
 /** GET/PATCH /users/profile/preferences/style. `presets` is the server's list of valid ids. */
 export interface VideoStylePreference {
     stylePreset: string | null;

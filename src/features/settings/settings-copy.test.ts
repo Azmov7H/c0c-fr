@@ -89,7 +89,10 @@ const SETTINGS_FLOOR: Catalog = {
             'linked': 'Channel linked',
             'unlinked': 'Channel unlinked',
             'failed': 'Could not read that channel. Check the link and try again.',
-            'topics': 'Topics'
+            'topics': 'Topics',
+            'pace': 'Narration pace',
+            'paceHint': 'Slower or faster voice-over for this channel. Applies to new narrations.',
+            'narrationSaved': 'Channel narration saved'
         },
         'brand': {
             'title': 'Your brand',
