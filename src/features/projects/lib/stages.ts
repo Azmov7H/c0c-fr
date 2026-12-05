@@ -191,10 +191,11 @@ export const sceneImages = (media: MediaItem[]): MediaItem[] =>
         )
         .sort((a, b) => (sceneImageOrder(a) ?? 0) - (sceneImageOrder(b) ?? 0));
 
+const hasPlayableBytes = (row: AudioSuggestion): boolean =>
+    Boolean(row.fileUrl) || (row.narrationSegments?.length ?? 0) > 0;
+
 const layerWithFile = (audio: AudioSuggestion[], layer: 'narration' | 'music' | 'sfx') =>
-    audio.some(
-        (row) => audioLayerOf(row) === layer && !row.isDeleted && Boolean(row.fileUrl)
-    );
+    audio.some((row) => audioLayerOf(row) === layer && !row.isDeleted && hasPlayableBytes(row));
 
 const completedThumbnail = (thumbnails: Thumbnail[]): Thumbnail | undefined =>
     [...thumbnails]
