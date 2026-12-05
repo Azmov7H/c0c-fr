@@ -11,6 +11,7 @@ import { thumbnailsKeys } from '@/features/thumbnails/hooks/use-thumbnails';
 import { audioKeys } from '@/features/audio/hooks/use-audio';
 import { mediaKeys } from '@/features/media/hooks/use-media';
 import { registerSocket } from '@/lib/socket-registry';
+import { SOCKET_PATH, isRealtimeRouteAvailable } from '@/lib/realtime-availability';
 import { toast } from '@/lib/toast';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useRealtimeStore } from '@/store/realtime-store';
@@ -25,14 +26,28 @@ import type {
     ProjectUpdatedPayload,
 } from '@/types/realtime';
 
-async function fetchSocketToken(): Promise<string | null> {
+/**
+ * `unavailable` is the deployment saying the route is not there (404/410):
+ * retrying cannot fix it, so the hook stops for this session. Anything else is
+ * transient and takes the normal backoff.
+ */
+type SocketTokenResult =
+    | { status: 'ok'; token: string }
+    | { status: 'unavailable' }
+    | { status: 'transient' };
+
+const ABSENT_STATUSES = new Set([404, 410]);
+
+async function fetchSocketToken(): Promise<SocketTokenResult> {
     try {
         const res = await fetch('/api/auth/ws-token', { cache: 'no-store' });
-        if (!res.ok) return null;
+        if (ABSENT_STATUSES.has(res.status)) return { status: 'unavailable' };
+        if (!res.ok) return { status: 'transient' };
         const data = await res.json();
-        return data?.data?.token ?? null;
+        const token = data?.data?.token ?? null;
+        return token ? { status: 'ok', token } : { status: 'transient' };
     } catch {
-        return null;
+        return { status: 'transient' };
     }
 }
 
@@ -78,19 +93,33 @@ export function useWebSocket() {
     const connect = useCallback(async () => {
         if (!user || socketRef.current?.connected) return;
 
+        // A host without the socket route (the engine.io handshake 404s) never
+        // recovers: give up before spending a token fetch and a handshake on
+        // every attempt. Polling already covers those pages, and `gaveUp` keeps
+        // the "reconnecting" banner off.
+        if (!(await isRealtimeRouteAvailable())) {
+            setGaveUp(true);
+            return;
+        }
+
         // Short-lived token issued server-side (RT-01); never read the httpOnly cookie.
-        const token = await fetchSocketToken();
-        if (!token) {
+        const tokenResult = await fetchSocketToken();
+        if (tokenResult.status === 'unavailable') {
+            setGaveUp(true);
+            return;
+        }
+        if (tokenResult.status === 'transient') {
             scheduleReconnect();
             return;
         }
+        const token = tokenResult.token;
 
         // Same-origin topology (FE-01): the socket connects to the app origin.
         const origin = typeof window !== 'undefined' ? window.location.origin : '';
         const wsUrl = origin || 'http://localhost:3000';
 
         const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io(wsUrl, {
-            path: '/api/v1/ws',
+            path: SOCKET_PATH,
             auth: { token },
             transports: ['websocket', 'polling'],
             reconnection: false,
@@ -111,9 +140,15 @@ export function useWebSocket() {
             scheduleReconnect();
         });
 
-        socket.on('connect_error', () => {
+        socket.on('connect_error', (error: Error & { context?: { status?: number } }) => {
             markConnected(false);
             socketRef.current = null;
+            // The route answered 404 between the probe and the handshake: the
+            // same permanent absence, so no retry.
+            if (error?.context?.status !== undefined && ABSENT_STATUSES.has(error.context.status)) {
+                setGaveUp(true);
+                return;
+            }
             scheduleReconnect();
         });
 
