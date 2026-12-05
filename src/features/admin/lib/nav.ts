@@ -3,14 +3,22 @@
  *
  * Groups and items mirror the spec:
  * - Overview → `overview.read`
- * - Customers → Users, Subscriptions, Credits, Payments (`.read` each)
- * - AI → AI Operations, AI Providers (`ai.operations.read` / `ai.providers.read`)
+ * - Customers → Users, Subscriptions, Credits (`.read` each)
+ * - AI → AI Operations (`ai.operations.read`)
  * - Content → Projects (`projects.read`)
  * - Platform → System Health, Audit Logs (`health.read` / `audit.read`)
  * - Admin → Settings, Roles & Permissions (`settings.read` / `permissions.read`)
  *
  * A group with no visible item is hidden entirely (spec §2.2 rule: "A group
  * with no visible item is hidden entirely").
+ *
+ * Two spec entries are deliberately absent, because a link that resolves to
+ * nothing is worse than no link:
+ * - AI Providers: system health already answers "is this provider configured
+ *   and working" with the same booleans. `ai.providers.read` stays granted.
+ * - Payments: there are no live charges to show while the product has no paying
+ *   customers. `payments.read`, the sync and the webhook model are untouched;
+ *   the screen comes back when real payments do.
  */
 import {
     Activity,
@@ -75,12 +83,6 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
                 icon: Film,
                 permissions: ['renders.read'],
             },
-            {
-                titleKey: 'items.payments',
-                url: '/admin/payments',
-                icon: DollarSign,
-                permissions: ['payments.read'],
-            },
         ],
     },
     {
@@ -91,12 +93,6 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
                 url: '/admin/ai-operations',
                 icon: Bot,
                 permissions: ['ai.operations.read'],
-            },
-            {
-                titleKey: 'items.aiProviders',
-                url: '/admin/providers',
-                icon: ShieldCheck,
-                permissions: ['ai.providers.read'],
             },
         ],
     },
