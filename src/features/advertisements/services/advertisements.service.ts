@@ -66,11 +66,17 @@ export const advertisementsService = {
     downloadUrl: (id: string): string =>
         `${config.apiUrl}/advertisements/${encodeURIComponent(id)}/download`,
 
-    /** Authenticated MP4 fetch: a bare link cannot refresh an expired session. */
+    /**
+     * Authenticated MP4 fetch: a bare link cannot refresh an expired session.
+     *
+     * The timeout is the API client's default only for JSON; a rendered MP4 is streamed through the
+     * API from the CDN and a minute-long video takes tens of seconds, so the 30 s default aborted a
+     * download that was working.
+     */
     download: async (id: string): Promise<{ blob: Blob; filename: string }> => {
         const response = await apiClient.get<Blob>(
             `/advertisements/${encodeURIComponent(id)}/download`,
-            { responseType: 'blob' }
+            { responseType: 'blob', timeout: 180_000 }
         );
         return {
             blob: response.data,

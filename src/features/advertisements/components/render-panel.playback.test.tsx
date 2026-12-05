@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import enAdvertisements from '../../../../messages/en/advertisements.json';
 import { NextIntlClientProvider } from 'next-intl';
@@ -10,19 +10,18 @@ import { RenderPanel } from './render-panel';
 
 const MP4_URL = 'https://res.cloudinary.com/example/video/upload/v1/ad-job-1.mp4';
 const MP4_URL_2 = 'https://res.cloudinary.com/example/video/upload/v1/ad-job-2.mp4';
+const PLAYBACK_SRC = '/api/v1/advertisements/ad-1/download';
+const PLAYER_ERROR =
+    'The final MP4 could not be loaded for playback. Use Download MP4 instead.';
 
 const mocks = vi.hoisted(() => ({
-    download: vi.fn(),
-    createObjectURL: vi.fn(() => 'blob:verified-mp4'),
-    revokeObjectURL: vi.fn(),
-    jobMp4Url: vi.fn(
-        () => 'https://res.cloudinary.com/example/video/upload/v1/ad-job-1.mp4'
-    ),
+    jobMp4Url: vi.fn(() => 'https://res.cloudinary.com/example/video/upload/v1/ad-job-1.mp4'),
 }));
 
 vi.mock('../services/advertisements.service', () => ({
     advertisementsService: {
-        download: mocks.download,
+        download: vi.fn(),
+        downloadUrl: (id: string) => `/api/v1/advertisements/${encodeURIComponent(id)}/download`,
     },
 }));
 
@@ -80,100 +79,80 @@ const panel = (mp4Url: string) => (
 );
 
 const renderPanel = () => render(panel(MP4_URL));
+const player = () => screen.getByLabelText('Final MP4 preview');
 
 beforeEach(() => {
-    mocks.download.mockReset();
     mocks.jobMp4Url.mockReturnValue(MP4_URL);
-    mocks.createObjectURL.mockClear();
-    mocks.revokeObjectURL.mockClear();
-    vi.stubGlobal('URL', {
-        ...URL,
-        createObjectURL: mocks.createObjectURL,
-        revokeObjectURL: mocks.revokeObjectURL,
-    });
 });
 
 afterEach(() => {
     cleanup();
-    vi.unstubAllGlobals();
 });
 
 describe('final render playback', () => {
-    it('plays the authenticated blob download instead of the bare Cloudinary URL', async () => {
-        mocks.download.mockResolvedValue({
-            blob: new Blob(['mp4'], { type: 'video/mp4' }),
-            filename: 'ad-job-1.mp4',
-        });
-
+    it('streams the authenticated download route instead of the bare Cloudinary URL', () => {
         renderPanel();
 
-        await waitFor(() => expect(screen.getByLabelText('Final MP4 preview')).toBeVisible());
-        expect(mocks.download).toHaveBeenCalledWith('ad-1');
-        expect(mocks.createObjectURL).toHaveBeenCalledTimes(1);
-        expect(screen.getByLabelText('Final MP4 preview')).toHaveAttribute('src', 'blob:verified-mp4');
+        expect(player()).toHaveAttribute('src', PLAYBACK_SRC);
         expect(document.body.innerHTML).not.toContain(MP4_URL);
     });
 
-    it('plays when a render finishes a moment before the download route can serve it', async () => {
-        mocks.download
-            .mockRejectedValueOnce(new Error('409 RENDER_NOT_READY'))
-            .mockResolvedValueOnce({
-                blob: new Blob(['mp4'], { type: 'video/mp4' }),
-                filename: 'ad-job-1.mp4',
-            });
-
+    it('retries the playback source when the first attempt errors, then plays', async () => {
         renderPanel();
 
-        await waitFor(() => expect(screen.getByLabelText('Final MP4 preview')).toBeVisible());
-        // The first attempt lands before the route can serve the file; the retry gets it.
-        expect(mocks.download).toHaveBeenCalledTimes(2);
-        expect(
-            screen.queryByText('The final MP4 could not be loaded for playback. Use Download MP4 instead.')
-        ).toBeNull();
+        fireEvent.error(player());
+
+        await waitFor(() =>
+            expect(screen.getByLabelText('Final MP4 preview')).toHaveAttribute(
+                'src',
+                `${PLAYBACK_SRC}?playback=1`
+            )
+        );
+        expect(screen.queryByText(PLAYER_ERROR)).toBeNull();
     });
 
-    it('shows an actionable error only after every playback attempt fails', async () => {
-        mocks.download.mockRejectedValue(new Error('download failed'));
-
+    it('shows an actionable error only after every attempt fails', async () => {
         renderPanel();
 
-        await waitFor(
-            () =>
-                expect(
-                    screen.getByText('The final MP4 could not be loaded for playback. Use Download MP4 instead.')
-                ).toBeVisible(),
-            { timeout: 8_000 }
-        );
-        expect(mocks.download).toHaveBeenCalledTimes(3);
+        for (const expected of [1, 2]) {
+            fireEvent.error(player());
+            await waitFor(
+                () =>
+                    expect(screen.getByLabelText('Final MP4 preview')).toHaveAttribute(
+                        'src',
+                        `${PLAYBACK_SRC}?playback=${expected}`
+                    ),
+                { timeout: 5_000 }
+            );
+        }
+        fireEvent.error(player());
+
+        await waitFor(() => expect(screen.getByText(PLAYER_ERROR)).toBeVisible());
         expect(screen.queryByLabelText('Final MP4 preview')).toBeNull();
     });
 
     it('clears a previous playback failure when a new MP4 is available', async () => {
-        mocks.download.mockRejectedValue(new Error('download failed'));
-
         const view = renderPanel();
-        await waitFor(
-            () =>
-                expect(
-                    screen.getByText('The final MP4 could not be loaded for playback. Use Download MP4 instead.')
-                ).toBeVisible(),
-            { timeout: 8_000 }
-        );
 
-        mocks.download.mockResolvedValue({
-            blob: new Blob(['mp4-2'], { type: 'video/mp4' }),
-            filename: 'ad-job-2.mp4',
-        });
+        for (const expected of [1, 2]) {
+            fireEvent.error(player());
+            await waitFor(
+                () =>
+                    expect(screen.getByLabelText('Final MP4 preview')).toHaveAttribute(
+                        'src',
+                        `${PLAYBACK_SRC}?playback=${expected}`
+                    ),
+                { timeout: 5_000 }
+            );
+        }
+        fireEvent.error(player());
+        await waitFor(() => expect(screen.getByText(PLAYER_ERROR)).toBeVisible());
+
         mocks.jobMp4Url.mockReturnValue(MP4_URL_2);
         view.rerender(panel(MP4_URL_2));
 
-        await waitFor(() => expect(screen.getByLabelText('Final MP4 preview')).toBeVisible());
-        expect(
-            screen.queryByText('The final MP4 could not be loaded for playback. Use Download MP4 instead.')
-        ).toBeNull();
-        expect(document.body.innerHTML).not.toContain(MP4_URL);
+        await waitFor(() => expect(player()).toHaveAttribute('src', PLAYBACK_SRC));
+        expect(screen.queryByText(PLAYER_ERROR)).toBeNull();
         expect(document.body.innerHTML).not.toContain(MP4_URL_2);
-        // Three attempts for the first MP4, then one for the second.
-        expect(mocks.download).toHaveBeenCalledTimes(4);
     });
 });

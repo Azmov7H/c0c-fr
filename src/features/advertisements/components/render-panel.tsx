@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Download, Loader2, OctagonX, Video } from 'lucide-react';
 
@@ -33,12 +33,18 @@ import type { AdvertisementDetail } from '../types';
 import { GateError } from './gate-error';
 import { RenderCostGate } from './render-cost-gate';
 
-/** Waits before each playback fetch attempt; the first is immediate. */
+/** Waits before each playback attempt; the first is immediate. */
 const PLAYBACK_RETRY_DELAYS_MS = [0, 800, 2_500];
 
 /**
- * The MP4 lives behind the authenticated download route, so playback uses the
- * same blob fetch as the download button — never a bare Cloudinary URL.
+ * The MP4 lives behind the authenticated download route, and playback points the video element at
+ * that route on this origin. The browser's own media stack streams it with the session cookie and
+ * starts playing as bytes arrive.
+ *
+ * It used to fetch the whole file as a blob first, through the API client. That client aborts at
+ * 30 seconds, and a minute of video streamed through the API takes about that long, so the fetch
+ * was killed and the player showed "could not be loaded" for a file that plays fine. Fetching six
+ * megabytes into memory before the first frame was the wrong shape for a preview anyway.
  */
 function FinalVideoPlayer({
     id,
@@ -48,44 +54,15 @@ function FinalVideoPlayer({
     mp4Url: string | null | undefined;
 }) {
     const t = useTranslations('advertisements');
-    // A result is tied to the exact (advertisement, MP4) pair it was fetched
-    // for. Comparing request keys means a stale failure or revoked blob cannot
-    // mask a later request, without resetting state inside the effect body.
+    // Attempts belong to the exact (advertisement, MP4) pair, so a new render starts clean without
+    // resetting state inside an effect.
     const requestKey = `${id}\u0000${mp4Url ?? ''}`;
-    const [loaded, setLoaded] = useState<{ key: string; src: string } | null>(null);
+    const [attempts, setAttempts] = useState<{ key: string; attempt: number }>({
+        key: requestKey,
+        attempt: 0,
+    });
     const [failedKey, setFailedKey] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (!mp4Url) return;
-        let cancelled = false;
-        let objectUrl: string | null = null;
-        // A render finishes a moment before the download route can serve it, so one failed fetch is
-        // not a verdict: the first attempt lands inside that window often enough to be the normal
-        // case, not an edge. Retry a couple of times before saying the MP4 cannot be loaded, because
-        // the alternative is a finished video behind an error the customer cannot clear without a
-        // reload.
-        const attempt = async () => {
-            for (const delayMs of PLAYBACK_RETRY_DELAYS_MS) {
-                if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
-                if (cancelled) return;
-                try {
-                    const { blob } = await advertisementsService.download(id);
-                    if (cancelled) return;
-                    objectUrl = URL.createObjectURL(blob);
-                    setLoaded({ key: requestKey, src: objectUrl });
-                    return;
-                } catch {
-                    // Keep trying; the last attempt decides.
-                }
-            }
-            if (!cancelled) setFailedKey(requestKey);
-        };
-        void attempt();
-        return () => {
-            cancelled = true;
-            if (objectUrl) URL.revokeObjectURL(objectUrl);
-        };
-    }, [id, mp4Url, requestKey]);
+    const attempt = attempts.key === requestKey ? attempts.attempt : 0;
 
     if (!mp4Url) return null;
     if (failedKey === requestKey) {
@@ -95,20 +72,27 @@ function FinalVideoPlayer({
             </Alert>
         );
     }
-    if (loaded?.key !== requestKey) {
-        return (
-            <p className="text-xs text-muted-foreground" role="status">
-                {t('render.playerLoading')}
-            </p>
-        );
-    }
+    const src = `${advertisementsService.downloadUrl(id)}${
+        attempt > 0 ? `?playback=${attempt}` : ''
+    }`;
     return (
         <video
+            key={src}
             className="w-full rounded-lg border border-border/60 bg-black"
             controls
             preload="metadata"
-            src={loaded.src}
+            src={src}
             aria-label={t('render.player')}
+            onError={() => {
+                if (attempt >= PLAYBACK_RETRY_DELAYS_MS.length - 1) {
+                    setFailedKey(requestKey);
+                    return;
+                }
+                const waitMs = PLAYBACK_RETRY_DELAYS_MS[attempt + 1];
+                window.setTimeout(() => {
+                    setAttempts({ key: requestKey, attempt: attempt + 1 });
+                }, waitMs);
+            }}
         />
     );
 }
