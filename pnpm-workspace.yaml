@@ -8,3 +8,8 @@ allowBuilds:
   # scripts, exactly like msw and unrs-resolver above.
   '@swc/core': true
   '@parcel/watcher': true
+
+overrides:
+  # T21 audit gate (Dec 2026): ws <8.23.0 lets a peer exhaust memory with
+  # unbounded automatic pong responses. 8.23.0 is the patched release.
+  ws: 8.23.0
