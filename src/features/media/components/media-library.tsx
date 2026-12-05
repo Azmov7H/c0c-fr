@@ -26,6 +26,7 @@ import { toApiError } from '@/lib/api-error';
 import { useAllProjectsMedia, useProjectMedia, useUploadCapability, useUploadMedia } from '@/features/media/hooks/use-media';
 import { useProjects } from '@/features/projects/hooks/use-projects';
 import { UnsplashAttribution } from '@/features/images/components/unsplash-attribution';
+import { MediaAttribution } from './media-attribution';
 import { unsplashMetadataOf } from '@/features/images/types';
 import { useProjectAudio } from '@/features/audio/hooks/use-audio';
 import { audioAssetsToMedia, audioPartsOf } from '../lib/project-audio-assets';
@@ -265,10 +266,7 @@ export function MediaLibrary() {
                                                 </Badge>
                                                 <span>{formatRelativeTime(item.createdAt, locale as AppLocale).relative}</span>
                                             </div>
-                                            {(() => {
-                                                const u = unsplashMetadataOf(item.metadata as Record<string, unknown> | undefined);
-                                                return u ? <UnsplashAttribution photo={u} /> : null;
-                                            })()}
+                                            <MediaAttribution metadata={item.metadata as Record<string, unknown> | undefined} />
                                         </CardContent>
                                     </Card>
                                 );

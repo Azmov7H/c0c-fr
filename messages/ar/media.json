@@ -86,7 +86,11 @@
   },
   "attribution": {
     "photoBy": "الصورة بواسطة",
-    "on": "على"
+    "on": "على",
+    "credit": "الصورة:",
+    "viaCommons": "على ويكيميديا كومنز",
+    "licenseUnknown": "الرخصة على صفحة الملف",
+    "unknownAuthor": "مساهم في ويكيميديا كومنز"
   },
   "library": {
     "title": "مكتبة الوسائط",

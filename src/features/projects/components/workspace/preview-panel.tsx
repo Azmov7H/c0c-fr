@@ -17,6 +17,7 @@ import { useProjectThumbnails } from '@/features/thumbnails/hooks/use-thumbnails
 import { SCENE_TRANSITION_LABELS } from '@/features/scripts/lib/transition-labels';
 import { unsplashMetadataOf } from '@/features/images/types';
 import { UnsplashAttribution } from '@/features/images/components/unsplash-attribution';
+import { MediaAttribution } from '@/features/media/components/media-attribution';
 
 import { useProject } from '../../hooks/use-projects';
 import { sceneImages } from '../../lib/stages';
@@ -195,7 +196,7 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
                                                 className="aspect-video w-full object-cover"
                                             />
                                         ) : null}
-                                        {unsplash ? <UnsplashAttribution photo={unsplash} /> : null}
+                                        <MediaAttribution metadata={item.metadata} />
                                     </li>
                                 );
                             })}

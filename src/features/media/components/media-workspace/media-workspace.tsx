@@ -25,6 +25,7 @@ import {
 } from '@/features/thumbnails/hooks/use-thumbnails';
 import { useProjects } from '@/features/projects/hooks/use-projects';
 import { UnsplashAttribution } from '@/features/images/components/unsplash-attribution';
+import { MediaAttribution } from '../media-attribution';
 import { useTrackImageDownload } from '@/features/images/hooks/use-images';
 import {
     unsplashMetadataFromPhoto,
@@ -311,7 +312,7 @@ export function MediaWorkspace({ projectId }: { projectId: string }) {
                                                 height: candidate.dimensions?.height ?? 0,
                                             })}
                                         </p>
-                                        {unsplash ? <UnsplashAttribution photo={unsplash} /> : null}
+                                        {unsplash ? <MediaAttribution metadata={candidate.metadata} /> : null}
                                         <div className="flex flex-wrap gap-2">
                                             <Button
                                                 size="sm"
@@ -432,7 +433,7 @@ export function MediaWorkspace({ projectId }: { projectId: string }) {
                                                 {t('gallery.scene', { ref: sceneRef })}
                                             </p>
                                         ) : null}
-                                        {unsplash ? <UnsplashAttribution photo={unsplash} /> : null}
+                                        {unsplash ? <MediaAttribution metadata={item.metadata} /> : null}
                                         <div className="flex flex-wrap gap-2">
                                             <ImagePicker
                                                 selected={unsplash}

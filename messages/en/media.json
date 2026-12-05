@@ -86,7 +86,11 @@
   },
   "attribution": {
     "photoBy": "Photo by",
-    "on": "on"
+    "on": "on",
+    "credit": "Photo:",
+    "viaCommons": "via Wikimedia Commons",
+    "licenseUnknown": "license on the file page",
+    "unknownAuthor": "Wikimedia Commons contributor"
   },
   "library": {
     "title": "Media library",
