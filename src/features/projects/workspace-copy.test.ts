@@ -49,410 +49,429 @@ const TS_SEAMS = [
 ];
 
 const FLOOR = {
-    "shell": {
-        "loadErrorTitle": "Could not load this project",
-        "loadErrorFallback": "Try again in a moment.",
-        "retry": "Retry"
-    },
-    "notFound": {
-        "title": "Project not found",
-        "description": "This project is unavailable, or the link may be incorrect.",
-        "back": "Back to projects"
-    },
-    "skeleton": {
-        "loading": "Loading project"
-    },
-    "tabs": {
-        "loading": "Loading tab",
-        // Renamed from "Assets" in the tab pass: the first tab is the
-        // project's overview, not a folder of files.
-        "assets": "Overview",
-        "content": "Content",
-        "media": "Media Library",
-        "audio": "Audio",
-        "preview": "Preview",
-        "members": "Members",
-        "activity": "Activity"
-    },
-    "header": {
-        "breadcrumb": "Breadcrumb",
-        "dashboard": "Dashboard",
-        "projects": "Projects",
-        "titleAria": "Project title",
-        "editTitleAria": "Edit project title: {title}",
-        "updated": "Updated {time}",
-        "created": "Created {time}",
-        "restore": "Restore",
-        "archive": "Archive",
-        "actionsAria": "Project actions",
-        "duplicate": "Duplicate project",
-        "duplicateTitle": "{title} (copy)",
-        "statusMarked": "Project marked {status}.",
-        "markAs": "Mark as {status}",
-        "remove": "Remove…",
-        "idea": "Project idea",
-        "archiveTitle": "Archive “{title}”?",
-        "archiveDescription": "It moves to the project archive and leaves the active list. You can restore it to drafts later.",
-        "keepActive": "Keep active",
-        "archiveProject": "Archive project"
-    },
-    "workflow": {
-        "loading": "Loading workflow stages",
-        "aria": "Production workflow",
-        "stageAria": "{label} — {state}",
-        "states": {
-            "completed": "completed",
-            "blocked": "blocked",
-            "current": "current step",
-            "notStarted": "not started"
-        },
-        "stages": {
-            "creation": {
-                "label": "Project",
-                "detail": "{title}",
-                "empty": "No project loaded"
+        "activity": {
+            "asRole": " as {role}",
+            "emptyDescription": "Invites, member changes and generations will appear here as your team works.",
+            "emptyTitle": "No activity yet",
+            "errorFallback": "Try again in a moment.",
+            "errorTitle": "Could not load activity",
+            "filterAria": "Filter activity by type",
+            "filteredDescription": "Try a different activity type, or show everything.",
+            "filteredTitle": "No activity matches this filter",
+            "filters": {
+                "all": "All activity",
+                "audioGenerated": "Audio",
+                "inviteAccepted": "Invites accepted",
+                "inviteCreated": "Invites sent",
+                "inviteRevoked": "Invites revoked",
+                "memberAdded": "Members added",
+                "memberRemoved": "Members removed",
+                "roleChanged": "Role changes",
+                "scriptGenerated": "Scripts",
+                "thumbnailGenerated": "Thumbnails"
             },
-            "configuration": {
-                "label": "Configuration",
-                "detail": "{platform} · {tone}{duration}",
-                "duration": " · {seconds}s",
-                "empty": "Not configured"
-            },
-            "script": {
-                "label": "Script",
-                "detail": "{scenes} scene(s) · version {version}",
-                "empty": "No script yet"
-            },
-            "scriptEdit": {
-                "label": "Script edit",
-                "blocked": "Generate the script first",
-                "edited": "Edited · version {version}",
-                "notEdited": "Not edited yet · version {version}",
-                "empty": "No script to edit"
-            },
-            "thumbnail": {
-                "label": "Thumbnail",
-                "ready": "Thumbnail ready",
-                "empty": "No thumbnail yet"
-            },
-            "sceneImages": {
-                "label": "Scene images",
-                "detail": "{filled} of {slots} image slot(s) filled"
-            },
-            "narration": {
-                "label": "Narration",
-                "ready": "Narration ready",
-                "empty": "No narration yet"
-            },
-            "sfx": {
-                "label": "Sound effects",
-                "detail": "{count} effect layer(s) ready",
-                "empty": "No sound effects yet"
-            },
-            "preview": {
-                "label": "Preview",
-                "blocked": "Finish the asset stages to preview the whole project",
-                "ready": "Everything is in place",
-                "partial": "Shows what exists so far"
-            },
-            "export": {
-                "label": "Export",
-                "blocked": "Generate a script to export",
-                "ready": "Exported at least once",
-                "empty": "Not exported yet"
+            "listAria": "Project activity",
+            "loading": "Loading activity",
+            "next": "Next",
+            "pageOf": "Page {page} of {total} · {count} events",
+            "previous": "Previous",
+            "retry": "Retry",
+            "showAll": "Show all activity",
+            "someone": "Someone",
+            "title": "Activity",
+            "types": {
+                "audioGenerated": "generated audio",
+                "inviteAccepted": "accepted an invite",
+                "inviteCreated": "invited someone",
+                "inviteRevoked": "revoked an invite",
+                "memberAdded": "added a member",
+                "memberRemoved": "removed a member",
+                "roleChanged": "changed a role",
+                "scriptGenerated": "generated a script",
+                "thumbnailGenerated": "generated a thumbnail"
             }
-        }
-    },
-    "preview": {
-        "loading": "Loading preview",
-        "emptyTitle": "Nothing to preview yet",
-        "emptyDescription": "Generate a script and some assets — they appear here as they land.",
-        "stillMissing": "Still missing: {list}. The preview shows what exists so far.",
-        "thumbnailTitle": "Thumbnail",
-        "thumbnailDescription": "The project's cover image.",
-        "thumbnailAlt": "Project thumbnail",
-        "thumbnailNote": "Review selection only — no saved primary thumbnail.",
-        "imagesTitle": "Scene images",
-        "imageAlt": "Scene image",
-        "sceneImageAlt": "Scene image {n}",
-        "sceneText": "Text",
-        "sceneDuration": "Duration",
-        "sceneTransition": "Transition",
-        "sceneVoiceAria": "Scene {n} narration",
-        "voiceReady": "Ready",
-        "voiceFailed": "Failed",
-        "voiceMissing": "Missing",
-        "voiceStale": "Stale",
-        "seconds": "{seconds}s",
-        "scriptTitle": "Script",
-        "scriptVersion": "v{version}",
-        "scriptDetail": "{scenes} scene(s) · {words} words",
-        "narrationTitle": "Narration",
-        "narrationAria": "Narration playback",
-        "missing": {
-            "script": "script",
-            "thumbnail": "thumbnail",
-            "sceneImages": "scene images",
-            "narration": "narration"
-        }
-    },
-    "content": {
-        "versionsTitle": "Script versions",
-        "versionAction": "Version {version}",
-        "unsavedMessage": "This script has unsaved changes. Leave without saving?"
-    },
-    "audio": {
-        "scenesTitle": "Scenes and narration",
-        "scene": "Scene {n}",
-        "ready": "Ready",
-        "failed": "Failed",
-        "missing": "Missing",
-        "invalid": "Stale",
-        "duration": "{seconds}s",
-        "storedVersion": "Stored version {version}",
-        "staleScript": "Stored narration belongs to another script version; regenerate it from the current script.",
-        "noMissing": "No missing segments to regenerate",
-        "regenerateMissing": "Regenerate missing segments",
-        "sceneNarrationAria": "Scene {n} narration",
-        "fullTrackAria": "Full narration",
-        "layerRecords": "{title}: {count} record(s)"
-    },
-    "assets": {
-        "loading": "Loading assets",
-        "projectTitle": "Project",
-        "generate": "Generate",
-        "quotaFallback": "Generation quota exhausted.",
-        "quotaTitle": "Generation quota reached",
-        "quotaCta": "Upgrade for more generations",
-        "creditTitle": "Not enough credits",
-        "creditCta": "Top up or upgrade to continue",
-        "viewerNote": "Your role can view assets but not generate or change them.",
-        "scripts": {
-            "description": "Structured per-scene scripts for this project.",
-            "empty": "No scripts yet. {hint}",
-            "emptyEditor": "Generate the first one.",
-            "emptyViewer": "An editor can generate one.",
-            "version": "Version {version} · {scenes} scene(s)"
+        },
+        "assets": {
+            "accessDenied": "You do not have access to this project's media.",
+            "audio": {
+                "description": "Music and sound-effect suggestions.",
+                "empty": "No audio profile yet."
+            },
+            "creditCta": "Top up or upgrade to continue",
+            "creditTitle": "Not enough credits",
+            "generate": "Generate",
+            "loading": "Loading assets",
+            "overview": {
+                "audio": {
+                    "count": "{count} audio layer(s)",
+                    "empty": "No audio yet.",
+                    "open": "Open Audio",
+                    "title": "Audio"
+                },
+                "images": {
+                    "count": "{count} image(s)",
+                    "empty": "No scene images yet.",
+                    "open": "Open Media Library",
+                    "title": "Images"
+                },
+                "script": {
+                    "empty": "No script yet.",
+                    "open": "Edit script",
+                    "title": "Script"
+                },
+                "status": {
+                    "analyzing": "Analyzing",
+                    "completed": "Completed",
+                    "draft": "Draft",
+                    "error": "Failed",
+                    "generating": "Generating",
+                    "pending": "Pending"
+                },
+                "thumbnail": {
+                    "alternatives": "{count} alternative(s)",
+                    "empty": "No thumbnail yet.",
+                    "open": "View and edit thumbnail",
+                    "title": "Thumbnail"
+                },
+                "transitions": {
+                    "empty": "No transitions yet.",
+                    "title": "Transitions"
+                },
+                "visualDirections": {
+                    "empty": "No visual directions yet.",
+                    "title": "Visual Directions"
+                }
+            },
+            "projectTitle": "Project",
+            "quotaCta": "Upgrade for more generations",
+            "quotaFallback": "Generation quota exhausted.",
+            "quotaTitle": "Generation quota reached",
+            "scripts": {
+                "description": "Structured per-scene scripts for this project.",
+                "empty": "No scripts yet. {hint}",
+                "emptyEditor": "Generate the first one.",
+                "emptyViewer": "An editor can generate one.",
+                "version": "Version {version} · {scenes} scene(s)"
+            },
+            "viewerNote": "Your role can view assets but not generate or change them."
         },
         "audio": {
-            "description": "Music and sound-effect suggestions.",
-            "empty": "No audio profile yet."
+            "duration": "{seconds}s",
+            "failed": "Failed",
+            "fullTrackAria": "Full narration",
+            "invalid": "Stale",
+            "layerRecords": "{title}: {count} record(s)",
+            "missing": "Missing",
+            "noMissing": "No missing segments to regenerate",
+            "ready": "Ready",
+            "regenerateMissing": "Regenerate missing segments",
+            "scene": "Scene {n}",
+            "sceneNarrationAria": "Scene {n} narration",
+            "scenesTitle": "Scenes and narration",
+            "staleScript": "Stored narration belongs to another script version; regenerate it from the current script.",
+            "storedVersion": "Stored version {version}"
         },
-        "accessDenied": "You do not have access to this project's media.",
-        "overview": {
-            "status": {
-                "draft": "Draft",
-                "generating": "Generating",
-                "pending": "Pending",
-                "analyzing": "Analyzing",
-                "completed": "Completed",
-                "error": "Failed"
-            },
-            "thumbnail": {
-                "title": "Thumbnail",
-                "empty": "No thumbnail yet.",
-                "alternatives": "{count} alternative(s)",
-                "open": "View and edit thumbnail"
-            },
-            "images": {
-                "title": "Images",
-                "count": "{count} image(s)",
-                "empty": "No scene images yet.",
-                "open": "Open Media Library"
-            },
-            "script": {
-                "title": "Script",
-                "empty": "No script yet.",
-                "open": "Edit script"
-            },
-            "visualDirections": {
-                "title": "Visual Directions",
-                "empty": "No visual directions yet."
-            },
-            "transitions": {
-                "title": "Transitions",
-                "empty": "No transitions yet."
-            },
-            "audio": {
-                "title": "Audio",
-                "empty": "No audio yet.",
-                "count": "{count} audio layer(s)",
-                "open": "Open Audio"
-            }
-        }
-    },
-    "members": {
-        "validationEmail": "Enter a valid email address",
-        "linkCopied": "Invite link copied.",
-        "linkCopyFailed": "Could not copy automatically. Select the link and copy it manually.",
-        "loading": "Loading members…",
-        "loadErrorTitle": "Could not load members",
-        "loadErrorFallback": "Try again in a moment.",
-        "retry": "Retry",
-        "title": "Members",
-        "listAria": "Project members",
-        "collaborators": "{used} of {limit, plural, one {# collaborator} other {# collaborators}} invited on this project.",
-        "deletedAccount": "Deleted account",
-        "joined": "Joined {time}",
-        "owner": "Project owner",
-        "you": "(you)",
-        "accountUnavailable": "Account no longer available",
-        "ownerRemoveTooltip": "Only the project owner can remove members, and the owner cannot be removed.",
-        "ownerRemoveAria": "Owner cannot be removed",
-        "roleAria": "Role for {name}",
-        "removeAria": "Remove {name}",
-        "nonOwnerRemoveTooltip": "Only the project owner can remove members.",
-        "nonOwnerRemoveAria": "Cannot remove {name}",
-        "inviteTitle": "Invite a collaborator",
-        "inviteDescription": "They get {email}added with the role you choose. Owner is never an option.",
-        "limitTitle": "Member limit reached",
-        "limitDescription": "This project can have {limit, plural, one {# collaborator} other {# collaborators}} on its current plan. {used} of {limit} collaborator slots are in use.",
-        "limitCta": "Upgrade your plan",
-        "onlyOwnerInvite": "Only the project owner can invite members.",
-        "emailLabel": "Email address",
-        "emailPlaceholder": "collaborator@example.com",
-        "roleLabel": "Role",
-        "inviteRoleAria": "Role for the invite",
-        "createInvite": "Create invite",
-        "inviteDisabledNote": "Invite controls are disabled because only the owner can manage members.",
-        "pendingTitle": "Pending invites",
-        "pendingDescription": "Expired invites refresh automatically every minute.",
-        "invalidTitle": "Some invites are no longer valid",
-        "invalidDescription": "Expired invites can still be revoked below; revoked and accepted invites are shown for reference.",
-        "refresh": "Refresh",
-        "pendingLoading": "Loading invites…",
-        "pendingEmpty": "No pending invites.",
-        "pendingAria": "Pending invites",
-        "invitedByOwner": "invites by owner",
-        "revoke": "Revoke",
-        "removeTitle": "Remove this collaborator?",
-        "removeDescription": "{name} immediately loses access to the project.",
-        "removeUnknown": "This member",
-        "keepMember": "Keep member",
-        "removeMember": "Remove member",
-        "inviteReadyTitle": "Invite ready for {email}",
-        "inviteReadyDescription": "We also try to email this link. Email delivery may not be configured yet, so copy the link to be sure.",
-        "inviteLinkAria": "Invite link",
-        "copy": "Copy",
-        "inviteExpiry": "Only you can see this link. It expires {expiry}.",
-        "done": "Done",
-        "inviteStates": {
-            "pending": "pending",
-            "accepted": "accepted",
-            "revoked": "revoked",
-            "expired": "expired"
-        }
-    },
-    "activity": {
-        "title": "Activity",
-        "filterAria": "Filter activity by type",
-        "loading": "Loading activity",
-        "errorTitle": "Could not load activity",
-        "errorFallback": "Try again in a moment.",
-        "retry": "Retry",
-        "emptyTitle": "No activity yet",
-        "emptyDescription": "Invites, member changes and generations will appear here as your team works.",
-        "filteredTitle": "No activity matches this filter",
-        "filteredDescription": "Try a different activity type, or show everything.",
-        "showAll": "Show all activity",
-        "listAria": "Project activity",
-        "someone": "Someone",
-        "asRole": " as {role}",
-        "pageOf": "Page {page} of {total} · {count} events",
-        "previous": "Previous",
-        "next": "Next",
-        "types": {
-            "memberAdded": "added a member",
-            "memberRemoved": "removed a member",
-            "roleChanged": "changed a role",
-            "inviteCreated": "invited someone",
-            "inviteAccepted": "accepted an invite",
-            "inviteRevoked": "revoked an invite",
-            "scriptGenerated": "generated a script",
-            "thumbnailGenerated": "generated a thumbnail",
-            "audioGenerated": "generated audio"
+        "collab": {
+            "inviteCreated": "Invite created. Share the link below.",
+            "inviteFailed": "Failed to create invite.",
+            "inviteRevokeFailed": "Failed to revoke invite.",
+            "inviteRevoked": "Invite revoked.",
+            "memberRemoveFailed": "Failed to remove member.",
+            "memberRemoved": "Member removed from the project.",
+            "roleChanged": "Role changed to {role}.",
+            "roleFailed": "Failed to change role."
         },
-        "filters": {
-            "all": "All activity",
-            "memberAdded": "Members added",
-            "memberRemoved": "Members removed",
-            "roleChanged": "Role changes",
-            "inviteCreated": "Invites sent",
-            "inviteAccepted": "Invites accepted",
-            "inviteRevoked": "Invites revoked",
-            "scriptGenerated": "Scripts",
-            "thumbnailGenerated": "Thumbnails",
-            "audioGenerated": "Audio"
-        }
-    },
-    "export": {
-        "aria": "Export project",
-        "scopeAria": "Export scope",
-        "preparing": "Preparing…",
-        "preparingStatus": "Preparing export…",
-        "export": "Export",
-        "costPending": " · cost pending",
-        "creditCost": " · {count} credits",
-        "allowanceLeft": " · {remaining} of {limit} {limit, plural, one {free export} other {free exports}} left",
-        "history": "Export history",
-        "historyCredits": "{count} credits",
-        "filenameFallback": "project",
-        "blockedAllowance": "You have used your {limit} {limit, plural, one {free export} other {free exports}} for this project.",
-        "blockedPricing": "Paid exports open once the export price is published. Your free export is unaffected.",
-        "blockedNothing": "There is nothing to export yet — generate a script or some assets first.",
-        "statusCompleted": "Completed",
-        "statusFailed": "Failed",
-        "statusInProgress": "In progress",
-        "failureCancelled": "Cancelled — nothing was charged.",
-        "failureAllowance": "Refused — the free export was already used.",
-        "failureNone": "Nothing was charged.",
-        "toastDownloaded": "Export downloaded",
-        "toastFailed": "Export failed. Check that assets exist and retry.",
-        "toastAllowance": "You have used your free export for this project.",
-        "toastPricing": "Paid exports open once the export price is published.",
-        "toastNothing": "There is nothing to export yet.",
-        "scopes": {
-            "full": "Complete (all)",
-            "script": "Script",
-            "images": "Images",
+        "content": {
+            "unsavedMessage": "This script has unsaved changes. Leave without saving?",
+            "versionAction": "Version {version}",
+            "versionsTitle": "Script versions"
+        },
+        "expiry": {
+            "days": "expires in {days} days",
+            "expired": "expired",
+            "hours": "expires in {hours, plural, one {# hour} other {# hours}}",
+            "minutes": "expires in {minutes, plural, one {# minute} other {# minutes}}"
+        },
+        "export": {
+            "allowanceLeft": " · {remaining} of {limit} {limit, plural, one {free export} other {free exports}} left",
+            "aria": "Export project",
+            "blockedAllowance": "You have used your {limit} {limit, plural, one {free export} other {free exports}} for this project.",
+            "blockedNothing": "There is nothing to export yet — generate a script or some assets first.",
+            "blockedPricing": "Paid exports open once the export price is published. Your free export is unaffected.",
+            "costPending": " · cost pending",
+            "creditCost": " · {count} credits",
+            "export": "Export",
+            "failureAllowance": "Refused — the free export was already used.",
+            "failureCancelled": "Cancelled — nothing was charged.",
+            "failureNone": "Nothing was charged.",
+            "filenameFallback": "project",
+            "history": "Export history",
+            "historyCredits": "{count} credits",
+            "preparing": "Preparing…",
+            "preparingStatus": "Preparing export…",
+            "scopeAria": "Export scope",
+            "scopes": {
+                "audio": "Audio",
+                "full": "Complete (all)",
+                "images": "Images",
+                "media": "Media + script",
+                "script": "Script",
+                "seo": "SEO analysis",
+                "video": "Video"
+            },
+            "statusCompleted": "Completed",
+            "statusFailed": "Failed",
+            "statusInProgress": "In progress",
+            "toastAllowance": "You have used your free export for this project.",
+            "toastDownloaded": "Export downloaded",
+            "toastFailed": "Export failed. Check that assets exist and retry.",
+            "toastNothing": "There is nothing to export yet.",
+            "toastPricing": "Paid exports open once the export price is published."
+        },
+        "generation": {
+            "credits": "{balance} credits",
+            "nouns": {
+                "generation": "generation"
+            },
+            "remaining": "{remaining} {noun} left this month",
+            "unlimited": "{feature} is unlimited"
+        },
+        "header": {
+            "actionsAria": "Project actions",
+            "archive": "Archive",
+            "archiveDescription": "It moves to the project archive and leaves the active list. You can restore it to drafts later.",
+            "archiveProject": "Archive project",
+            "archiveTitle": "Archive “{title}”?",
+            "breadcrumb": "Breadcrumb",
+            "created": "Created {time}",
+            "dashboard": "Dashboard",
+            "duplicate": "Duplicate project",
+            "duplicateTitle": "{title} (copy)",
+            "editTitleAria": "Edit project title: {title}",
+            "idea": "Project idea",
+            "keepActive": "Keep active",
+            "markAs": "Mark as {status}",
+            "projects": "Projects",
+            "remove": "Remove…",
+            "restore": "Restore",
+            "statusMarked": "Project marked {status}.",
+            "titleAria": "Project title",
+            "updated": "Updated {time}"
+        },
+        "media": {
+            "loading": "Loading media"
+        },
+        "members": {
+            "accountUnavailable": "Account no longer available",
+            "collaborators": "{used} of {limit, plural, one {# collaborator} other {# collaborators}} invited on this project.",
+            "copy": "Copy",
+            "createInvite": "Create invite",
+            "deletedAccount": "Deleted account",
+            "done": "Done",
+            "emailLabel": "Email address",
+            "emailPlaceholder": "collaborator@example.com",
+            "errors": {
+                "alreadyMember": "Already a member.",
+                "limitReached": "Collaborator limit reached on your plan.",
+                "pendingExists": "This email already has a pending invite. Revoke it first.",
+                "selfInvite": "You cannot invite yourself."
+            },
+            "invalidDescription": "Expired invites can still be revoked below; revoked and accepted invites are shown for reference.",
+            "invalidTitle": "Some invites are no longer valid",
+            "inviteDescription": "They get {email}added with the role you choose. Owner is never an option.",
+            "inviteDisabledNote": "Invite controls are disabled because only the owner can manage members.",
+            "inviteExpiry": "Only you can see this link. It expires {expiry}.",
+            "inviteLinkAria": "Invite link",
+            "inviteReadyDescription": "We also try to email this link. Email delivery may not be configured yet, so copy the link to be sure.",
+            "inviteReadyTitle": "Invite ready for {email}",
+            "inviteRoleAria": "Role for the invite",
+            "inviteStates": {
+                "accepted": "accepted",
+                "expired": "expired",
+                "pending": "pending",
+                "revoked": "revoked"
+            },
+            "inviteTitle": "Invite a collaborator",
+            "invitedByOwner": "invites by owner",
+            "joined": "Joined {time}",
+            "keepMember": "Keep member",
+            "limitCta": "Upgrade your plan",
+            "limitDescription": "This project can have {limit, plural, one {# collaborator} other {# collaborators}} on its current plan. {used} of {limit} collaborator slots are in use.",
+            "limitTitle": "Member limit reached",
+            "linkCopied": "Invite link copied.",
+            "linkCopyFailed": "Could not copy automatically. Select the link and copy it manually.",
+            "listAria": "Project members",
+            "loadErrorFallback": "Try again in a moment.",
+            "loadErrorTitle": "Could not load members",
+            "loading": "Loading members…",
+            "nonOwnerRemoveAria": "Cannot remove {name}",
+            "nonOwnerRemoveTooltip": "Only the project owner can remove members.",
+            "onlyOwnerInvite": "Only the project owner can invite members.",
+            "owner": "Project owner",
+            "ownerRemoveAria": "Owner cannot be removed",
+            "ownerRemoveTooltip": "Only the project owner can remove members, and the owner cannot be removed.",
+            "pendingAria": "Pending invites",
+            "pendingDescription": "Expired invites refresh automatically every minute.",
+            "pendingEmpty": "No pending invites.",
+            "pendingLoading": "Loading invites…",
+            "pendingTitle": "Pending invites",
+            "refresh": "Refresh",
+            "removeAria": "Remove {name}",
+            "removeDescription": "{name} immediately loses access to the project.",
+            "removeMember": "Remove member",
+            "removeTitle": "Remove this collaborator?",
+            "removeUnknown": "This member",
+            "retry": "Retry",
+            "revoke": "Revoke",
+            "roleAria": "Role for {name}",
+            "roleLabel": "Role",
+            "title": "Members",
+            "validationEmail": "Enter a valid email address",
+            "you": "(you)"
+        },
+        "notFound": {
+            "back": "Back to projects",
+            "description": "This project is unavailable, or the link may be incorrect.",
+            "title": "Project not found"
+        },
+        "preview": {
+            "emptyDescription": "Generate a script and some assets — they appear here as they land.",
+            "emptyTitle": "Nothing to preview yet",
+            "fullNarration": "Full narration",
+            "fullNarrationAria": "Play the full narration",
+            "imageAlt": "Scene image",
+            "imagesTitle": "Scene images",
+            "layerAria": "Play the {title} layer",
+            "loading": "Loading preview",
+            "missing": {
+                "narration": "narration",
+                "sceneImages": "scene images",
+                "script": "script",
+                "thumbnail": "thumbnail"
+            },
+            "musicLabel": "Music: {title}",
+            "narrationAria": "Narration playback",
+            "narrationTitle": "Narration",
+            "sceneDuration": "Duration",
+            "sceneImageAlt": "Scene image {n}",
+            "sceneText": "Text",
+            "sceneTransition": "Transition",
+            "sceneVoiceAria": "Scene {n} narration",
+            "scriptDetail": "{scenes} scene(s) · {words} words",
+            "scriptTitle": "Script",
+            "scriptVersion": "v{version}",
+            "seconds": "{seconds}s",
+            "sfxLabel": "Effect: {name}",
+            "soundDescription": "Hear the music, effects and narration here before exporting.",
+            "soundTitle": "Sound and effects",
+            "stillMissing": "Still missing: {list}. The preview shows what exists so far.",
+            "suggestedNote": "Text suggestions that have not been rendered yet; they play once generated from the Audio tab.",
+            "suggestedTitle": "Suggested effects",
+            "thumbnailAlt": "Project thumbnail",
+            "thumbnailDescription": "The project's cover image.",
+            "thumbnailNote": "Review selection only — no saved primary thumbnail.",
+            "thumbnailTitle": "Thumbnail",
+            "voiceFailed": "Failed",
+            "voiceMissing": "Missing",
+            "voiceReady": "Ready",
+            "voiceStale": "Stale"
+        },
+        "shell": {
+            "loadErrorFallback": "Try again in a moment.",
+            "loadErrorTitle": "Could not load this project",
+            "retry": "Retry"
+        },
+        "skeleton": {
+            "loading": "Loading project"
+        },
+        "tabs": {
+            "activity": "Activity",
+            "assets": "Overview",
             "audio": "Audio",
-            "media": "Media + script",
-            "video": "Video",
-            "seo": "SEO analysis"
+            "content": "Content",
+            "loading": "Loading tab",
+            "media": "Media Library",
+            "members": "Members",
+            "preview": "Preview"
+        },
+        "time": {
+            "unknownDate": "Unknown date",
+            "unknownTime": "Unknown time"
+        },
+        "workflow": {
+            "allDone": "Every step is complete",
+            "aria": "Production workflow",
+            "currentStep": "Current step",
+            "loading": "Loading workflow stages",
+            "nextAction": "Do this now: {stage}",
+            "noStage": "No step yet",
+            "openSteps": "All production steps",
+            "stageAria": "{label} — {state}",
+            "stages": {
+                "configuration": {
+                    "detail": "{platform} · {tone}{duration}",
+                    "duration": " · {seconds}s",
+                    "empty": "Not configured",
+                    "label": "Configuration"
+                },
+                "creation": {
+                    "detail": "{title}",
+                    "empty": "No project loaded",
+                    "label": "Project"
+                },
+                "export": {
+                    "blocked": "Generate a script to export",
+                    "empty": "Not exported yet",
+                    "label": "Export",
+                    "ready": "Exported at least once"
+                },
+                "narration": {
+                    "empty": "No narration yet",
+                    "label": "Narration",
+                    "ready": "Narration ready"
+                },
+                "preview": {
+                    "blocked": "Finish the asset stages to preview the whole project",
+                    "label": "Preview",
+                    "partial": "Shows what exists so far",
+                    "ready": "Everything is in place"
+                },
+                "sceneImages": {
+                    "detail": "{filled} of {slots} image slot(s) filled",
+                    "label": "Scene images"
+                },
+                "script": {
+                    "detail": "{scenes} scene(s) · version {version}",
+                    "empty": "No script yet",
+                    "label": "Script"
+                },
+                "scriptEdit": {
+                    "blocked": "Generate the script first",
+                    "edited": "Edited · version {version}",
+                    "empty": "No script to edit",
+                    "label": "Script edit",
+                    "notEdited": "Not edited yet · version {version}"
+                },
+                "sfx": {
+                    "detail": "{count} effect layer(s) ready",
+                    "empty": "No sound effects yet",
+                    "label": "Sound effects"
+                },
+                "thumbnail": {
+                    "empty": "No thumbnail yet",
+                    "label": "Thumbnail",
+                    "ready": "Thumbnail ready"
+                }
+            },
+            "states": {
+                "blocked": "blocked",
+                "completed": "completed",
+                "current": "current step",
+                "notStarted": "not started"
+            },
+            "stepProgress": "{index} of {total}"
         }
-    },
-    "collab": {
-        "roleChanged": "Role changed to {role}.",
-        "roleFailed": "Failed to change role.",
-        "memberRemoved": "Member removed from the project.",
-        "memberRemoveFailed": "Failed to remove member.",
-        "inviteCreated": "Invite created. Share the link below.",
-        "inviteFailed": "Failed to create invite.",
-        "inviteRevoked": "Invite revoked.",
-        "inviteRevokeFailed": "Failed to revoke invite."
-    },
-    "expiry": {
-        "expired": "expired",
-        "days": "expires in {days} days",
-        "hours": "expires in {hours, plural, one {# hour} other {# hours}}",
-        "minutes": "expires in {minutes, plural, one {# minute} other {# minutes}}"
-    },
-    "generation": {
-        "remaining": "{remaining} {noun} left this month",
-        "unlimited": "{feature} is unlimited",
-        "credits": "{balance} credits",
-        "nouns": {
-            "generation": "generation"
-        }
-    },
-    "time": {
-        "unknownDate": "Unknown date",
-        "unknownTime": "Unknown time"
-    },
-    "media": {
-        "loading": "Loading media"
-    }
-};
+    };
 
 /** The scalar stage strings are pinned here because the coroutines are functions. */
 const FLOOR_STAGES = {

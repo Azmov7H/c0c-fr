@@ -108,9 +108,8 @@ export function useCreateInvite(projectId: string) {
         onSuccess: () => {
             toast.success(t('collab.inviteCreated'));
         },
-        onError: (error) => {
-            toast.error(toApiError(error, t('collab.inviteFailed')).message);
-        },
+        // The caller owns the failure copy: the members tab maps the server's
+        // invite states to catalog strings (see lib/invite-errors).
         onSettled: () => {
             void queryClient.invalidateQueries({ queryKey: projectKeys.invites(projectId) });
             void queryClient.invalidateQueries({ queryKey: projectKeys.activity(projectId) });

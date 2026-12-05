@@ -9,6 +9,7 @@
  * is a component that kept an English literal.
  */
 import * as React from 'react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, screen } from '@testing-library/react';
 
@@ -164,7 +165,7 @@ describe('AR-031 the workspace surface in Arabic', () => {
         ).toBeVisible();
     });
 
-    it('the activity and workflow panels speak Arabic', () => {
+    it('the activity and workflow panels speak Arabic', async () => {
         renderArabic(<ActivityTab projectId="p1" />);
         expect(screen.getByText('لا يوجد نشاط بعد')).toBeVisible();
         expect(
@@ -178,7 +179,10 @@ describe('AR-031 the workspace surface in Arabic', () => {
         ];
         renderArabic(<WorkflowStepper projectId="p1" />);
         expect(screen.getByRole('navigation', { name: 'سير عمل الإنتاج' })).toBeVisible();
-        expect(screen.getByRole('link', { name: 'النص — المرحلة الحالية' })).toBeVisible();
+        // Dec 5: the path lives in a dropdown now, so the stages are read from
+        // the open menu instead of a strip of pills.
+        await userEvent.click(screen.getByRole('button', { name: /الخطوة الحالية/ }));
+        expect(await screen.findByRole('link', { name: 'النص — المرحلة الحالية' })).toBeVisible();
         expect(screen.getByRole('link', { name: 'المشروع — مكتملة' })).toBeVisible();
     });
 

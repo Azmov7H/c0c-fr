@@ -62,6 +62,7 @@ import {
     useUpdateMemberRole,
 } from '../../hooks/use-collaboration';
 import { can, grantableRoles } from '../../lib/permissions';
+import { inviteErrorKey } from '../../lib/invite-errors';
 import { roleDescription, roleLabel } from '../../lib/projects-labels';
 import {
     expiryLabel,
@@ -145,6 +146,13 @@ export function MembersTab({ projectId, role }: { projectId: string; role: Proje
             onSuccess: (invite) => {
                 setCreatedInvite(invite);
                 form.reset({ email: '', role: values.role });
+            },
+            onError: (error) => {
+                // A duplicate pending invite is the server's state talking, not
+                // a crash: say what it means in the reader's language instead of
+                // surfacing the API's English sentence.
+                const key = inviteErrorKey(error);
+                toast.error(t(key));
             },
         });
     });
