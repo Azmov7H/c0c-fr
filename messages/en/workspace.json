@@ -304,6 +304,12 @@
       "accepted": "accepted",
       "revoked": "revoked",
       "expired": "expired"
+    },
+    "errors": {
+      "pendingExists": "This email already has a pending invite. Revoke it first.",
+      "alreadyMember": "Already a member.",
+      "selfInvite": "You cannot invite yourself.",
+      "limitReached": "Collaborator limit reached on your plan."
     }
   },
   "activity": {

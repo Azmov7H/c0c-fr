@@ -304,6 +304,12 @@
       "accepted": "مقبولة",
       "revoked": "ملغية",
       "expired": "منتهية"
+    },
+    "errors": {
+      "pendingExists": "توجد دعوة معلّقة لهذا البريد. ألغِها أولًا.",
+      "alreadyMember": "هذا الشخص عضو بالفعل.",
+      "selfInvite": "لا يمكنك دعوة نفسك.",
+      "limitReached": "وصلت لحدّ المتعاونين في خطتك."
     }
   },
   "activity": {

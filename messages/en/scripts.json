@@ -70,7 +70,7 @@
     "title": "Script — version {version}",
     "description": "The script as it will be heard, in large type with room to read.",
     "empty": "No scenes to show yet.",
-    "emptyScene": "—",
+    "emptyScene": "No text in this scene.",
     "duration": "{seconds}s"
   }
 }
