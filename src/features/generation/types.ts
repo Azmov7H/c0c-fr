@@ -39,6 +39,17 @@ export const GENERATION_DURATIONS = [15, 30, 60, 90, 180, null] as const;
 export type GenerationDuration = (typeof GENERATION_DURATIONS)[number];
 
 /** The five inputs the user gives. Everything else is decided by the platform. */
+/**
+ * What the render draws. `images` is the composition engine every existing project uses; the other
+ * two are the scenes engine, and the API falls back to the composition when a scenes project cannot
+ * be built, so the choice can never leave a generation with nothing to render.
+ */
+export type AdVideoStyle = 'images' | 'animation' | 'hybrid';
+
+export const AD_VIDEO_STYLES: readonly AdVideoStyle[] = ['images', 'animation', 'hybrid'] as const;
+
+export const DEFAULT_AD_VIDEO_STYLE: AdVideoStyle = 'images';
+
 export interface GenerationInput {
     projectName: string;
     platform: GenerationPlatform;
@@ -47,6 +58,8 @@ export interface GenerationInput {
     style: GenerationStyle;
     /** Omitted or 'ai': synthesize a voiceover. 'none': a silent video (also used while an uploaded file is attached after preparing). */
     voiceover?: 'ai' | 'none';
+    /** Omitted means `images`, which is what every project rendered before the choice existed. */
+    videoStyle?: AdVideoStyle;
 }
 
 /** What the user chose for the voiceover. */

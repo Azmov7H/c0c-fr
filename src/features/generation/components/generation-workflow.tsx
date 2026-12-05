@@ -27,11 +27,14 @@ import {
     GENERATION_PLATFORMS,
     GENERATION_STEPS,
     GENERATION_STYLES,
+    AD_VIDEO_STYLES,
+    DEFAULT_AD_VIDEO_STYLE,
     speechLocaleFor,
     type VoiceMode,
     type GenerationPlatform,
     type RunStepView,
     type GenerationStyle,
+    type AdVideoStyle,
 } from '../types';
 import { validateVoiceFile, type VoiceFileProblem } from '../lib/voice-file';
 import { FinalizeVideo } from './finalize-video';
@@ -50,6 +53,7 @@ export function GenerationWorkflow() {
     const [durationSec, setDurationSec] = useState<number | null>(DEFAULT_DURATION);
     const [language, setLanguage] = useState<string>('ar-EG');
     const [style, setStyle] = useState<GenerationStyle>('explainer');
+    const [videoStyle, setVideoStyle] = useState<AdVideoStyle>(DEFAULT_AD_VIDEO_STYLE);
     const [voiceMode, setVoiceMode] = useState<VoiceMode>('ai');
     const [voiceFile, setVoiceFile] = useState<File | null>(null);
     const [voiceProblem, setVoiceProblem] = useState<VoiceFileProblem | null>(null);
@@ -102,6 +106,7 @@ export function GenerationWorkflow() {
             durationSec,
             language,
             style,
+            videoStyle,
             ...(aiVoice ? {} : { voiceover: 'none' as const }),
         });
     };
@@ -196,6 +201,35 @@ export function GenerationWorkflow() {
                         </select>
                     </label>
                 </div>
+
+                <fieldset className="space-y-2" disabled={busy}>
+                    <legend className="text-xs font-medium text-muted-foreground">{t('videoStyle.legend')}</legend>
+                    <div className="grid gap-2 sm:grid-cols-3">
+                        {AD_VIDEO_STYLES.map((option) => (
+                            <label
+                                key={option}
+                                className={cn(
+                                    'flex cursor-pointer flex-col gap-1 rounded-lg border p-3 text-sm',
+                                    videoStyle === option ? 'border-primary bg-primary/10' : 'border-input'
+                                )}
+                            >
+                                <span className="flex items-center gap-2 font-medium">
+                                    <input
+                                        type="radio"
+                                        name="video-style"
+                                        value={option}
+                                        checked={videoStyle === option}
+                                        onChange={() => setVideoStyle(option)}
+                                    />
+                                    {t(`videoStyle.${option}.label`)}
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                    {t(`videoStyle.${option}.hint`)}
+                                </span>
+                            </label>
+                        ))}
+                    </div>
+                </fieldset>
 
                 <fieldset className="space-y-2" disabled={busy}>
                     <legend className="text-xs font-medium text-muted-foreground">{t('voiceMode.legend')}</legend>

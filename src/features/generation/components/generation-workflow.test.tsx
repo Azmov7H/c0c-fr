@@ -212,7 +212,41 @@ describe('GenerationWorkflow', () => {
             durationSec: null,
             language: 'en',
             style: 'story',
+            videoStyle: 'images',
         });
+    });
+
+    it('sends the style the user picked, and defaults to images', () => {
+        narrationReady();
+        renderWorkflow();
+        nameTheProject();
+
+        const radioFor = (value: string) =>
+            screen.getAllByRole('radio').find((radio) => (radio as HTMLInputElement).value === value)!;
+        const images = radioFor('images');
+        const animation = radioFor('animation');
+        expect(images).toBeChecked();
+
+        fireEvent.change(screen.getByLabelText(arGeneration.form.languageLabel), { target: { value: 'en' } });
+        fireEvent.click(animation);
+        fireEvent.click(screen.getByRole('button', { name: arGeneration.form.submit }));
+
+        expect(mock.state.start).toHaveBeenCalledWith(
+            expect.objectContaining({ videoStyle: 'animation' })
+        );
+    });
+
+    it('offers all three styles with a hint each', () => {
+        narrationReady();
+        renderWorkflow();
+
+        for (const style of ['images', 'animation', 'hybrid'] as const) {
+            expect(
+                screen.getAllByRole('radio').some((radio) => (radio as HTMLInputElement).value === style)
+            ).toBe(true);
+            expect(screen.getByText(arGeneration.videoStyle[style].hint)).toBeInTheDocument();
+            expect(screen.getByText(arGeneration.videoStyle[style].label)).toBeInTheDocument();
+        }
     });
 
     it('shows the workflow progress with each step status', () => {
