@@ -224,6 +224,24 @@
         "seo": "تحسين الظهور"
       }
     },
+    "subscriptions": {
+      "title": "الاشتراكات",
+      "description": "الخطة والحالة وفترة الفوترة لكل حساب. للقراءة فقط.",
+      "empty": "لا توجد اشتراكات مطابقة لهذا التصفية",
+      "cancelsAtPeriodEnd": "يُلغى في نهاية الفترة",
+      "managedByStripe": "الفوترة عبر Stripe",
+      "notManagedByStripe": "لا يوجد اشتراك Stripe",
+      "previous": "السابق",
+      "next": "التالي",
+      "pageOf": "صفحة {page} من {totalPages}",
+      "columns": {
+        "account": "الحساب",
+        "plan": "الخطة",
+        "status": "الحالة",
+        "periodEnd": "تنتهي الفترة",
+        "billing": "الفوترة"
+      }
+    },
     "projects": {
       "title": "المشاريع",
       "description": "كل مشروع مع مالكه والمنصة وحالة التنفيذ. للقراءة فقط.",

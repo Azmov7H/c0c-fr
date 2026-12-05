@@ -224,6 +224,24 @@
         "seo": "SEO"
       }
     },
+    "subscriptions": {
+      "title": "Subscriptions",
+      "description": "Plan, status and billing period for every account. Read only.",
+      "empty": "No subscriptions match this filter",
+      "cancelsAtPeriodEnd": "Cancels at period end",
+      "managedByStripe": "Billed by Stripe",
+      "notManagedByStripe": "No Stripe subscription",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {totalPages}",
+      "columns": {
+        "account": "Account",
+        "plan": "Plan",
+        "status": "Status",
+        "periodEnd": "Period ends",
+        "billing": "Billing"
+      }
+    },
     "projects": {
       "title": "Projects",
       "description": "Every project with its owner, platform and pipeline status. Read only.",
