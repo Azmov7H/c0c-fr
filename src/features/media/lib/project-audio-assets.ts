@@ -17,9 +17,14 @@ export function audioAssetsToMedia(
 ): MediaItem[] {
     if (!rows?.length) return [];
     return rows
-        .filter((row) => !row.isDeleted && Boolean(row.fileUrl))
+        .filter((row) => !row.isDeleted && Boolean(row.fileUrl || row.narrationSegments?.length))
         .map((row) => {
             const layer = audioLayerOf(row);
+            const parts = row.narrationSegments ?? [];
+            // A narration past the upload cap is stored as ordered parts and has
+            // no merged URL. The player starts on part one; the card says how
+            // many parts there are so it is not mistaken for the whole read.
+            const playableUrl = row.fileUrl ?? parts[0]?.fileUrl;
             return {
                 _id: `audio-${row.id}`,
                 userId: row.userId,
@@ -28,14 +33,20 @@ export function audioAssetsToMedia(
                 category: 'audio',
                 source: row.source === 'uploaded' ? 'upload' : row.source === 'external' ? 'external' : 'generated',
                 mimeType: row.format === 'wav' ? 'audio/wav' : row.format === 'ogg' ? 'audio/ogg' : row.format === 'm4a' ? 'audio/mp4' : 'audio/mpeg',
-                fileUrl: row.fileUrl,
+                fileUrl: playableUrl,
                 duration: row.durationSeconds,
                 fileSize: row.fileSize,
                 isPublic: false,
-                metadata: { audioLayer: layer, audioSuggestionId: row.id },
+                metadata: { audioLayer: layer, audioSuggestionId: row.id, ...(parts.length > 1 ? { parts: parts.length } : {}) },
                 createdAt: row.createdAt,
                 updatedAt: row.updatedAt,
             } satisfies MediaItem;
         })
         .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+
+/** How many stored parts a card's player covers, 0 when the row is a single file. */
+export function audioPartsOf(item: MediaItem): number {
+    const parts = item.metadata?.parts;
+    return typeof parts === 'number' ? parts : 0;
 }

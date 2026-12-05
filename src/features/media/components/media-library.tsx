@@ -28,7 +28,7 @@ import { useProjects } from '@/features/projects/hooks/use-projects';
 import { UnsplashAttribution } from '@/features/images/components/unsplash-attribution';
 import { unsplashMetadataOf } from '@/features/images/types';
 import { useProjectAudio } from '@/features/audio/hooks/use-audio';
-import { audioAssetsToMedia } from '../lib/project-audio-assets';
+import { audioAssetsToMedia, audioPartsOf } from '../lib/project-audio-assets';
 import { formatRelativeTime } from '@/lib/relative-time';
 
 const ALL_PROJECTS = 'all';
@@ -238,7 +238,7 @@ export function MediaLibrary() {
                                                 />
                                             </div>
                                         ) : item.category === 'audio' && item.fileUrl ? (
-                                            <div className="flex h-28 items-center justify-center bg-muted/40 px-3">
+                                            <div className="flex h-28 flex-col items-center justify-center gap-1 bg-muted/40 px-3">
                                                 <audio
                                                     controls
                                                     preload="none"
@@ -246,6 +246,11 @@ export function MediaLibrary() {
                                                     className="w-full"
                                                     data-testid="media-audio-player"
                                                 />
+                                                {audioPartsOf(item) > 1 ? (
+                                                    <span className="text-[10px] text-muted-foreground">
+                                                        {t('library.audioAssets.parts', { count: audioPartsOf(item) })}
+                                                    </span>
+                                                ) : null}
                                             </div>
                                         ) : (
                                             <div className="flex h-28 items-center justify-center bg-muted/40">
