@@ -67,8 +67,14 @@ export function VoicePanel({
         speech?.enabled && speech.locales.length > 0 && speech.voices.length > 0
     );
     const locales = useMemo(() => (capabilitiesReady ? speech!.locales : []), [capabilitiesReady, speech]);
+    // What the stored narration was actually generated with. The pickers below
+    // choose the NEXT generation, so without this line an Arabic project showed
+    // whatever locale happened to sort first (Egyptian) next to a voice the
+    // narration never used.
+    const storedVoiceover = detail.advertisement.voiceover;
     const selectedLocale =
         locales.find((locale) => locale.code === localeCode) ??
+        locales.find((locale) => locale.code === storedVoiceover?.locale) ??
         locales.find((locale) => locale.code === detail.advertisement.voiceLanguage) ??
         locales.find((locale) => locale.language === detail.advertisement.contentLanguage) ??
         locales[0];
@@ -79,7 +85,10 @@ export function VoicePanel({
                 : [],
         [speech, selectedLocale]
     );
-    const selectedVoice = voices.find((voice) => voice.id === voiceId) ?? voices[0];
+    const selectedVoice =
+        voices.find((voice) => voice.id === voiceId) ??
+        voices.find((voice) => voice.id === storedVoiceover?.voiceId) ??
+        voices[0];
 
     const generationOptions = useMemo(() => {
         if (!selectedLocale || !selectedVoice) return {};
@@ -150,6 +159,15 @@ export function VoicePanel({
                     </select>
                 </label>
 
+                {storedVoiceover ? (
+                    <p className="text-xs text-muted-foreground" data-testid="stored-voice">
+                        {t('voice.stored', {
+                            locale: storedVoiceover.locale || storedVoiceover.language || '—',
+                            voice: storedVoiceover.voiceId || '—',
+                        })}
+                    </p>
+                ) : null}
+
                 {capabilitiesReady ? (
                     <div className="grid gap-3 sm:grid-cols-2">
                         <label className="block space-y-1.5">
@@ -188,12 +206,12 @@ export function VoicePanel({
                             </select>
                         </label>
                         <label className="block space-y-1.5">
-                            <span className="text-xs font-medium">Speed / السرعة</span>
+                            <span className="text-xs font-medium">{t('voice.speed')}</span>
                             <select
                                 value={String(speed)}
                                 onChange={(event) => setSpeed(Number(event.target.value))}
                                 disabled={!canEdit || pending}
-                                aria-label="Voice speed"
+                                aria-label={t('voice.speed')}
                                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                             >
                                 <option value="0.8">0.8x</option>
