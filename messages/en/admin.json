@@ -224,6 +224,59 @@
         "seo": "SEO"
       }
     },
+    "systemHealth": {
+      "title": "System health",
+      "description": "Dependency state, AI capabilities, queue depth and the slowest endpoints. Read only.",
+      "checkedAt": "Checked {when}",
+      "uptime": "Up {minutes} min",
+      "yes": "Configured",
+      "no": "Not configured",
+      "none": "None",
+      "alerts": {
+        "title": "Alerts",
+        "none": "No alerts"
+      },
+      "dependencies": {
+        "title": "Dependencies",
+        "database": "Database",
+        "rateLimit": "Rate limit",
+        "stripe": "Stripe",
+        "cloudinary": "Media storage",
+        "sentry": "Sentry"
+      },
+      "ai": {
+        "title": "AI",
+        "primary": "Primary",
+        "fallback": "Fallback",
+        "disabled": "disabled"
+      },
+      "capabilities": {
+        "text": "Text",
+        "image": "Image",
+        "audio": "Audio",
+        "video": "Video"
+      },
+      "queues": {
+        "title": "Generation queues",
+        "queued": "Queued",
+        "processing": "Processing",
+        "completed24h": "Completed (24h)",
+        "failed24h": "Failed (24h)",
+        "stale": "Stale processing"
+      },
+      "endpoints": {
+        "title": "Slowest endpoints",
+        "empty": "No requests recorded yet",
+        "route": "Route"
+      },
+      "llm": {
+        "title": "Model calls",
+        "empty": "No model calls recorded yet",
+        "model": "Model",
+        "calls": "Calls",
+        "errors": "Errors"
+      }
+    },
     "auditLogs": {
       "title": "Audit log",
       "description": "Every privileged write: who did it, what it touched, and why. Read only.",
