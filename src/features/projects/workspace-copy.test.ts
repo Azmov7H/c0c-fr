@@ -339,6 +339,7 @@ const FLOOR = {
             "emptyTitle": "Nothing to preview yet",
             "fullNarration": "Full narration",
             "fullNarrationAria": "Play the full narration",
+            "narrationParts": "{count, plural, one {# part, playing part 1} other {# parts, playing part 1}}",
             "imageAlt": "Scene image",
             "imagesTitle": "Scene images",
             "layerAria": "Play the {title} layer",

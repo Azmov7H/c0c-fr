@@ -157,7 +157,8 @@
       "thumbnail": "الصورة المصغّرة",
       "sceneImages": "صور المشاهد",
       "narration": "التعليق الصوتي"
-    }
+    },
+    "narrationParts": "{count, plural, one {جزء واحد، يُشغّل الجزء الأول} other {# أجزاء، يُشغّل الجزء الأول}}"
   },
   "content": {
     "versionsTitle": "إصدارات النص",

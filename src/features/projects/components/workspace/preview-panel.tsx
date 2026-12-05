@@ -11,6 +11,8 @@ import { useProjectVideo } from '@/features/advertisements/hooks/use-advertiseme
 import { useProjectMedia } from '@/features/media/hooks/use-media';
 import dynamic from 'next/dynamic';
 import { useProjectScripts } from '@/features/scripts/hooks/use-scripts';
+import { useProjectAudio } from '@/features/audio/hooks/use-audio';
+import { audioLayerOf } from '@/features/audio/types';
 import { useProjectThumbnails } from '@/features/thumbnails/hooks/use-thumbnails';
 import { SCENE_TRANSITION_LABELS } from '@/features/scripts/lib/transition-labels';
 import { unsplashMetadataOf } from '@/features/images/types';
@@ -42,6 +44,7 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
     const thumbnails = useProjectThumbnails(projectId);
     const media = useProjectMedia(projectId);
     const video = useProjectVideo(projectId);
+    const audio = useProjectAudio(projectId);
 
     const loading =
         project.isLoading ||
@@ -77,11 +80,22 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
     const voiceByIndex = new Map(voiceRows.map((row) => [row.index, row]));
     const readyVoices = voiceRows.filter((row) => row.status === 'ready').length;
 
+    // The narration that actually exists is the project's audio asset, which may
+    // be stored as ordered parts with no merged file and is not what the
+    // advertisement's per-scene voiceover record tracks. Without this the panel
+    // reported every scene as failed while 32 playable parts were on disk.
+    const narrationRow = (audio.data ?? []).find(
+        (row) => !row.isDeleted && audioLayerOf(row) === 'narration'
+    );
+    const narrationParts = (narrationRow?.narrationSegments ?? []).filter((part) => Boolean(part.fileUrl));
+    const narrationUrl = narrationRow?.fileUrl ?? narrationParts[0]?.fileUrl;
+    const hasStoredNarration = Boolean(narrationUrl);
+
     const missing: string[] = [];
     if (!script) missing.push(missingAssetLabel(t, 'script'));
     if (!thumbUrl) missing.push(missingAssetLabel(t, 'thumbnail'));
     if (images.length === 0) missing.push(missingAssetLabel(t, 'sceneImages'));
-    if (voiceRows.length === 0 || voiceRows.some((row) => row.status !== 'ready')) {
+    if (!hasStoredNarration && (voiceRows.length === 0 || voiceRows.some((row) => row.status !== 'ready'))) {
         missing.push(missingAssetLabel(t, 'narration'));
     }
 
@@ -208,13 +222,29 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
                                 words: script?.wordCount ?? 0,
                             })}
                             {' · '}
-                            {t('preview.narrationTitle')} {readyVoices}/{voiceRows.length}
+                            {t('preview.narrationTitle')}{' '}
+                            {readyVoices === 0 && hasStoredNarration
+                                ? t('preview.narrationParts', { count: narrationParts.length || 1 })
+                                : `${readyVoices}/${voiceRows.length}`}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <span id="preview-narration-playback" className="sr-only">
                             {t('preview.narrationAria')}
                         </span>
+                        {readyVoices === 0 && narrationUrl ? (
+                            <div className="mb-3 space-y-1.5">
+                                <span className="text-xs font-medium">{t('preview.fullNarration')}</span>
+                                <audio
+                                    controls
+                                    preload="none"
+                                    src={narrationUrl}
+                                    className="w-full sm:w-96"
+                                    aria-label={t('preview.fullNarrationAria')}
+                                    aria-describedby="preview-narration-playback"
+                                />
+                            </div>
+                        ) : null}
                         <ol className="space-y-3">
                             {sections.map((section, index) => {
                                 const voice = voiceByIndex.get(index);
