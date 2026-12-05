@@ -48,6 +48,9 @@ vi.mock('@/features/media/hooks/use-media', () => ({
     useUploadCapability: () => ({ data: { enabled: false, maxBytes: 8388608, acceptedTypes: [] } }),
     useUploadMedia: () => ({ mutate: vi.fn(), isPending: false }),
 }));
+vi.mock('@/features/audio/hooks/use-audio', () => ({
+    useProjectAudio: () => ({ data: [], isLoading: false }),
+}));
 vi.mock('@/i18n/navigation', () => ({
     Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
     usePathname: () => '/media',

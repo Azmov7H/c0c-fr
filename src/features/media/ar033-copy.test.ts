@@ -245,6 +245,12 @@ const MEDIA_ADDITIONS = {
             audio: 'Audio',
             documents: 'Documents',
         },
+        audioAssets: {
+            narration: 'Narration',
+            music: 'Music',
+            sfx: 'Sound effects',
+            soundmail: 'Sound Mail',
+        },
         loading: 'Loading media',
         emptyFoundTitle: 'No assets found',
         emptyFoundDescription: 'Try adjusting your search or filters.',

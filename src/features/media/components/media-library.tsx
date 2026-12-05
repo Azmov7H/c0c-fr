@@ -27,6 +27,8 @@ import { useAllProjectsMedia, useProjectMedia, useUploadCapability, useUploadMed
 import { useProjects } from '@/features/projects/hooks/use-projects';
 import { UnsplashAttribution } from '@/features/images/components/unsplash-attribution';
 import { unsplashMetadataOf } from '@/features/images/types';
+import { useProjectAudio } from '@/features/audio/hooks/use-audio';
+import { audioAssetsToMedia } from '../lib/project-audio-assets';
 import { formatRelativeTime } from '@/lib/relative-time';
 
 const ALL_PROJECTS = 'all';
@@ -81,7 +83,23 @@ export function MediaLibrary() {
         });
     };
 
-    const items = useMemo(() => (projectId ? data?.data ?? [] : all.items), [projectId, data, all.items]);
+    const projectAudio = useProjectAudio(projectId);
+    const audioItems = useMemo(
+        () =>
+            audioAssetsToMedia(projectAudio.data, projectId, {
+                narration: t('library.audioAssets.narration'),
+                music: t('library.audioAssets.music'),
+                sfx: t('library.audioAssets.sfx'),
+                soundmail: t('library.audioAssets.soundmail'),
+            }),
+        [projectAudio.data, projectId, t]
+    );
+    const items = useMemo(() => {
+        const media = projectId ? data?.data ?? [] : all.items;
+        // Generated audio lives on AudioSuggestion rows; only the single-project
+        // view loads it, so the all-projects view stays one query per project.
+        return projectId ? [...media, ...audioItems] : media;
+    }, [projectId, data, all.items, audioItems]);
     const filtered = useMemo(() => {
         const query = search.trim().toLowerCase();
         const wantedCategory = TAB_CATEGORY[tab] ?? '';

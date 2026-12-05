@@ -117,6 +117,12 @@
     "emptyFoundTitle": "No assets found",
     "emptyFoundDescription": "Try adjusting your search or filters.",
     "emptyTitle": "No media yet",
-    "emptyDescription": "Generated media from your projects will appear here."
+    "emptyDescription": "Generated media from your projects will appear here.",
+    "audioAssets": {
+      "narration": "Narration",
+      "music": "Music",
+      "sfx": "Sound effects",
+      "soundmail": "Sound Mail"
+    }
   }
 }
