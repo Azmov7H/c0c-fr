@@ -64,7 +64,9 @@
     "language": "Content language: {language}",
     "plan": "Plan render: {resolution} at {fps} FPS",
     "notInitialized": "This advertisement has not been generated yet.",
-    "loadError": "The advertisement could not be loaded."
+    "loadError": "The advertisement could not be loaded.",
+    "accessChecking": "Checking your access to this project…",
+    "accessViewer": "You have view-only access to this project. Ask its owner for edit rights to change it."
   },
   "languageGate": {
     "title": "Confirm the content language",
