@@ -292,11 +292,32 @@ export interface RenderJob {
     downloadUrl: string | null;
 }
 
+/**
+ * What the API did when it queued the job. `dispatched` started a worker run; `throttled`,
+ * `disabled` and `failed` left it for the scheduled worker; `in-flight` found one already running.
+ */
+export type RenderDispatchOutcome =
+    | 'dispatched'
+    | 'throttled'
+    | 'disabled'
+    | 'failed'
+    | 'busy'
+    | 'in-flight';
+
+/**
+ * Who runs the job: this deployment rendering inside the request, or the scheduled worker that
+ * drains the queue. A deployment without an encoder (no ffmpeg) can only ever answer `worker`.
+ */
+export type RenderRunner = 'in-request' | 'worker';
+
 export interface RenderStartResult {
     job: RenderJob;
     reused: boolean;
     advertisementId: string;
     projectId: string;
+    /** Absent from an older API; the note is simply not shown then. */
+    dispatch?: RenderDispatchOutcome;
+    runner?: RenderRunner;
 }
 
 export interface AdvertisementPlan {

@@ -27,7 +27,7 @@ import {
     useStartRender,
 } from '../hooks/use-advertisements';
 import { renderPollIntervalMs, isActiveRenderStatus } from '../lib/render-status';
-import { renderStatusLabel } from '../lib/labels';
+import { renderRunnerNote, renderStatusLabel } from '../lib/labels';
 import { advertisementsService } from '../services/advertisements.service';
 import type { AdvertisementDetail } from '../types';
 import { GateError } from './gate-error';
@@ -122,6 +122,9 @@ export function RenderPanel({
 
     const [captions, setCaptions] = useState(true);
     const start = useStartRender(id);
+    // What a queued job is waiting for, from the start response: this deployment, or the
+    // scheduled worker that drains the queue.
+    const runnerNote = renderRunnerNote(t, start.data?.runner, start.data?.dispatch);
     const cancel = useCancelRender(id);
     const retry = useRetryRender(id);
     const download = useDownloadRender(id);
@@ -213,6 +216,12 @@ export function RenderPanel({
                                 {t('render.active', { status: renderStatusLabel(t, job.status) })}
                             </span>
                         </div>
+
+                        {/* A queued job says what it is waiting for: this deployment, or the
+                            scheduled worker that drains the queue. */}
+                        {job.status === 'queued' && runnerNote ? (
+                            <p className="text-xs text-muted-foreground">{runnerNote}</p>
+                        ) : null}
 
                         {activeJob ? (
                             <>
