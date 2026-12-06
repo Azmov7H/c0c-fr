@@ -216,6 +216,20 @@ describe('GenerationWorkflow', () => {
         });
     });
 
+    it('sends the optional project text only when the user wrote some', () => {
+        narrationReady();
+        renderWorkflow();
+        nameTheProject();
+        fireEvent.change(screen.getByLabelText(arGeneration.form.languageLabel), { target: { value: 'en' } });
+        fireEvent.click(screen.getByRole('button', { name: arGeneration.form.submit }));
+        expect(mock.state.start).toHaveBeenCalledWith(expect.not.objectContaining({ idea: expect.anything() }));
+
+        mock.state.start.mockClear();
+        fireEvent.change(screen.getByLabelText(arGeneration.form.ideaLabel), { target: { value: ' Open 9 to 6 ' } });
+        fireEvent.click(screen.getByRole('button', { name: arGeneration.form.submit }));
+        expect(mock.state.start).toHaveBeenCalledWith(expect.objectContaining({ idea: 'Open 9 to 6' }));
+    });
+
     it('sends the style the user picked, and defaults to images', () => {
         narrationReady();
         renderWorkflow();
