@@ -147,7 +147,13 @@ export function useVerifyEmail() {
 
 export function useResendVerification() {
     return useMutation({
-        mutationFn: () => authService.resendVerification(),
+        mutationFn: async () => {
+            const result = await authService.resendVerification();
+            // The API says whether a provider actually took the message. A false is a failure the
+            // user must see, not a success with nothing in their inbox.
+            if (!result.sent) throw new Error('VERIFICATION_EMAIL_NOT_SENT');
+            return result;
+        },
     });
 }
 

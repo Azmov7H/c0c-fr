@@ -101,7 +101,7 @@ describe('EmailVerificationBanner', () => {
         await new Promise((resolve) => setTimeout(resolve, 50));
         expect(fetchMock).not.toHaveBeenCalled();
 
-        fireEvent.click(screen.getByRole('button', { name: /Resend email/i }));
+        fireEvent.click(screen.getByRole('button', { name: /Send verification link/i }));
 
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
         expect(fetchMock.mock.calls[0][0]).toBe('/api/auth/resend-verification');
@@ -120,7 +120,7 @@ describe('EmailVerificationBanner', () => {
         );
 
         renderBanner();
-        fireEvent.click(screen.getByRole('button', { name: /Resend email/i }));
+        fireEvent.click(screen.getByRole('button', { name: /Send verification link/i }));
 
         const button = await screen.findByRole('button', { name: /Resend in \d+s/i });
         expect(button).toHaveProperty('disabled', true);
@@ -132,6 +132,32 @@ describe('EmailVerificationBanner', () => {
         expect(screen.getByRole('button', { name: /Resend in \d+s/i })).toHaveProperty(
             'disabled',
             true
+        );
+    });
+
+    it('never claims a send the API says did not happen', async () => {
+        useAuthStore.setState({ user: { ...BASE_USER, emailVerified: false } });
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue(
+                new Response(JSON.stringify({ success: true, data: { sent: false } }), {
+                    status: 200,
+                    headers: { 'Content-Type': 'application/json' },
+                })
+            )
+        );
+        const { toast } = await import('@/lib/toast');
+
+        renderBanner();
+        fireEvent.click(screen.getByRole('button', { name: /Send verification link/i }));
+
+        await waitFor(() => expect(toast.error).toHaveBeenCalled());
+        expect(toast.success).not.toHaveBeenCalled();
+        // No cooldown: nothing was sent, so the button stays available.
+        expect(window.sessionStorage.getItem('verify-email-resend-after')).toBeNull();
+        expect(screen.getByRole('button', { name: /Send verification link/i })).toHaveProperty(
+            'disabled',
+            false
         );
     });
 
