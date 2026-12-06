@@ -5,9 +5,9 @@ import { locales } from '@/i18n/routing'
 
 /**
  * Generated from the public route table (T11) — every URL here resolves to a
- * real page, enforced by src/lib/public-routes.test.ts. `lastModified` is
- * omitted deliberately: a build-time `new Date()` claims every page changed
- * on every deploy, which is noise, not freshness.
+ * real page, enforced by src/lib/public-routes.test.ts. `lastModified` comes
+ * from each route's real `updatedAt`, not a build-time `new Date()`, which
+ * would claim every page changed on every deploy.
  *
  * AR-007 — the sitemap is now locale-paired. Every public page is served in
  * every locale (SEO-REQUIREMENTS §3), so every entry carries the alternates
@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return PUBLIC_ROUTES.flatMap((route) =>
         locales.map((locale) => ({
             url: absolutePublicUrl(route.path, locale),
+            lastModified: new Date(route.updatedAt),
             changeFrequency: route.changeFrequency,
             priority: route.priority,
             alternates: {

@@ -1,8 +1,8 @@
-/* eslint-disable @next/next/no-html-link-for-pages -- T20: these are document navigations to another route group; next/link would add a client chunk to the 140 kB landing budget. */
 import { MarketingCtaLink } from "@/components/layout/marketing-cta"
 import { LocaleSwitcher } from "@/components/layout/locale-switcher"
 import { ThemeQuickToggle } from "@/components/theme-quick-toggle"
-import { getTranslations } from "@/i18n/server"
+import { getLocale, getTranslations } from "@/i18n/server"
+import { publicUrl } from "@/lib/public-routes"
 
 /**
  * Marketing header. Every link here resolves to a real target (T11 AC2):
@@ -24,12 +24,15 @@ export async function MarketingHeader() {
     // runtime at all — that is what the 140 kB landing budget buys), so the
     // copy is read from the catalog on the server.
     const t = await getTranslations("common")
+    const locale = await getLocale()
+    const assetsHref = `${publicUrl("/", locale)}#assets`
+    const howItWorksHref = `${publicUrl("/", locale)}#how-it-works`
 
     return (
         <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/60 backdrop-blur-md">
             <div className="container mx-auto flex h-14 max-w-screen-2xl items-center px-4 md:px-6">
                 <div className="flex md:flex-1">
-                    <a href="/" className="flex items-center space-x-2" aria-label="Avyra">
+                    <a href={publicUrl("/", locale)} className="flex items-center space-x-2" aria-label="Avyra">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
 <img src="/brand/avyra-mark.svg" alt="" width={28} height={28} className="h-7 w-7 rounded-md" />
                         <span className="hidden font-bold sm:inline-block">
@@ -42,13 +45,13 @@ export async function MarketingHeader() {
                     aria-label={t("marketing.navLabel")}
                     className="hidden md:flex flex-1 items-center justify-center space-x-6 text-sm font-medium"
                 >
-                    <a href="/#assets" className="transition-colors hover:text-foreground/80 text-foreground/60">
+                    <a href={assetsHref} className="transition-colors hover:text-foreground/80 text-foreground/60">
                         {t("marketing.nav.assets")}
                     </a>
-                    <a href="/#how-it-works" className="transition-colors hover:text-foreground/80 text-foreground/60">
+                    <a href={howItWorksHref} className="transition-colors hover:text-foreground/80 text-foreground/60">
                         {t("marketing.nav.howItWorks")}
                     </a>
-                    <a href="/pricing" className="transition-colors hover:text-foreground/80 text-foreground/60">
+                    <a href={publicUrl("/pricing", locale)} className="transition-colors hover:text-foreground/80 text-foreground/60">
                         {t("marketing.nav.pricing")}
                     </a>
                 </nav>
