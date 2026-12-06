@@ -173,6 +173,29 @@ describe('project export', () => {
         expect(screen.getByText(/cancelled — nothing was charged/i)).toBeTruthy();
     });
 
+    it('says an export carried a degraded video, so the archive is not mistaken for a clean one', async () => {
+        mocks.history.mockResolvedValue({
+            records: [
+                record({
+                    id: 'record-degraded',
+                    degraded: true,
+                    degradationReasons: ['One photo answers four scenes.'],
+                }),
+                record({ id: 'record-clean' }),
+            ],
+            meta: { page: 1, limit: 10, total: 2 },
+        });
+
+        renderExport();
+
+        expect(await screen.findByText('Export history', {}, { timeout: 5000 })).toBeTruthy();
+        expect(
+            screen.getByText(/The video in this export used degraded photos\. One photo answers four scenes\./)
+        ).toBeTruthy();
+        // The clean export in the same list says nothing about degradation.
+        expect(screen.getAllByText(/used degraded photos/)).toHaveLength(1);
+    });
+
     it('localizes export-history scopes using the workspace catalog', async () => {
         mocks.history.mockResolvedValue({
             records: [record({ scope: 'seo' })],

@@ -160,6 +160,8 @@
     "failureAllowance": "رُفض — التصدير المجاني مستخدم بالفعل.",
     "failureCancelled": "أُلغي — لم يتم تحصيل أي رسوم.",
     "failureNone": "لم يتم تحصيل أي رسوم.",
+    "degraded": "الفيديو في هذا التصدير استخدم صورًا متدهورة.",
+    "degradedWithReasons": "الفيديو في هذا التصدير استخدم صورًا متدهورة. {reasons}",
     "filenameFallback": "مشروع",
     "history": "سجل التصدير",
     "historyCredits": "{count} رصيد",
