@@ -104,7 +104,11 @@
     "savingHeadline": "Saving…",
     "regenerateImages": "Regenerate images",
     "regeneratingImages": "Regenerating images…",
-    "imageSource": "Photo: “{query}” · relevance {score}"
+    "imageSource": "Photo: “{query}” · relevance {score}",
+    "degradedTitle": "Some photos in this video do not match their scene",
+    "degradedRepeated": "The same photo is used in more than one scene.",
+    "degradedTopic": "{count} scene(s) fell back to your project topic instead of a scene-specific search.",
+    "degradedWeak": "{count} scene(s) have no photo that matched the scene."
   },
   "creativeDirection": {
     "title": "Creative direction",

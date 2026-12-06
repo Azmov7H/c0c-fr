@@ -104,7 +104,11 @@
     "savingHeadline": "جارٍ الحفظ…",
     "regenerateImages": "إعادة توليد الصور",
     "regeneratingImages": "جارٍ إعادة توليد الصور…",
-    "imageSource": "الصورة: «{query}» · الصلة {score}"
+    "imageSource": "الصورة: «{query}» · الصلة {score}",
+    "degradedTitle": "بعض صور هذا الفيديو لا تناسب مشهدها",
+    "degradedRepeated": "الصورة نفسها مستخدمة في أكثر من مشهد.",
+    "degradedTopic": "{count} مشهد استخدم موضوع المشروع بدل البحث الخاص بالمشهد.",
+    "degradedWeak": "{count} مشهد بلا صورة مطابقة للمشهد."
   },
   "creativeDirection": {
     "title": "الاتجاه الإبداعي",

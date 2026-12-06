@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Clapperboard, Loader2, Sparkles, WandSparkles, ImagePlus } from 'lucide-react';
+import { AlertTriangle, Clapperboard, Loader2, Sparkles, WandSparkles, ImagePlus } from 'lucide-react';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -157,6 +157,33 @@ export function CompositionPanel({ detail, canEdit, compact = false }: Compositi
                     </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
+                    {detail.advertisement.imageDegradation ? (
+                        <Alert variant="destructive" role="status">
+                            <AlertTriangle className="size-4" aria-hidden="true" />
+                            <AlertTitle>{t('composition.degradedTitle')}</AlertTitle>
+                            <AlertDescription>
+                                <ul className="list-disc space-y-1 ps-4">
+                                    {detail.advertisement.imageDegradation.repeatedPhoto ? (
+                                        <li>{t('composition.degradedRepeated')}</li>
+                                    ) : null}
+                                    {detail.advertisement.imageDegradation.topicFallbackScenes.length > 0 ? (
+                                        <li>
+                                            {t('composition.degradedTopic', {
+                                                count: detail.advertisement.imageDegradation.topicFallbackScenes.length,
+                                            })}
+                                        </li>
+                                    ) : null}
+                                    {detail.advertisement.imageDegradation.weakScenes.length > 0 ? (
+                                        <li>
+                                            {t('composition.degradedWeak', {
+                                                count: detail.advertisement.imageDegradation.weakScenes.length,
+                                            })}
+                                        </li>
+                                    ) : null}
+                                </ul>
+                            </AlertDescription>
+                        </Alert>
+                    ) : null}
                     {!detail.script ? (
                         <Alert>
                             <AlertDescription>{t('composition.scriptRequired')}</AlertDescription>
