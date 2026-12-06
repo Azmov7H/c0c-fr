@@ -254,6 +254,15 @@ export const advertisementsService = {
         return unwrap(response.data, null as unknown as AdvertisementDetail);
     },
 
+    /** Re-run the image step: new scene photos for the same script, same voice, same scenes. */
+    regenerateImages: async (id: string): Promise<AdvertisementDetail> => {
+        const response = await apiClient.post<ApiEnvelope<AdvertisementDetail>>(
+            `/advertisements/${id}/images/regenerate`,
+            {}
+        );
+        return unwrap(response.data, null as unknown as AdvertisementDetail);
+    },
+
     editScene: async (
         id: string,
         sceneId: string,

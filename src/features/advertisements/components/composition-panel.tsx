@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Clapperboard, Loader2, Sparkles, WandSparkles } from 'lucide-react';
+import { Clapperboard, Loader2, Sparkles, WandSparkles, ImagePlus } from 'lucide-react';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -23,10 +23,11 @@ import {
     useComposition,
     useEditScene,
     useGenerateVideo,
+    useRegenerateImages,
     useRegenerateScene,
     useVideoPreview,
 } from '../hooks/use-advertisements';
-import type { AdvertisementDetail } from '../types';
+import type { AdvertisementDetail, AdvertisementImage } from '../types';
 import { CreativeDirectionPanel } from './creative-direction-panel';
 import { GateError } from './gate-error';
 import { PreviewPlayer } from './preview-player';
@@ -70,6 +71,24 @@ function SceneHeadlineEditor({
     );
 }
 
+type PanelScene = NonNullable<AdvertisementDetail['composition']>['scenes'][number];
+
+/**
+ * The photo this scene shows, and why it was chosen: the query it came from and its relevance
+ * score. Absent on ads made before the record kept it, which is why it renders nothing.
+ */
+function SceneImageSource({ scene, images }: { scene: PanelScene; images: AdvertisementImage[] }) {
+    const t = useTranslations('advertisements');
+    const imageRef = scene.layers.find((layer) => layer.type === 'image')?.assetRef;
+    const image = imageRef ? images.find((candidate) => candidate.id === imageRef) : undefined;
+    if (!image?.query) return null;
+    return (
+        <p className="text-xs text-muted-foreground">
+            {t('composition.imageSource', { query: image.query, score: image.score ?? 0 })}
+        </p>
+    );
+}
+
 interface CompositionPanelProps {
     detail: AdvertisementDetail;
     canEdit: boolean;
@@ -84,6 +103,7 @@ export function CompositionPanel({ detail, canEdit, compact = false }: Compositi
     const hasComposition = Boolean(detail.composition);
     const generate = useGenerateVideo(id);
     const regenerate = useRegenerateScene(id);
+    const regenerateImages = useRegenerateImages(id);
     const editScene = useEditScene(id);
     const compositionQuery = useComposition(id, hasComposition);
     const previewQuery = useVideoPreview(id, hasComposition);
@@ -105,18 +125,35 @@ export function CompositionPanel({ detail, canEdit, compact = false }: Compositi
                             </CardTitle>
                             <CardDescription>{t('composition.description')}</CardDescription>
                         </div>
-                        <Button
-                            className="h-10"
-                            disabled={!canGenerate || generate.isPending}
-                            onClick={() => generate.mutate()}
-                        >
-                            {generate.isPending ? (
-                                <Loader2 className="me-2 size-4 animate-spin" aria-hidden="true" />
-                            ) : (
-                                <Sparkles className="me-2 size-4" aria-hidden="true" />
-                            )}
-                            {generate.isPending ? t('composition.generating') : t('composition.generate')}
-                        </Button>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Button
+                                variant="outline"
+                                className="h-10"
+                                disabled={!canGenerate || regenerateImages.isPending}
+                                onClick={() => regenerateImages.mutate()}
+                            >
+                                {regenerateImages.isPending ? (
+                                    <Loader2 className="me-2 size-4 animate-spin" aria-hidden="true" />
+                                ) : (
+                                    <ImagePlus className="me-2 size-4" aria-hidden="true" />
+                                )}
+                                {regenerateImages.isPending
+                                    ? t('composition.regeneratingImages')
+                                    : t('composition.regenerateImages')}
+                            </Button>
+                            <Button
+                                className="h-10"
+                                disabled={!canGenerate || generate.isPending}
+                                onClick={() => generate.mutate()}
+                            >
+                                {generate.isPending ? (
+                                    <Loader2 className="me-2 size-4 animate-spin" aria-hidden="true" />
+                                ) : (
+                                    <Sparkles className="me-2 size-4" aria-hidden="true" />
+                                )}
+                                {generate.isPending ? t('composition.generating') : t('composition.generate')}
+                            </Button>
+                        </div>
                     </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -184,6 +221,7 @@ export function CompositionPanel({ detail, canEdit, compact = false }: Compositi
                                                 <p className="text-xs text-muted-foreground">
                                                     {scene.layers.map((layer) => layer.type).join(' · ')}
                                                 </p>
+                                                <SceneImageSource scene={scene} images={detail.images} />
                                                 {canEdit &&
                                                 scene.layers.some((layer) => layer.type === 'text' && layer.role === 'headline') ? (
                                                     <SceneHeadlineEditor

@@ -299,6 +299,10 @@ export interface AdvertisementImage {
     id: string;
     url: string;
     alt: string;
+    /** The search query that found the photo, when the record kept one. */
+    query?: string;
+    /** How many of the scene's subject words the photo carries. */
+    score?: number;
 }
 
 export interface AdvertisementDetail {
