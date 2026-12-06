@@ -40,6 +40,25 @@ describe('BFF /api/auth/resend-verification', () => {
         expect(JSON.parse(String(installed.calls[0].init?.body))).toEqual({});
     });
 
+    it('passes an honest sent:false through instead of claiming a send', async () => {
+        backend.install([{ status: 200, body: { success: true, data: { sent: false } } }]);
+
+        const res = await POST(makeRequest({ cookies: { [sessionName]: 'access-abc' }, body: {} }));
+        const body = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(body.data).toEqual({ sent: false });
+    });
+
+    it('treats a backend answer with no sent field as not sent', async () => {
+        backend.install([{ status: 200, body: { success: true, data: {} } }]);
+
+        const res = await POST(makeRequest({ cookies: { [sessionName]: 'access-abc' }, body: {} }));
+        const body = await res.json();
+
+        expect(body.data).toEqual({ sent: false });
+    });
+
     it('relays backend failures with a reference on 5xx', async () => {
         backend.install([
             { status: 500, body: { success: false, error: { code: 'SERVER_ERROR', message: 'boom' } } },

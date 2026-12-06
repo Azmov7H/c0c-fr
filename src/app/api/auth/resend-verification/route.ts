@@ -39,7 +39,13 @@ export async function POST(request: NextRequest) {
 
         if (status >= 400) return relayFailure('resend-verification', status, body);
 
-        return NextResponse.json({ success: true, data: { sent: true } }, { status });
+        // The backend knows whether a provider actually took the message. Answering with a
+        // hardcoded true here is how the banner claimed a link that was never sent: the honest
+        // false never reached the button. Relay the real answer, and treat a missing field as
+        // "not sent" - an old backend that says nothing has not sent anything.
+        const sent = (body as { data?: { sent?: unknown } } | null)?.data?.sent === true;
+
+        return NextResponse.json({ success: true, data: { sent } }, { status });
     } catch {
         return relayUnreachable('resend-verification');
     }
