@@ -29,6 +29,7 @@ export function detailFixture(overrides: Partial<AdvertisementDetail> = {}): Adv
             compositionHash: 'hash-1',
             motionGeneratedBy: 'fallback',
             motionFallbackReason: null,
+        imageDegradation: null,
             renderStale: false,
             latestRenderJobId: null,
             posterUrl: null,

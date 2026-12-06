@@ -63,6 +63,12 @@ export interface AdvertisementRecord {
     compositionHash: string | null;
     motionGeneratedBy: 'ai' | 'fallback' | null;
     motionFallbackReason: string | null;
+    /**
+     * Set when the current photo set is a degraded one: a repeated photo, a scene searched with
+     * the project topic instead of a scene query, or a scene whose photo never matched. Absent or
+     * null means the set was chosen cleanly.
+     */
+    imageDegradation: ImageDegradation | null;
     renderStale: boolean;
     latestRenderJobId: string | null;
     posterUrl: string | null;
@@ -70,6 +76,13 @@ export interface AdvertisementRecord {
     lastRenderedAt: string | null;
     createdAt: string;
     updatedAt: string;
+}
+
+export interface ImageDegradation {
+    reasons: string[];
+    repeatedPhoto: boolean;
+    topicFallbackScenes: number[];
+    weakScenes: number[];
 }
 
 export interface AudioSegment {
