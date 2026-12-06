@@ -27,6 +27,13 @@ export function AdvertisementDetail() {
         data?.owner.userId === currentUserId
             ? 'owner'
             : data?.members.find((member) => member.userId === currentUserId)?.role ?? 'viewer';
+    /**
+     * An unanswered members query is not a viewer. The action row disables itself while the role
+     * is unknown, and a disabled control with no reason reads as "you may not edit this", which is
+     * a different and wrong fact. Say which of the three it is: still checking, editor, or viewer.
+     */
+    const accessState: 'loading' | 'editor' | 'viewer' =
+        !data || !currentUserId ? 'loading' : can(role, 'edit') ? 'editor' : 'viewer';
 
     return (
         <div className="space-y-6">
@@ -48,10 +55,18 @@ export function AdvertisementDetail() {
                     </div>
                 }
             >
+                {accessState === 'loading' ? (
+                    <p role="status" className="text-sm text-muted-foreground">
+                        {t('detail.accessChecking')}
+                    </p>
+                ) : null}
+                {accessState === 'viewer' ? (
+                    <p className="text-sm text-muted-foreground">{t('detail.accessViewer')}</p>
+                ) : null}
                 {detail.data ? (
                     <VideoPipeline
                         detail={detail.data}
-                        canEdit={can(role, 'edit')}
+                        canEdit={accessState === 'editor'}
                         showBackLink
                     />
                 ) : null}
