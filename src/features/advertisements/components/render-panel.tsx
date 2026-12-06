@@ -31,6 +31,7 @@ import { renderStatusLabel } from '../lib/labels';
 import { advertisementsService } from '../services/advertisements.service';
 import type { AdvertisementDetail } from '../types';
 import { GateError } from './gate-error';
+import { ImageDegradationNotice } from './image-degradation-notice';
 import { RenderCostGate } from './render-cost-gate';
 
 /** Waits before each playback attempt; the first is immediate. */
@@ -262,6 +263,11 @@ export function RenderPanel({
                         {job.status === 'completed' ? (
                             <div className="space-y-3">
                                 <p className="text-sm">{t('render.completed')}</p>
+                                {/* A finished video is the last place the user would look for a
+                                    repeated photo, so the warning follows the ad here too. */}
+                                <ImageDegradationNotice
+                                    degradation={detail.advertisement.imageDegradation}
+                                />
                                 <FinalVideoPlayer
                                     id={id}
                                     mp4Url={job.output?.mp4Url ?? detail.advertisement.mp4Url}

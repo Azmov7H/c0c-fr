@@ -156,3 +156,46 @@ describe('final render playback', () => {
         expect(document.body.innerHTML).not.toContain(MP4_URL_2);
     });
 });
+
+describe('degraded photos on a finished render', () => {
+    const degraded = {
+        reasons: ['repeated-photo', 'topic-fallback'],
+        repeatedPhoto: true,
+        topicFallbackScenes: [2],
+        weakScenes: [] as number[],
+    };
+
+    const renderDegraded = () =>
+        render(
+            <NextIntlClientProvider locale="en" messages={{ advertisements: enAdvertisements }}>
+                <RenderPanel
+                    detail={detailFixture({
+                        advertisement: {
+                            ...detailFixture().advertisement,
+                            mp4Url: MP4_URL,
+                            latestRenderJobId: 'job-1',
+                            imageDegradation: degraded,
+                        },
+                        renderJobs: [],
+                    })}
+                    canEdit
+                />
+            </NextIntlClientProvider>
+        );
+
+    it('warns that the finished video has degraded photos', () => {
+        renderDegraded();
+
+        expect(screen.getByText(enAdvertisements.composition.degradedTitle)).toBeVisible();
+        expect(screen.getByText(enAdvertisements.composition.degradedRepeated)).toBeVisible();
+        expect(
+            screen.getByText('1 scene(s) fell back to your project topic instead of a scene-specific search.')
+        ).toBeVisible();
+    });
+
+    it('adds nothing to a clean set', () => {
+        renderPanel();
+
+        expect(screen.queryByText(enAdvertisements.composition.degradedTitle)).toBeNull();
+    });
+});
