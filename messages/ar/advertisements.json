@@ -99,7 +99,10 @@
     "editHeadline": "تعديل العنوان",
     "headlinePlaceholder": "العنوان على الشاشة",
     "saveHeadline": "حفظ",
-    "savingHeadline": "جارٍ الحفظ…"
+    "savingHeadline": "جارٍ الحفظ…",
+    "regenerateImages": "إعادة توليد الصور",
+    "regeneratingImages": "جارٍ إعادة توليد الصور…",
+    "imageSource": "الصورة: «{query}» · الصلة {score}"
   },
   "creativeDirection": {
     "title": "الاتجاه الإبداعي",
@@ -233,7 +236,9 @@
     "voiceFailed": "تعذّر تحديث مصدر التعليق الصوتي",
     "renderQueued": "تمت إضافة التصيير إلى الطابور",
     "renderFailed": "تعذّر بدء التصيير",
-    "sceneUpdated": "تم تحديث المشهد"
+    "sceneUpdated": "تم تحديث المشهد",
+    "imagesRegenerated": "تم إعادة توليد صور المشاهد",
+    "imagesFailed": "تعذّر إعادة توليد صور المشاهد"
   },
   "workspace": {
     "generate": "توليد فيديو الرسوم المتحركة",

@@ -99,7 +99,10 @@
     "editHeadline": "Edit headline",
     "headlinePlaceholder": "On-screen headline",
     "saveHeadline": "Save",
-    "savingHeadline": "Saving…"
+    "savingHeadline": "Saving…",
+    "regenerateImages": "Regenerate images",
+    "regeneratingImages": "Regenerating images…",
+    "imageSource": "Photo: “{query}” · relevance {score}"
   },
   "creativeDirection": {
     "title": "Creative direction",
@@ -233,7 +236,9 @@
     "voiceFailed": "Could not update the narration source",
     "renderQueued": "Render queued",
     "renderFailed": "Could not start the render",
-    "sceneUpdated": "Scene updated"
+    "sceneUpdated": "Scene updated",
+    "imagesRegenerated": "Scene images regenerated",
+    "imagesFailed": "Could not regenerate the scene images"
   },
   "workspace": {
     "generate": "Generate Animation Video",

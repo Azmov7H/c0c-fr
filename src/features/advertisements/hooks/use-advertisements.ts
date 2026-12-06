@@ -255,6 +255,21 @@ export function useRegenerateScene(id: string) {
     });
 }
 
+export function useRegenerateImages(id: string) {
+    const queryClient = useQueryClient();
+    const t = useTranslations('advertisements');
+    return useMutation({
+        mutationFn: () => advertisementsService.regenerateImages(id),
+        onSuccess: (detail) => {
+            cacheDetail(queryClient, detail);
+            void queryClient.invalidateQueries({ queryKey: advertisementKeys.composition(id) });
+            void queryClient.invalidateQueries({ queryKey: advertisementKeys.preview(id) });
+            toast.success(t('toast.imagesRegenerated'));
+        },
+        onError: (error) => toast.error(toApiError(error, t('toast.imagesFailed')).message),
+    });
+}
+
 export function useEditScene(id: string) {
     const queryClient = useQueryClient();
     const t = useTranslations('advertisements');
