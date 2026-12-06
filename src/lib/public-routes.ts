@@ -33,13 +33,15 @@ export interface PublicRoute {
     path: string;
     changeFrequency: 'weekly' | 'monthly' | 'yearly';
     priority: number;
+    /** Last real content change, ISO date. Bump when the page's content changes. */
+    updatedAt: string;
 }
 
 export const PUBLIC_ROUTES: readonly PublicRoute[] = [
-    { path: '/', changeFrequency: 'weekly', priority: 1 },
-    { path: '/pricing', changeFrequency: 'monthly', priority: 0.8 },
-    { path: '/privacy', changeFrequency: 'yearly', priority: 0.3 },
-    { path: '/terms', changeFrequency: 'yearly', priority: 0.3 },
+    { path: '/', changeFrequency: 'weekly', priority: 1, updatedAt: '2026-12-06' },
+    { path: '/pricing', changeFrequency: 'monthly', priority: 0.8, updatedAt: '2026-12-06' },
+    { path: '/privacy', changeFrequency: 'yearly', priority: 0.3, updatedAt: '2026-12-06' },
+    { path: '/terms', changeFrequency: 'yearly', priority: 0.3, updatedAt: '2026-12-06' },
 ];
 
 /**
