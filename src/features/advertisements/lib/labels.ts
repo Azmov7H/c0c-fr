@@ -3,7 +3,9 @@ import type { useTranslations } from 'next-intl';
 import type {
     AdvertisementLanguage,
     AdvertisementStatus,
+    RenderDispatchOutcome,
     RenderJobStatus,
+    RenderRunner,
     VoiceSource,
 } from '../types';
 
@@ -50,4 +52,22 @@ export function voiceSourceLabel(t: AdvertisementsTranslator, source: VoiceSourc
         case 'generated': return t('voice.generated');
         case 'none': return t('voice.none');
     }
+}
+
+/**
+ * What a queued render is waiting for.
+ *
+ * "Queued" alone is the one thing the product must not say on a deployment that cannot render
+ * inside the request: the job waits for the scheduled worker, which checks the queue every few
+ * minutes. Saying which one it is turns a silent wait into a state someone can act on.
+ */
+export function renderRunnerNote(
+    t: AdvertisementsTranslator,
+    runner: RenderRunner | undefined,
+    dispatch: RenderDispatchOutcome | undefined
+): string | null {
+    if (!runner) return null;
+    if (runner === 'in-request') return t('render.runnerInRequest');
+    if (dispatch === 'dispatched') return t('render.runnerDispatched');
+    return t('render.runnerScheduled');
 }
