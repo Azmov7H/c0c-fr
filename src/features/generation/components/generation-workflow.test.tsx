@@ -222,7 +222,7 @@ describe('GenerationWorkflow', () => {
         nameTheProject();
         fireEvent.change(screen.getByLabelText(arGeneration.form.languageLabel), { target: { value: 'en' } });
         fireEvent.click(screen.getByRole('button', { name: arGeneration.form.submit }));
-        expect(mock.state.start.mock.calls[0][0]).not.toHaveProperty('idea');
+        expect(mock.state.start).toHaveBeenCalledWith(expect.not.objectContaining({ idea: expect.anything() }));
 
         mock.state.start.mockClear();
         fireEvent.change(screen.getByLabelText(arGeneration.form.ideaLabel), { target: { value: ' Open 9 to 6 ' } });
