@@ -26,8 +26,9 @@ export default async function UsersListPage({
 }) {
     const { q, role, page } = await searchParams;
     const users = await fetchSafe<AdminUserRow[]>('/admin/users', {
-        q: q ?? '',
-        role: role ?? '',
+        // A blank filter is left out: the API validates every value it receives.
+        ...(q ? { q } : {}),
+        ...(role ? { role } : {}),
         page: Number(page ?? 1),
         limit: 50,
     });
