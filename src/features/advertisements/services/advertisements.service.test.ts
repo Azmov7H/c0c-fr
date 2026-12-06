@@ -142,8 +142,12 @@ describe('advertisementsService', () => {
 
         expect(result.blob).toBe(bytes);
         expect(result.filename).toBe('عربي.mp4');
+        // A rendered MP4 streams through the API and takes far longer than the JSON default, so the
+        // download carries its own longer timeout. Asserting the exact options keeps the next change
+        // to the client defaults from silently shortening it again.
         expect(mocks.get).toHaveBeenCalledWith('/advertisements/ad%201/download', {
             responseType: 'blob',
+            timeout: 180_000,
         });
     });
 
