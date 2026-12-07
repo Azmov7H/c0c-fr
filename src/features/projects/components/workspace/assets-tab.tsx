@@ -307,6 +307,17 @@ export function AssetsTab({ projectId, role }: { projectId: string; role: Projec
                     )}
                 </OverviewCard>
 
+                {/* The overview is a decision surface, not a second copy of the tabs. Script, visual
+                    directions and audio all have their own tab, so they fold away behind one
+                    disclosure and the two decisions that only exist here stay open. */}
+                <details
+                    className="rounded-xl border border-border/60 p-4 md:col-span-2"
+                    data-testid="assets-overview-more"
+                >
+                    <summary className="cursor-pointer text-sm font-semibold">
+                        {t('assets.overview.more')}
+                    </summary>
+                    <div className="mt-4 grid gap-4 md:grid-cols-2">
                 <OverviewCard
                     id="asset-script"
                     title={t('assets.overview.script.title')}
@@ -456,6 +467,8 @@ export function AssetsTab({ projectId, role }: { projectId: string; role: Projec
                         </p>
                     )}
                 </OverviewCard>
+                    </div>
+                </details>
             </div>
 
             {!mayEdit && (
