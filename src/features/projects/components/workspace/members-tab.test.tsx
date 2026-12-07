@@ -8,6 +8,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { MembersTab } from './members-tab';
 
 const mocks = vi.hoisted(() => ({
+    teamTeams: [] as Array<{ id: string; name: string; projectId?: string; members: Array<{ userId: string }> }>,
     members: {
         data: {
             projectId: 'p1',
@@ -47,6 +48,10 @@ vi.mock('@/store/auth-store', () => ({
         selector({ user: { id: 'u1' } }),
 }));
 
+vi.mock('@/features/teams/hooks/use-teams', () => ({
+    useTeams: () => ({ data: mocks.teamTeams, isLoading: false, error: null }),
+}));
+
 vi.mock('../../hooks/use-collaboration', () => {
     const mutation = () => ({ mutate: vi.fn(), isPending: false });
     return {
@@ -70,7 +75,28 @@ const renderTab = (role: 'owner' | 'editor' | 'viewer' = 'owner') =>
     );
 
 describe('MembersTab', () => {
-    afterEach(cleanup);
+    afterEach(() => {
+        cleanup();
+        mocks.teamTeams = [];
+    });
+
+    it('names the project team and says its reach stops at this project', () => {
+        mocks.teamTeams = [
+            { id: 't1', name: 'Launch crew', projectId: 'p1', members: [{ userId: 'u2' }] },
+        ];
+
+        renderTab('owner');
+
+        expect(screen.getByText('Project team')).toBeTruthy();
+        expect(screen.getByText('Launch crew')).toBeTruthy();
+        expect(screen.getByText('Access limited to this project')).toBeTruthy();
+    });
+
+    it('shows no team note when no team is attached to the project', () => {
+        renderTab('owner');
+
+        expect(screen.queryByText('Project team')).toBeNull();
+    });
 
     it('disables inviting at the member limit and links to the upgrade page', () => {
         renderTab('owner');
