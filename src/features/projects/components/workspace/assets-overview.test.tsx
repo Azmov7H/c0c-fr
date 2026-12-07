@@ -6,7 +6,7 @@
  */
 import * as React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 
 import type { AudioSuggestion } from '@/features/audio/types';
 import type { MediaItem } from '@/features/media/services/media.service';
@@ -231,6 +231,9 @@ describe('WP2 assets overview', () => {
 
     it('shows real server values, an excerpt only, and isolated transition wire values', () => {
         render(<AssetsTab projectId="p1" role="owner" />);
+        // Script, directions and audio live behind the overview's disclosure now: they have their
+        // own tabs, and the overview keeps only the two decisions that exist nowhere else.
+        fireEvent.click(screen.getByText('More detail: script, visual directions, audio'));
 
         expect(screen.getAllByRole('img').map((node) => node.getAttribute('src'))).toContain(
             'https://res.cloudinary.com/c0c/thumb.jpg'
@@ -305,5 +308,17 @@ describe('WP2 assets overview', () => {
         for (const link of screen.getAllByRole('link', { name: 'تعديل النص' })) {
             expect(link.getAttribute('href')).toBe('/projects/p1?tab=content#scripts');
         }
+    });
+});
+
+describe('the overview keeps to what only it decides', () => {
+    it('folds script, directions and audio away until asked', () => {
+        const { container } = render(<AssetsTab projectId="p1" role="owner" />);
+        const more = container.querySelector('[data-testid="assets-overview-more"]') as HTMLDetailsElement;
+        expect(more).toBeTruthy();
+        expect(more.open).toBe(false);
+        // The two decisions that exist nowhere else stay open.
+        expect(screen.getByText('2 image(s)')).toBeVisible();
+        expect(screen.getByText('1 alternative(s)')).toBeVisible();
     });
 });

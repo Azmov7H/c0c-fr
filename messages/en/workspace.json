@@ -102,7 +102,8 @@
         "empty": "No audio yet.",
         "count": "{count} audio layer(s)",
         "open": "Open Audio"
-      }
+      },
+      "more": "More detail: script, visual directions, audio"
     }
   },
   "audio": {
