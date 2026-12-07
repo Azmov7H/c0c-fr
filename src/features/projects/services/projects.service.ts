@@ -30,7 +30,13 @@ export interface SpeechOptionSnapshot {
         dialectId?: string;
         dialectLabel?: string;
     }>;
-    voices: ReadonlyArray<{ id: string; locale: string; style?: string }>;
+    voices: ReadonlyArray<{
+        id: string;
+        locale: string;
+        style?: string;
+        /** Stated by the provider that serves the voice; absent when it states none. */
+        gender?: 'male' | 'female';
+    }>;
     maxCharsPerSegment: number;
     note: string;
 }
@@ -40,7 +46,7 @@ export interface ConfigurationOptions {
     contentFormats: readonly string[];
     /** Empty until D8 verifies TTS capabilities (see backend configuration-options). */
     languages: readonly string[];
-    /** Never populated: NVIDIA's live voice list has no gender metadata. */
+    /** Empty: a gender is a property of a voice, not a project-wide option. */
     voiceGenders: readonly string[];
     dialects: readonly string[];
     durationSeconds: { min: number; max: number };

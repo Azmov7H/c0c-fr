@@ -169,7 +169,7 @@
         "active": "Active source: {source}",
         "locale": "Verified locale",
         "voice": "Verified voice",
-        "verifiedOnly": "Only provider-verified voice options are shown. Gender and style preferences are not available.",
+        "verifiedOnly": "Voice options are off on this deployment. Your project still works without them.",
         "playback": "Narration playback",
         "upload": "Upload a narration recording in the audio studio",
         "segmentProgress": "Generated {completed} of {total} segments.",
@@ -182,6 +182,19 @@
             "ar-EG": "Egyptian Arabic",
             "ar-XA": "Modern Standard Arabic",
             "en-US": "English (US)"
+        },
+        "gender": {
+            "male": "male voice",
+            "female": "female voice"
+        },
+        "meaning": {
+            "msa": "This reads the script in Modern Standard Arabic.",
+            "dialect": "This reads the script in {dialect}."
+        },
+        "mismatch": {
+            "formal": "The script is in {script}. A Modern Standard Arabic voice reads it formally, like a news reader, not the way it was written.",
+            "colloquial": "The script is written in Modern Standard Arabic. A {voice} voice reads it with that dialect's accent.",
+            "accent": "The script is in {script}. A {voice} voice reads it with that accent."
         },
         "stored": "Stored narration: {locale} · voice {voice}",
         "speed": "Speed"

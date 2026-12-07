@@ -25,6 +25,14 @@ vi.mock('../hooks/use-advertisements', () => ({
 
 vi.mock('./gate-error', () => ({ GateError: () => null }));
 
+/** The dialect the script was written for, as the project record carries it. */
+const projectState = vi.hoisted(() => ({ dialect: undefined as string | undefined }));
+vi.mock('@/features/projects/hooks/use-projects', () => ({
+    useProject: () => ({
+        data: projectState.dialect ? { dialect: projectState.dialect } : undefined,
+    }),
+}));
+
 type OptionsSnapshot = Awaited<ReturnType<typeof projectsService.getConfigurationOptions>>;
 
 const disabledOptions = (): OptionsSnapshot => ({
@@ -64,6 +72,26 @@ const enabledOptions = (): OptionsSnapshot => ({
             note: 'verified',
         },
     });
+
+const edgeOptions = (): OptionsSnapshot => ({
+    ...disabledOptions(),
+    speech: {
+        enabled: true,
+        provider: 'edge-tts',
+        model: 'edge-read-aloud',
+        locales: [
+            { code: 'ar-EG', language: 'ar', dialectId: 'egyptian', dialectLabel: 'Egyptian Arabic' },
+            { code: 'ar-XA', language: 'ar', dialectId: 'msa', dialectLabel: 'Modern Standard Arabic' },
+        ],
+        voices: [
+            { id: 'ar-EG-ShakirNeural', locale: 'ar-EG', gender: 'male' },
+            { id: 'ar-EG-SalmaNeural', locale: 'ar-EG', gender: 'female' },
+            { id: 'ar-XA-HamedNeural', locale: 'ar-XA', gender: 'male' },
+        ],
+        maxCharsPerSegment: 1500,
+        note: 'Edge read-aloud',
+    },
+});
 
 const partialVoiceover: VoiceoverRecord = {
     projectId: 'project-1',
@@ -136,6 +164,7 @@ beforeEach(() => {
     mocks.setMutate.mockReset();
     mocks.options.mockReset();
     mocks.options.mockImplementation(disabledOptions);
+    projectState.dialect = undefined;
 });
 
 afterEach(() => {
@@ -207,5 +236,61 @@ describe('capability-driven voice panel', () => {
             voiceId: 'Magpie-Multilingual.AR-XA.Sofia',
             retrySegmentId: 'segment-2',
         });
+    });
+
+    it('names each voice with the gender the provider states', async () => {
+        mocks.options.mockImplementation(edgeOptions);
+        renderPanel();
+
+        const voice = (await screen.findByLabelText('Verified voice')) as HTMLSelectElement;
+        expect([...voice.options].map((option) => option.textContent)).toEqual([
+            'Shakir — male voice',
+            'Salma — female voice',
+        ]);
+    });
+
+    it('defaults an Egyptian script to the male voice and says how it reads', async () => {
+        mocks.options.mockImplementation(edgeOptions);
+        projectState.dialect = 'egyptian';
+        renderPanel();
+
+        const voice = (await screen.findByLabelText('Verified voice')) as HTMLSelectElement;
+        expect(voice.value).toBe('ar-EG-ShakirNeural');
+        expect(screen.getByRole('note').textContent).toBe('This reads the script in Egyptian Arabic.');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Generate AI narration' }));
+        expect(mocks.generateMutate).toHaveBeenCalledWith({
+            language: 'ar',
+            locale: 'ar-EG',
+            dialect: 'egyptian',
+            voiceId: 'ar-EG-ShakirNeural',
+        });
+    });
+
+    it('warns plainly when the picked voice does not match the script dialect', async () => {
+        mocks.options.mockImplementation(edgeOptions);
+        projectState.dialect = 'egyptian';
+        renderPanel();
+
+        fireEvent.change(await screen.findByLabelText('Verified locale'), {
+            target: { value: 'ar-XA' },
+        });
+        expect(screen.getByRole('status').textContent).toBe(
+            'The script is in Egyptian Arabic. A Modern Standard Arabic voice reads it formally, like a news reader, not the way it was written.'
+        );
+    });
+
+    it('keeps an explicit voice pick when the stored narration used another one', async () => {
+        mocks.options.mockImplementation(edgeOptions);
+        projectState.dialect = 'egyptian';
+        renderPanel({ ...partialVoiceover, locale: 'ar-EG', voiceId: 'ar-EG-SalmaNeural' });
+
+        const voice = (await screen.findByLabelText('Verified voice')) as HTMLSelectElement;
+        expect(voice.value).toBe('ar-EG-SalmaNeural');
+        fireEvent.change(voice, { target: { value: 'ar-EG-ShakirNeural' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Generate AI narration' }));
+        expect(mocks.generateMutate).toHaveBeenCalledWith(
+            expect.objectContaining({ voiceId: 'ar-EG-ShakirNeural' })
+        );
     });
 });

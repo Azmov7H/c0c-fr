@@ -198,7 +198,7 @@
       "durationLabel": "Target duration (seconds, optional)",
       "durationPlaceholder": "e.g. 60",
       "durationHint": "15 to 3600 seconds. Scripts target this budget.",
-      "unavailableNote": "Language, voice, and dialect options are not available until the text-to-speech provider is verified. They will appear here when available."
+      "unavailableNote": "Language and voice options are off on this deployment. Your project works without them, and they will appear here when narration is on."
     },
     "review": {
       "edit": "Edit",

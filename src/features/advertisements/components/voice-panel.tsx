@@ -21,6 +21,8 @@ import {
     useSetVoice,
     useVoiceoverOptions,
 } from '../hooks/use-advertisements';
+import { useProject } from '@/features/projects/hooks/use-projects';
+
 import { voiceSourceLabel } from '../lib/labels';
 import type { AdvertisementDetail, VoiceSource } from '../types';
 import { GateError } from './gate-error';
@@ -28,6 +30,10 @@ import { GateError } from './gate-error';
 const SOURCES: readonly VoiceSource[] = ['none', 'existing', 'generated'];
 /** Shown, labelled unavailable, while no provider-verified locale exists. Never mapped to another dialect. */
 const UNAVAILABLE_DIALECTS = ['ar-EG', 'ar-XA', 'en-US'] as const;
+
+/** A voice as a person reads it: the provider's short name, without locale or engine suffix. */
+const voiceLabel = (id: string): string =>
+    id.replace(/^[a-z]{2}-[A-Z]{2}-/u, '').replace(/Neural$/u, '');
 
 export function VoicePanel({
     detail,
@@ -51,6 +57,10 @@ export function VoicePanel({
     const setVoice = useSetVoice(detail.advertisement.id);
     const generateVoice = useGenerateVoice(detail.advertisement.id);
     const optionsQuery = useVoiceoverOptions();
+    // The dialect the script was written for. The advertisement record does not
+    // carry it, so it is read from the project rather than guessed from the text.
+    const projectQuery = useProject(detail.advertisement.projectId);
+    const scriptDialect = projectQuery.data?.dialect;
     const [localeCode, setLocaleCode] = useState('');
     const [voiceId, setVoiceId] = useState('');
     const [speed, setSpeed] = useState(1);
@@ -88,7 +98,43 @@ export function VoicePanel({
     const selectedVoice =
         voices.find((voice) => voice.id === voiceId) ??
         voices.find((voice) => voice.id === storedVoiceover?.voiceId) ??
+        // No pick and no stored narration: a dialect's male voice is the product
+        // default (the backend's defaultVoiceFor), so an Egyptian script never
+        // lands on a female reader the user did not choose.
+        voices.find((voice) => voice.gender === 'male') ??
         voices[0];
+
+    const pickedDialectId = selectedLocale?.dialectId;
+    const pickedDialectLabel = selectedLocale?.dialectLabel ?? selectedLocale?.code ?? '';
+    const scriptDialectLabel = scriptDialect
+        ? (locales.find((locale) => locale.dialectId === scriptDialect)?.dialectLabel ??
+          scriptDialect)
+        : '';
+    const dialectMismatch = Boolean(
+        scriptDialect && pickedDialectId && scriptDialect !== pickedDialectId
+    );
+    const dialectNote = !selectedLocale
+        ? null
+        : !dialectMismatch
+          ? pickedDialectId === 'msa'
+              ? t('voice.meaning.msa')
+              : t('voice.meaning.dialect', { dialect: pickedDialectLabel })
+          : pickedDialectId === 'msa'
+            ? t('voice.mismatch.formal', { script: scriptDialectLabel })
+            : scriptDialect === 'msa'
+              ? t('voice.mismatch.colloquial', { voice: pickedDialectLabel })
+              : t('voice.mismatch.accent', {
+                    script: scriptDialectLabel,
+                    voice: pickedDialectLabel,
+                });
+
+    /** The voice's own name, then the gender the provider states for it. */
+    const voiceOptionText = (voice: { id: string; gender?: 'male' | 'female' }): string => {
+        const name = voiceLabel(voice.id);
+        if (voice.gender === 'male') return `${name} — ${t('voice.gender.male')}`;
+        if (voice.gender === 'female') return `${name} — ${t('voice.gender.female')}`;
+        return name;
+    };
 
     const generationOptions = useMemo(() => {
         if (!selectedLocale || !selectedVoice) return {};
@@ -169,59 +215,73 @@ export function VoicePanel({
                 ) : null}
 
                 {capabilitiesReady ? (
-                    <div className="grid gap-3 sm:grid-cols-2">
-                        <label className="block space-y-1.5">
-                            <span className="text-xs font-medium">{t('voice.locale')}</span>
-                            <select
-                                value={selectedLocale?.code ?? ''}
-                                onChange={(event) => {
-                                    setLocaleCode(event.target.value);
-                                    setVoiceId('');
-                                }}
-                                disabled={!canEdit || pending}
-                                aria-label={t('voice.locale')}
-                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    <>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            <label className="block space-y-1.5">
+                                <span className="text-xs font-medium">{t('voice.locale')}</span>
+                                <select
+                                    value={selectedLocale?.code ?? ''}
+                                    onChange={(event) => {
+                                        setLocaleCode(event.target.value);
+                                        setVoiceId('');
+                                    }}
+                                    disabled={!canEdit || pending}
+                                    aria-label={t('voice.locale')}
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                >
+                                    {locales.map((locale) => (
+                                        <option key={locale.code} value={locale.code}>
+                                            {locale.dialectLabel ?? locale.code}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            <label className="block space-y-1.5">
+                                <span className="text-xs font-medium">{t('voice.voice')}</span>
+                                <select
+                                    value={selectedVoice?.id ?? ''}
+                                    onChange={(event) => setVoiceId(event.target.value)}
+                                    disabled={!canEdit || pending}
+                                    aria-label={t('voice.voice')}
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                >
+                                    {voices.map((voice) => (
+                                        <option key={voice.id} value={voice.id}>
+                                            {voiceOptionText(voice)}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            <label className="block space-y-1.5">
+                                <span className="text-xs font-medium">{t('voice.speed')}</span>
+                                <select
+                                    value={String(speed)}
+                                    onChange={(event) => setSpeed(Number(event.target.value))}
+                                    disabled={!canEdit || pending}
+                                    aria-label={t('voice.speed')}
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                >
+                                    <option value="0.8">0.8x</option>
+                                    <option value="0.9">0.9x</option>
+                                    <option value="1">1x</option>
+                                    <option value="1.1">1.1x</option>
+                                    <option value="1.2">1.2x</option>
+                                </select>
+                            </label>
+                        </div>
+                        {dialectNote ? (
+                            <p
+                                role={dialectMismatch ? 'status' : 'note'}
+                                className={
+                                    dialectMismatch
+                                        ? 'text-xs font-medium text-foreground'
+                                        : 'text-xs text-muted-foreground'
+                                }
                             >
-                                {locales.map((locale) => (
-                                    <option key={locale.code} value={locale.code}>
-                                        {locale.dialectLabel ?? locale.code}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                        <label className="block space-y-1.5">
-                            <span className="text-xs font-medium">{t('voice.voice')}</span>
-                            <select
-                                value={selectedVoice?.id ?? ''}
-                                onChange={(event) => setVoiceId(event.target.value)}
-                                disabled={!canEdit || pending}
-                                aria-label={t('voice.voice')}
-                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                            >
-                                {voices.map((voice) => (
-                                    <option key={voice.id} value={voice.id}>
-                                        {voice.id}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                        <label className="block space-y-1.5">
-                            <span className="text-xs font-medium">{t('voice.speed')}</span>
-                            <select
-                                value={String(speed)}
-                                onChange={(event) => setSpeed(Number(event.target.value))}
-                                disabled={!canEdit || pending}
-                                aria-label={t('voice.speed')}
-                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                            >
-                                <option value="0.8">0.8x</option>
-                                <option value="0.9">0.9x</option>
-                                <option value="1">1x</option>
-                                <option value="1.1">1.1x</option>
-                                <option value="1.2">1.2x</option>
-                            </select>
-                        </label>
-                    </div>
+                                {dialectNote}
+                            </p>
+                        ) : null}
+                    </>
                 ) : (
                     <div className="space-y-3">
                         <div className="grid gap-3 sm:grid-cols-2">

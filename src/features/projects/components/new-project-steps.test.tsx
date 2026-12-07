@@ -34,7 +34,7 @@ describe('StepConfiguration (P04.3)', () => {
         expect(screen.getByText('Content format')).toBeTruthy();
         expect(screen.getByText('Long-form')).toBeTruthy();
         expect(screen.getByText('Short-form')).toBeTruthy();
-        expect(screen.getByText(/not available until the text-to-speech provider is verified/)).toBeTruthy();
+        expect(screen.getByText(/voice options are off on this deployment/i)).toBeTruthy();
         expect(screen.queryByLabelText('Language')).toBeNull();
         expect(screen.queryByLabelText('Dialect')).toBeNull();
         expect(screen.queryByLabelText('Voice')).toBeNull();

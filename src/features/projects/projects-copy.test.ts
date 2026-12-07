@@ -37,7 +37,8 @@ const SURFACE = [
 /** A TypeScript generic in a `.tsx` file looks like JSX text to the scanner. */
 const ALLOWED = ['const COLUMN_CLASS', 'type StepProps'];
 
-type Catalog = typeof enProjects;
+// `@unused` is a directive list, not copy: it names keys no surface renders.
+type Catalog = Omit<typeof enProjects, '@unused'>;
 
 /** The English the projects surface rendered before AR-030 — the floor. */
 const FLOOR: Catalog = {
@@ -235,7 +236,7 @@ const FLOOR: Catalog = {
       durationLabel: 'Target duration (seconds, optional)',
       durationPlaceholder: 'e.g. 60',
       durationHint: '15 to 3600 seconds. Scripts target this budget.',
-      unavailableNote: 'Language, voice, and dialect options are not available until the text-to-speech provider is verified. They will appear here when available.'
+      unavailableNote: 'Language and voice options are off on this deployment. Your project works without them, and they will appear here when narration is on.'
     },
     review: {
       edit: 'Edit',
@@ -336,7 +337,9 @@ describe('AR-030 projects copy', () => {
     });
 
     it('the English catalog is verbatim the pre-extraction copy', () => {
-        expect(enProjects).toEqual(FLOOR);
+        const copy: Record<string, unknown> = { ...enProjects };
+        delete copy['@unused'];
+        expect(copy).toEqual(FLOOR);
     });
 
     it('every English key is translated, and nothing is a copy of English', () => {
@@ -344,6 +347,7 @@ describe('AR-030 projects copy', () => {
         const ar = leaves(arProjects);
         expect(Object.keys(en).sort()).toEqual(Object.keys(ar).sort());
         for (const [key, value] of Object.entries(en)) {
+            if (key === '@unused') continue;
             expect(ar[key]?.trim(), `${key} is empty in Arabic`).toBeTruthy();
             if (/^[A-Za-z0-9 .,:\-–—…()'"]+$/.test(value)) {
                 expect(ar[key], `${key} is still English`).not.toBe(value);
