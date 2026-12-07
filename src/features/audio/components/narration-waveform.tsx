@@ -28,6 +28,11 @@ export interface NarrationWaveformProps {
     /** Bars drawn across the panel. */
     bars?: number;
     /**
+     * The markers the user already saved. When present they are what the panel shows: detection is
+     * only the starting point for a recording nobody has edited yet.
+     */
+    savedSpans?: SpeechSpan[] | null;
+    /**
      * Whether the user can move the markers. Off until the markers can be saved, so a drag never
      * looks like an edit that survived.
      */
@@ -93,6 +98,7 @@ export function NarrationWaveform({
     onSpansChange,
     bars = 480,
     editable = true,
+    savedSpans = null,
 }: NarrationWaveformProps) {
     const [peaks, setPeaks] = useState<number[]>([]);
     const [durationSec, setDurationSec] = useState(0);
@@ -118,7 +124,10 @@ export function NarrationWaveform({
                 await context.close();
                 if (cancelled) return;
                 const samples = audio.getChannelData(0);
-                const found = detectSpeechSpans(samples, audio.sampleRate);
+                const found =
+                    savedSpans && savedSpans.length > 0
+                        ? clampSpans(savedSpans, audio.duration)
+                        : detectSpeechSpans(samples, audio.sampleRate);
                 setPeaks(toPeaks(samples, bars));
                 setDurationSec(audio.duration);
                 setSpans(found);

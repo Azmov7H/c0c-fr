@@ -85,6 +85,7 @@ export function AudioPanel({
                 {detail.audio?.fileUrl ? (
                     <NarrationWaveform
                         src={detail.audio.fileUrl}
+                        savedSpans={detail.audio.speechSpans ?? null}
                         editable={canEdit}
                         onSpansChange={canEdit ? onSpansChange : undefined}
                         labels={{

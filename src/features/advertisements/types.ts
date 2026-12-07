@@ -349,6 +349,8 @@ export interface AdvertisementDetail {
         id: string;
         fileUrl: string;
         durationSeconds: number | null;
+        /** The markers the user placed on their own recording; null until they edit them. */
+        speechSpans?: { start: number; end: number }[] | null;
         format: string | null;
         source: string | null;
     } | null;
