@@ -49,8 +49,12 @@ function renderUi() {
 }
 
 it('calendar cell and mobile list show the same scheduledDay for one event', () => {
+    // The planner opens on the current month, and the fixture event sits in November 2026.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-15T12:00:00Z'));
     mocks.events.data = { data: [event], meta: {} };
     renderUi();
+    vi.useRealTimers();
 
     const list = document.querySelector('[data-testid="planner-list"]') as HTMLElement;
     expect(within(list).getByText('Publish episode 7')).toBeTruthy();
