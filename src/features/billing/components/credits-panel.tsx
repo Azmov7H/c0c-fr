@@ -144,7 +144,7 @@ function CreditHistory() {
     const t = useTranslations('billing');
     const [page, setPage] = React.useState(1);
     const history = useCreditHistory(page, HISTORY_PAGE_SIZE);
-    const { data, isLoading, error, refetch } = history;
+    const { data, isLoading, isFetching, error, refetch } = history;
 
     const events = data?.events ?? null;
     const total = data?.total ?? 0;
@@ -155,7 +155,7 @@ function CreditHistory() {
         <div>
             <h3 className="text-sm font-semibold">{t('credits.recent')}</h3>
 
-            {isLoading ? (
+            {isLoading && !data ? (
                 <div className="mt-3 space-y-2" aria-label={t('credits.loading')} role="status">
                     <Skeleton className="h-9 w-full rounded-lg" />
                     <Skeleton className="h-9 w-full rounded-lg" />
@@ -170,8 +170,15 @@ function CreditHistory() {
                     emptyIcon={CircleSlash}
                     onRetry={() => void refetch()}
                 >
-                    <ul className="mt-3 divide-y divide-border/60 rounded-lg border border-border/60">
-                        {events?.map((event, index) => {
+                    {/* A page change keeps the rows that are already on screen and
+                        dims them, instead of blanking the list back to skeletons. */}
+                    <div
+                        aria-busy={isFetching}
+                        className={
+                            isFetching ? 'opacity-60 transition-opacity' : 'transition-opacity'
+                        }
+                    >
+                    <ul className="mt-3 divide-y divide-border/60 rounded-lg border border-border/60">                        {events?.map((event, index) => {
                             const kindKey = creditKindKey(event.kind);
                             return (
                                 <li
@@ -199,6 +206,7 @@ function CreditHistory() {
                             );
                         })}
                     </ul>
+                    </div>
                     {totalPages > 1 ? (
                         <div className="mt-3 flex items-center justify-between">
                             <Button
@@ -207,7 +215,7 @@ function CreditHistory() {
                                 size="sm"
                                 className="gap-1"
                                 onClick={() => setPage((current) => Math.max(1, current - 1))}
-                                disabled={page <= 1 || isLoading}
+                                disabled={page <= 1 || isFetching}
                             >
                                 <DirIcon name="ChevronLeft" className="size-4" aria-hidden />
                                 {t('credits.newer')}
@@ -221,7 +229,7 @@ function CreditHistory() {
                                 size="sm"
                                 className="gap-1"
                                 onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
-                                disabled={page >= totalPages || isLoading}
+                                disabled={page >= totalPages || isFetching}
                             >
                                 {t('credits.older')}
                                 <DirIcon name="ChevronRight" className="size-4" aria-hidden />
@@ -252,7 +260,7 @@ function DeltaBadge({ event }: { event: CreditEvent }) {
     return (
         <span
             className={`shrink-0 text-sm font-medium tabular-nums ${tone}`}
-            aria-label={t('credits.amount', { amount: event.amount })}
+            aria-label={t('credits.amount', { amount: formatCount(event.amount, locale) })}
         >
             {sign}
             {formatCount(event.amount, locale)}
