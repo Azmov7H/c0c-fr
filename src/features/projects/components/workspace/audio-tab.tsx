@@ -243,7 +243,7 @@ export function AudioTab({ projectId, role }: { projectId: string; role: Project
             ) : null}
 
             <div id="effects" className="grid gap-3 sm:grid-cols-2">
-                {(['narration', 'music', 'sfx', 'soundmail'] as const).map((layer) => (
+                {(['narration', 'music', 'sfx'] as const).map((layer) => (
                     <p key={layer} className="rounded-lg border border-border p-4 text-sm">
                         <span className="font-medium">
                             {t('audio.layerRecords', {
@@ -252,9 +252,7 @@ export function AudioTab({ projectId, role }: { projectId: string; role: Project
                                         ? tm('audio.narration')
                                         : layer === 'music'
                                           ? tm('audio.music')
-                                          : layer === 'sfx'
-                                            ? tm('audio.sfx')
-                                            : tm('audio.soundMail'),
+                                          : tm('audio.sfx'),
                                 count: countOf(layer),
                             })}
                         </span>
