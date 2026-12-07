@@ -1,5 +1,7 @@
 {
-    "metadata": {
+  "@unused": ["render.playerLoading"],
+    "@dynamic": ["voice.dialects.ar-EG", "voice.dialects.ar-XA", "voice.dialects.en-US", "render.waiting.dispatch-off", "render.waiting.dispatch-failed"],
+      "metadata": {
         "title": "فيديوهات متحركة",
         "description": "راجع مقاطع المشاريع وصيّرها بحركة تتكيف مع لغة المحتوى."
     },

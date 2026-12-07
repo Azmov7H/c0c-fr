@@ -91,12 +91,30 @@ function namespaces(locale) {
  * is checked exactly like a key inside a component.
  */
 function translatorBindings(source) {
-    const bindings = new Map();
+    /**
+     * Every (variable, namespace) pair in the file, not one per variable name.
+     *
+     * A file may bind `t` to different namespaces in different functions — the
+     * collaboration hook reads the workspace catalog in four callbacks and the
+     * projects catalog in a fifth. A Map keyed by the variable kept only the last
+     * one, so every `t('collab.…')` in that file was checked against `projects`:
+     * seven keys reported missing from a catalog they were never in, and twelve
+     * live keys reported dead. Pairs, then, and the call is resolved against all
+     * of them.
+     */
+    const bindings = [];
+    const seen = new Set();
+    const add = (variable, namespace) => {
+        const id = `${variable}\u0000${namespace}`;
+        if (seen.has(id)) return;
+        seen.add(id);
+        bindings.push([variable, namespace]);
+    };
 
     const direct =
         /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:await\s+)?(?:useTranslations|getTranslations)\s*\(\s*(?:\{[^}]*namespace\s*:\s*)?['"]([^'"]+)['"]/g;
     for (const match of source.matchAll(direct)) {
-        bindings.set(match[1], match[2]);
+        add(match[1], match[2]);
     }
 
     const aliases = new Map();
@@ -109,7 +127,7 @@ function translatorBindings(source) {
     for (const [typeName, namespace] of aliases) {
         const typed = new RegExp(`([A-Za-z_$][\\w$]*)\\s*:\\s*${typeName}\\b`, 'g');
         for (const match of source.matchAll(typed)) {
-            bindings.set(match[1], namespace);
+            add(match[1], namespace);
         }
     }
 
@@ -141,21 +159,38 @@ for (const file of sourceFiles(SRC_DIR)) {
     const source = readFileSync(file, 'utf8');
     const bindings = translatorBindings(source);
 
+    /** variable → every namespace it is bound to in this file. */
+    const byVariable = new Map();
     for (const [variable, namespace] of bindings) {
+        if (!byVariable.has(variable)) byVariable.set(variable, []);
+        if (!byVariable.get(variable).includes(namespace)) byVariable.get(variable).push(namespace);
+    }
+
+    for (const [variable, namespaces] of byVariable) {
         const { keys, dynamic } = keyCalls(source, variable);
-        const catalog = flatten(readCatalog(ROOT_LOCALE, namespace));
+        const catalogs = namespaces.map((namespace) => ({
+            namespace,
+            catalog: flatten(readCatalog(ROOT_LOCALE, namespace)),
+        }));
 
         for (const key of keys) {
-            if (!(key in catalog)) {
+            const owners = catalogs.filter(({ catalog }) => key in catalog);
+            if (owners.length === 0) {
                 problems.push(
-                    `${relative(ROOT, file)}: t('${key}') is not in the "${namespace}" catalog`
+                    `${relative(ROOT, file)}: t('${key}') is not in the ${namespaces
+                        .map((namespace) => `"${namespace}"`)
+                        .join(' or ')} catalog`
                 );
             }
-            if (!usage.has(namespace)) usage.set(namespace, new Set());
-            usage.get(namespace).add(key);
+            for (const { namespace } of owners.length ? owners : catalogs) {
+                if (!usage.has(namespace)) usage.set(namespace, new Set());
+                usage.get(namespace).add(key);
+            }
         }
         for (const key of dynamic) {
-            dynamicCalls.push({ file: relative(ROOT, file), namespace, key });
+            for (const namespace of namespaces) {
+                dynamicCalls.push({ file: relative(ROOT, file), namespace, key });
+            }
         }
     }
 }

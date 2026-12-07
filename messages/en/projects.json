@@ -1,5 +1,6 @@
 {
-  "stageBadge": {
+  "@unused": ["pageHeader.newProject"],
+    "stageBadge": {
     "current": "Now",
     "next": "Next"
   },

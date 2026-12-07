@@ -1,5 +1,6 @@
 {
-  "_a11y": {
+  "@unused": ["action.create", "navigation.quickCreate"],
+    "_a11y": {
     "skipToContent": "تخطَّ إلى المحتوى",
     "searchWorkspace": "ابحث في مساحة العمل"
   },

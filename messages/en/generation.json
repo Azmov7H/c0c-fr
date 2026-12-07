@@ -1,5 +1,6 @@
 {
-  "metadata": {
+  "@dynamic": ["voiceMode.ai", "voiceMode.upload", "voiceMode.none", "voiceMode.problem.type", "voiceMode.problem.size", "voiceMode.problem.duration", "voiceMode.problem.unreadable", "videoStyle.images.label", "videoStyle.images.hint", "videoStyle.animation.label", "videoStyle.animation.hint", "videoStyle.hybrid.label", "videoStyle.hybrid.hint"],
+    "metadata": {
     "title": "Create a video",
     "description": "Give five inputs and the workflow writes the script, records the voiceover, picks the images and animates the video."
   },
