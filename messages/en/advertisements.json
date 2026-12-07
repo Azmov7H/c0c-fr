@@ -151,7 +151,8 @@
         "waveformReading": "Reading the recording…",
         "waveformUnreadable": "This recording could not be read in the browser.",
         "waveformHint": "Drag a marker to move a boundary. Click a line to split it.",
-        "waveformMarker": "Scene marker"
+        "waveformMarker": "Scene marker",
+        "spansSaving": "Saving the markers…"
     },
     "voice": {
         "title": "Narration source",
@@ -253,7 +254,8 @@
         "renderFailed": "Could not start the render",
         "sceneUpdated": "Scene updated",
         "imagesRegenerated": "Scene images regenerated",
-        "imagesFailed": "Could not regenerate the scene images"
+        "imagesFailed": "Could not regenerate the scene images",
+        "spansFailed": "Could not save the markers"
     },
     "workspace": {
         "generate": "Generate Animation Video",

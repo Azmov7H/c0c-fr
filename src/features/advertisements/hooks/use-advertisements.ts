@@ -187,6 +187,21 @@ export function useAnalyzeAudio(id: string) {
     });
 }
 
+export function useSaveNarrationSpans(id: string) {
+    const queryClient = useQueryClient();
+    const t = useTranslations('advertisements');
+    return useMutation({
+        mutationFn: (input: { audioId: string; spans: { start: number; end: number }[] }) =>
+            advertisementsService.saveNarrationSpans(input.audioId, input.spans),
+        onSuccess: () => {
+            // The markers live on the audio asset, and the panel reads them through the
+            // advertisement, so the detail is what has to be refetched.
+            void queryClient.invalidateQueries({ queryKey: advertisementKeys.detail(id) });
+        },
+        onError: (error) => toast.error(toApiError(error, t('toast.spansFailed')).message),
+    });
+}
+
 export function useGenerateVideo(id: string) {
     const queryClient = useQueryClient();
     const t = useTranslations('advertisements');

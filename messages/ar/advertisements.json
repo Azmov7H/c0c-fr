@@ -151,7 +151,8 @@
         "waveformReading": "بنجهّز التسجيل…",
         "waveformUnreadable": "التسجيل ده مقدرناش نقراه في المتصفح.",
         "waveformHint": "اسحب العلامة عشان تحرّك الحد، واضغط على السطر عشان تقسّمه.",
-        "waveformMarker": "علامة مشهد"
+        "waveformMarker": "علامة مشهد",
+        "spansSaving": "بنحفظ العلامات…"
     },
     "voice": {
         "title": "مصدر التعليق الصوتي",
@@ -253,7 +254,8 @@
         "renderFailed": "تعذّر بدء التصيير",
         "sceneUpdated": "تم تحديث المشهد",
         "imagesRegenerated": "تم إعادة توليد صور المشاهد",
-        "imagesFailed": "تعذّر إعادة توليد صور المشاهد"
+        "imagesFailed": "تعذّر إعادة توليد صور المشاهد",
+        "spansFailed": "مقدرناش نحفظ العلامات"
     },
     "workspace": {
         "generate": "توليد فيديو الرسوم المتحركة",

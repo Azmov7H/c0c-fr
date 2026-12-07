@@ -178,6 +178,14 @@ export const advertisementsService = {
         return unwrap(response.data, null as unknown as AdvertisementDetail);
     },
 
+    /**
+     * The markers the user placed on their own narration. The audio asset owns them, so this goes to
+     * the audio endpoint rather than the advertisement one.
+     */
+    saveNarrationSpans: async (audioId: string, spans: { start: number; end: number }[]): Promise<void> => {
+        await apiClient.patch(`/audio/${audioId}`, { speechSpans: spans });
+    },
+
     generate: async (id: string, targetDurationSec?: number): Promise<GenerateVideoResult> => {
         const response = await apiClient.post<ApiEnvelope<GenerateVideoResult>>(
             `/advertisements/${id}/video/generate`,
