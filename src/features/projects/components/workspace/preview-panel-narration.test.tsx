@@ -5,7 +5,7 @@
  * scene as failed and list narration as missing while the parts were on disk.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, fireEvent } from '@testing-library/react';
 
 import { render } from '../../../../../tests/helpers/workspace-intl';
 import { PreviewPanel } from './preview-panel';
@@ -77,6 +77,8 @@ describe('preview panel narration', () => {
 
     it('plays the stored narration and says how many parts there are', () => {
         render(<PreviewPanel projectId="p1" />);
+        fireEvent.mouseDown(screen.getByRole('tab', { name: /scenes/i }));
+        fireEvent.click(screen.getByRole('tab', { name: /scenes/i }));
         const player = screen.getByLabelText('Play the full narration') as HTMLAudioElement;
         expect(player.getAttribute('src')).toBe('https://res.cloudinary.com/x/part-0.mp3');
         expect(screen.getByText(/32 parts, playing part 1/)).toBeTruthy();
