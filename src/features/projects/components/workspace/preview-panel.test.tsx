@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, fireEvent } from '@testing-library/react';
 
 import { render } from '../../../../../tests/helpers/workspace-intl';
 import { PreviewPanel } from './preview-panel';
@@ -100,6 +100,8 @@ describe('preview panel (WP6)', () => {
         };
 
         render(<PreviewPanel projectId="p1" />);
+        fireEvent.mouseDown(screen.getByRole('tab', { name: /scenes/i }));
+        fireEvent.click(screen.getByRole('tab', { name: /scenes/i }));
 
         expect(screen.getByText(/Still missing: thumbnail, scene images, narration/i)).toBeTruthy();
         expect(screen.getByText('Hello there')).toBeTruthy();
@@ -155,6 +157,8 @@ describe('preview panel (WP6)', () => {
         mocks.detail = { detail: { advertisement: { id: 'ad1', projectId: 'p1', voiceover } } };
 
         render(<PreviewPanel projectId="p1" />);
+        fireEvent.mouseDown(screen.getByRole('tab', { name: /scenes/i }));
+        fireEvent.click(screen.getByRole('tab', { name: /scenes/i }));
 
         expect(screen.queryByText(/Still missing/i)).toBeNull();
         expect(screen.getByAltText('Project thumbnail')).toBeTruthy();

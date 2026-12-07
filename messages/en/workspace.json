@@ -343,7 +343,11 @@
       "sceneImages": "scene images",
       "narration": "narration"
     },
-    "narrationParts": "{count, plural, one {# part, playing part 1} other {# parts, playing part 1}}"
+    "narrationParts": "{count, plural, one {# part, playing part 1} other {# parts, playing part 1}}",
+    "viewRead": "Readable script",
+    "viewScenes": "Scenes",
+    "readerAria": "Readable script, scene by scene",
+    "readerNoText": "This scene has no spoken text yet."
   },
   "shell": {
     "loadErrorTitle": "Could not load this project",

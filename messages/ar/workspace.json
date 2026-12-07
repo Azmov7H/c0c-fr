@@ -343,7 +343,11 @@
       "sceneImages": "صور المشاهد",
       "narration": "التعليق الصوتي"
     },
-    "narrationParts": "{count, plural, one {جزء واحد، يُشغّل الجزء الأول} other {# أجزاء، يُشغّل الجزء الأول}}"
+    "narrationParts": "{count, plural, one {جزء واحد، يُشغّل الجزء الأول} other {# أجزاء، يُشغّل الجزء الأول}}",
+    "viewRead": "النص المقروء",
+    "viewScenes": "المشاهد",
+    "readerAria": "النص المقروء، مشهداً بمشهد",
+    "readerNoText": "هذا المشهد ليس له نص منطوق بعد."
   },
   "shell": {
     "loadErrorTitle": "تعذّر تحميل هذا المشروع",

@@ -5,7 +5,7 @@
  * narration is synthesised by the client.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
 
 import type { VoiceoverRecord } from '@/features/advertisements/types';
 import { render } from '../../../../../tests/helpers/workspace-intl';
@@ -167,6 +167,8 @@ describe('WP6 preview panel', () => {
 
     it('renders scene number, image, text, duration, transition and stored voice state', () => {
         const { container } = render(<PreviewPanel projectId="p1" />);
+        fireEvent.mouseDown(screen.getByRole('tab', { name: /scenes/i }));
+        fireEvent.click(screen.getByRole('tab', { name: /scenes/i }));
 
         expect(screen.getAllByText('Scene 1').length).toBeGreaterThan(0);
         expect(screen.getByText('Opening caption')).toBeVisible();
@@ -188,6 +190,8 @@ describe('WP6 preview panel', () => {
             detail: { advertisement: { id: 'ad1', projectId: 'p1', voiceover: null } },
         };
         render(<PreviewPanel projectId="p1" />);
+        fireEvent.mouseDown(screen.getByRole('tab', { name: /scenes/i }));
+        fireEvent.click(screen.getByRole('tab', { name: /scenes/i }));
 
         expect(screen.getAllByText('Missing').length).toBe(2);
         expect(document.querySelectorAll('audio')).toHaveLength(0);

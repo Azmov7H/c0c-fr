@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useProjectVideo } from '@/features/advertisements/hooks/use-advertisements';
 import { useProjectMedia } from '@/features/media/hooks/use-media';
 import dynamic from 'next/dynamic';
@@ -21,12 +22,20 @@ import { useProject } from '../../hooks/use-projects';
 import { sceneImages } from '../../lib/stages';
 import { missingAssetLabel } from '../../lib/workspace-labels';
 import { validateVoiceoverSegments, type SceneVoiceStatus } from '../../lib/voiceover-status';
+import type { ReadableScene } from './preview-script-reader';
 
 // The sound review card is only needed on this tab; keeping its audio hooks
 // and markup out of the route's first load leaves the project route inside its
 // 260 kB budget.
 const PreviewSoundCard = dynamic(
     () => import('./preview-sound-card').then((mod) => mod.PreviewSoundCard),
+    { ssr: false, loading: () => null }
+);
+
+// Same reason as the sound card: the readable script is a separate chunk so the
+// project route's first load does not grow.
+const PreviewScriptReader = dynamic(
+    () => import('./preview-script-reader').then((mod) => mod.PreviewScriptReader),
     { ssr: false, loading: () => null }
 );
 
@@ -78,6 +87,18 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
     const voiceRows = validateVoiceoverSegments(narration, voiceover, detail?.script?.id ?? script?.id);
     const voiceByIndex = new Map(voiceRows.map((row) => [row.index, row]));
     const readyVoices = voiceRows.filter((row) => row.status === 'ready').length;
+
+    // The spoken line, never the scene title: this is what the reader shows.
+    const readableScenes: ReadableScene[] = sections.map((section, index) => {
+        const voice = voiceByIndex.get(index);
+        return {
+            order: section.order,
+            text: section.narration || section.content,
+            durationSeconds: section.durationSeconds,
+            voiceStatus: voice?.status,
+            voiceUrl: voice?.fileUrl,
+        };
+    });
 
     // The narration that actually exists is the project's audio asset, which may
     // be stored as ordered parts with no merged file and is not what the
@@ -227,82 +248,97 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <span id="preview-narration-playback" className="sr-only">
-                            {t('preview.narrationAria')}
-                        </span>
-                        {readyVoices === 0 && narrationUrl ? (
-                            <div className="mb-3 space-y-1.5">
-                                <span className="text-xs font-medium">{t('preview.fullNarration')}</span>
-                                <audio
-                                    controls
-                                    preload="none"
-                                    src={narrationUrl}
-                                    className="w-full sm:w-96"
-                                    aria-label={t('preview.fullNarrationAria')}
-                                    aria-describedby="preview-narration-playback"
+                        <Tabs defaultValue="read">
+                            <TabsList>
+                                <TabsTrigger value="read">{t('preview.viewRead')}</TabsTrigger>
+                                <TabsTrigger value="scenes">{t('preview.viewScenes')}</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="read" className="mt-3">
+                                <PreviewScriptReader
+                                    scenes={readableScenes}
+                                    narrationUrl={readyVoices === 0 ? narrationUrl : undefined}
+                                    narrationParts={narrationParts.length}
                                 />
-                            </div>
-                        ) : null}
-                        <ol className="space-y-3">
-                            {sections.map((section, index) => {
-                                const voice = voiceByIndex.get(index);
-                                const image = imageFor(section.order);
-                                const transition = section.transition;
-                                return (
-                                    <li
-                                        key={section.order}
-                                        className="rounded-lg border border-border/50 p-3"
-                                    >
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <span className="text-xs font-semibold">
-                                                {t('audio.scene', { n: index + 1 })}
-                                            </span>
-                                            {voice ? (
-                                                <span className="text-xs text-muted-foreground">
-                                                    {statusLabel(voice.status)}
-                                                </span>
-                                            ) : null}
-                                            {section.durationSeconds ? (
-                                                <span className="text-xs text-muted-foreground">
-                                                    <span className="sr-only">{t('preview.sceneDuration')}</span>
-                                                    {t('preview.seconds', { seconds: section.durationSeconds })}
-                                                </span>
-                                            ) : null}
-                                            {transition ? (
-                                                <span className="text-xs text-muted-foreground">
-                                                    <span className="sr-only">{t('preview.sceneTransition')}</span>
-                                                    <bdi dir="ltr">{SCENE_TRANSITION_LABELS[transition]}</bdi>
-                                                </span>
-                                            ) : null}
-                                        </div>
-                                        <div className="mt-2 flex flex-wrap gap-3">
-                                            {image?.fileUrl ? (
-                                                // eslint-disable-next-line @next/next/no-img-element
-                                                <img
-                                                    src={image.fileUrl}
-                                                    alt={t('preview.sceneImageAlt', { n: index + 1 })}
-                                                    className="h-20 w-32 rounded-md object-cover"
-                                                />
-                                            ) : null}
-                                            <p dir="auto" className="min-w-0 flex-1 whitespace-pre-wrap text-sm leading-6">
-                                                <span className="sr-only">{t('preview.sceneText')}</span>
-                                                <bdi>{section.content}</bdi>
-                                            </p>
-                                        </div>
-                                        {voice?.fileUrl ? (
-                                            <audio
-                                                controls
-                                                preload="none"
-                                                src={voice.fileUrl}
-                                                className="mt-2 w-full"
-                                                aria-label={t('preview.sceneVoiceAria', { n: index + 1 })}
-                                                aria-describedby="preview-narration-playback"
-                                            />
-                                        ) : null}
-                                    </li>
-                                );
-                            })}
-                        </ol>
+                            </TabsContent>
+                            <TabsContent value="scenes" className="mt-3">
+                                <span id="preview-narration-playback" className="sr-only">
+                                    {t('preview.narrationAria')}
+                                </span>
+                                {readyVoices === 0 && narrationUrl ? (
+                                    <div className="mb-3 space-y-1.5">
+                                        <span className="text-xs font-medium">{t('preview.fullNarration')}</span>
+                                        <audio
+                                            controls
+                                            preload="none"
+                                            src={narrationUrl}
+                                            className="w-full sm:w-96"
+                                            aria-label={t('preview.fullNarrationAria')}
+                                            aria-describedby="preview-narration-playback"
+                                        />
+                                    </div>
+                                ) : null}
+                                <ol className="space-y-3">
+                                    {sections.map((section, index) => {
+                                        const voice = voiceByIndex.get(index);
+                                        const image = imageFor(section.order);
+                                        const transition = section.transition;
+                                        return (
+                                            <li
+                                                key={section.order}
+                                                className="rounded-lg border border-border/50 p-3"
+                                            >
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span className="text-xs font-semibold">
+                                                        {t('audio.scene', { n: index + 1 })}
+                                                    </span>
+                                                    {voice ? (
+                                                        <span className="text-xs text-muted-foreground">
+                                                            {statusLabel(voice.status)}
+                                                        </span>
+                                                    ) : null}
+                                                    {section.durationSeconds ? (
+                                                        <span className="text-xs text-muted-foreground">
+                                                            <span className="sr-only">{t('preview.sceneDuration')}</span>
+                                                            {t('preview.seconds', { seconds: section.durationSeconds })}
+                                                        </span>
+                                                    ) : null}
+                                                    {transition ? (
+                                                        <span className="text-xs text-muted-foreground">
+                                                            <span className="sr-only">{t('preview.sceneTransition')}</span>
+                                                            <bdi dir="ltr">{SCENE_TRANSITION_LABELS[transition]}</bdi>
+                                                        </span>
+                                                    ) : null}
+                                                </div>
+                                                <div className="mt-2 flex flex-wrap gap-3">
+                                                    {image?.fileUrl ? (
+                                                        // eslint-disable-next-line @next/next/no-img-element
+                                                        <img
+                                                            src={image.fileUrl}
+                                                            alt={t('preview.sceneImageAlt', { n: index + 1 })}
+                                                            className="h-20 w-32 rounded-md object-cover"
+                                                        />
+                                                    ) : null}
+                                                    <p dir="auto" className="min-w-0 flex-1 whitespace-pre-wrap text-sm leading-6">
+                                                        <span className="sr-only">{t('preview.sceneText')}</span>
+                                                        <bdi>{section.content}</bdi>
+                                                    </p>
+                                                </div>
+                                                {voice?.fileUrl ? (
+                                                    <audio
+                                                        controls
+                                                        preload="none"
+                                                        src={voice.fileUrl}
+                                                        className="mt-2 w-full"
+                                                        aria-label={t('preview.sceneVoiceAria', { n: index + 1 })}
+                                                        aria-describedby="preview-narration-playback"
+                                                    />
+                                                ) : null}
+                                            </li>
+                                        );
+                                    })}
+                                        </ol>
+                            </TabsContent>
+                        </Tabs>
                     </CardContent>
                 </Card>
             ) : null}
