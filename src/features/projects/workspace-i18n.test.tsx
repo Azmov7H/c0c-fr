@@ -202,12 +202,17 @@ describe('AR-031 the workspace surface in Arabic', () => {
         expect(
             screen.getByText('دورك يتيح لك عرض الأصول فقط، دون إنشاءها أو تعديلها.')
         ).toBeVisible();
-        expect(screen.getByText(/يمكن للمحرر إنشاء نص/)).toBeVisible();
+        // Script, visual directions and audio now sit behind one disclosure. Its label
+        // is Arabic on the tab, and the cards inside it are rendered but collapsed, so
+        // their copy is asserted as present rather than visible.
+        expect(screen.getByText(/تفاصيل إضافية/)).toBeVisible();
+        expect(screen.getByText(/يمكن للمحرر إنشاء نص/)).toBeTruthy();
         cleanup();
 
         renderArabic(<AssetsTab projectId="p1" role="editor" />);
         expect(screen.getAllByRole('button', { name: 'إنشاء' }).length).toBeGreaterThan(0);
-        expect(screen.getByText(/أنشئ النص الأول/)).toBeVisible();
+        expect(screen.getByText(/تفاصيل إضافية/)).toBeVisible();
+        expect(screen.getByText(/أنشئ النص الأول/)).toBeTruthy();
         cleanup();
 
         mocks.scripts = { data: [], isLoading: false };

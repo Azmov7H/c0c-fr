@@ -114,6 +114,7 @@ const FLOOR = {
                     "open": "Open Media Library",
                     "title": "Images"
                 },
+                "more": "More detail: script, visual directions, audio",
                 "script": {
                     "empty": "No script yet.",
                     "open": "Edit script",

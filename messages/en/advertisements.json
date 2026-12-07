@@ -217,6 +217,10 @@
       "credits": "This render holds {credits} credits.",
       "confirm": "Confirm and start",
       "cancel": "Not now"
+    },
+    "waiting": {
+      "dispatch-off": "Waiting for the render worker: automatic start is off on this deployment. Queued renders start within five minutes.",
+      "dispatch-failed": "Waiting for the render worker: the last start attempt failed. Queued renders start within five minutes."
     }
   },
   "upgrade": {

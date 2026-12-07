@@ -223,6 +223,13 @@ export function RenderPanel({
                                         stage: job.progress.stage,
                                     })}
                                 </p>
+                                {job.waiting ? (
+                                    <Alert>
+                                        <AlertDescription>
+                                            {t(`render.waiting.${job.waiting.reason}`)}
+                                        </AlertDescription>
+                                    </Alert>
+                                ) : null}
                                 {job.progress.totalFrames > 0 ? (
                                     <p className="text-xs text-muted-foreground">
                                         {t('render.frames', {
