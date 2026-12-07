@@ -41,6 +41,16 @@ describe('narration speech spans', () => {
         expect(spans[0]!.end).toBeCloseTo(1, 1);
     });
 
+    it('survives a recording long enough to overflow a spread', () => {
+        // Twelve seconds at 44.1 kHz is ~530k frames; Math.max(...frames) threw on exactly this.
+        const samples = new Float32Array(600_000);
+        for (let i = 0; i < samples.length; i += 1) samples[i] = Math.sin(i / 20) * 0.4;
+        const spans = detectSpeechSpans(samples, 44_100);
+        expect(spans.length).toBeGreaterThan(0);
+        expect(spans[0]!.start).toBe(0);
+        expect(toPeaks(samples, 480)).toHaveLength(480);
+    });
+
     it('returns nothing for a silent file', () => {
         expect(detectSpeechSpans(build([[2, 0]]), RATE)).toEqual([]);
     });

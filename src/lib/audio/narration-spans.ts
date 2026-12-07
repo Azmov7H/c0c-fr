@@ -58,7 +58,10 @@ export const detectSpeechSpans = (
 ): SpeechSpan[] => {
     const frames = frameRms(samples, sampleRate, options.frameMs ?? DEFAULT_FRAME_MS);
     if (frames.length === 0) return [];
-    const peak = Math.max(...frames);
+    // Not Math.max(...frames): a twelve second recording is already six hundred thousand frames and
+    // spreading them overflows the call stack, which is how this broke on a real file.
+    let peak = 0;
+    for (const level of frames) if (level > peak) peak = level;
     if (!(peak > 0)) return [];
     const floor = peak * (options.silenceRatio ?? DEFAULT_SILENCE_RATIO);
     const frameSec = (options.frameMs ?? DEFAULT_FRAME_MS) / 1000;
@@ -144,6 +147,7 @@ export const toPeaks = (samples: Float32Array, bars: number): number[] => {
         }
         peaks.push(peak);
     }
-    const loudest = Math.max(...peaks, 0);
+    let loudest = 0;
+    for (const peak of peaks) if (peak > loudest) loudest = peak;
     return loudest > 0 ? peaks.map((peak) => Number((peak / loudest).toFixed(3))) : peaks;
 };
