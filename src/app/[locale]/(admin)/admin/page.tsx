@@ -36,7 +36,7 @@ export default async function OverviewPage({
     const { range } = await searchParams;
     const parsedRange = parseOverviewRange(range ?? null);
     const [accounts, transactions, users, aiOperations, audits, anomalies] = await Promise.all([
-        fetchSafe<OverviewAccountRow[]>('/admin/credits/accounts', { limit: 200 }),
+        fetchSafe<OverviewAccountRow[]>('/admin/credits/accounts', { limit: 100 }),
         fetchSafe<OverviewTransactionRow[]>('/admin/credits/transactions', { limit: 100 }),
         fetchSafe<OverviewUserRow[]>('/admin/users', { limit: 100 }),
         fetchSafe<OverviewAiOperationRow[]>('/admin/ai-operations', { limit: 100 }),
