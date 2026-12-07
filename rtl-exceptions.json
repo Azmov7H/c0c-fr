@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-15T19:58:26.483Z",
+  "generatedAt": "2026-12-07T21:31:37.476Z",
   "note": "AR-020 — the allowlist of the physical utilities that are deliberate. Every entry is a place where a physical edge is the CORRECT answer, and the reason says why. The list may only shrink: the gate fails on an entry that no longer occurs. AR-021 — the matcher is now boundary-aware (scripts/rtl-utilities.mjs), so an ARBITRARY variant (`[&:has([role=checkbox])]:pr-0`) is visible to the gate as well; two of the entries below were real defects and were converted (the table's `pr-0` and the tabs' `-right-1`).",
   "files": {
     "src/components/ui/dialog.tsx": [
@@ -25,9 +25,6 @@
     "src/components/ui/tooltip.tsx": [
       "data-[side=left]:slide-in-from-right-2",
       "data-[side=right]:slide-in-from-left-2"
-    ],
-    "src/features/analytics/components/analytics-dashboard.tsx": [
-      "text-right"
     ],
     "src/features/auth/components/auth-form-layout.tsx": [
       "left-1/2"
