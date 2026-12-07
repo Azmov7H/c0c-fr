@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Download, Loader2, Music, Play, RefreshCw, Sparkles, Upload, Waves } from 'lucide-react';
+import { Loader2, Music, Play, RefreshCw, Sparkles, Upload, Waves } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { PageHeader } from '@/components/shared/page-header';
@@ -340,13 +340,6 @@ export function AudioStudio() {
                             {replaceFile.isPending ? <Loader2 className="me-1 size-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="me-1 size-4" aria-hidden="true" />}
                             {replaceFile.isPending ? t('studio.replacing') : t('studio.replace')}
                         </Button>
-                        {current.fileUrl && (
-                            <Button asChild variant="ghost" size="sm" className="h-11">
-                                <a href={current.fileUrl} download aria-label={t('studio.downloadAria')}>
-                                    <Download className="me-1 size-4" aria-hidden="true" /> {t('studio.download')}
-                                </a>
-                            </Button>
-                        )}
                     </div>
                     {externalError && <p role="alert" className="text-sm text-destructive">{externalError}</p>}
                     <div className="flex gap-2">

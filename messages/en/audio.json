@@ -24,8 +24,6 @@
     "replaceAria": "Replace current audio",
     "replacing": "Replacing…",
     "replace": "Replace",
-    "downloadAria": "Download current audio",
-    "download": "Download",
     "externalUrlLabel": "External audio URL",
     "externalUrlPlaceholder": "https://…/audio.mp3",
     "upload": "Upload",

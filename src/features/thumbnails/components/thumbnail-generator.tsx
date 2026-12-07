@@ -11,7 +11,6 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import {
     Image as ImageIcon,
-    Download,
     RefreshCw,
     Palette,
     Sparkles,
@@ -228,14 +227,6 @@ export const ThumbnailGenerator = ({ projectId }: ThumbnailGeneratorProps) => {
                                 {t('generator.renderDescription')}
                             </CardDescription>
                         </div>
-                        {activeThumbnail?.imageUrl && (
-                            <Button variant="outline" size="sm" className="h-8 rounded-lg border-border/50 bg-background/50 font-bold" asChild>
-                                <a href={activeThumbnail.imageUrl} download target="_blank" rel="noopener noreferrer">
-                                    <Download className="w-3.5 h-3.5 me-2" />
-                                    {t('generator.fetchArtifact')}
-                                </a>
-                            </Button>
-                        )}
                     </div>
                 </CardHeader>
 

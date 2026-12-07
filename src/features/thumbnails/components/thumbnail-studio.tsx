@@ -11,7 +11,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import {
-  Image as ImageIcon, Sparkles, Download, Loader2, Box, Film, Minimize2,
+  Image as ImageIcon, Sparkles, Loader2, Box, Film, Minimize2,
 } from 'lucide-react';
 
 const STYLE_IDS = ['3d-render', 'cinematic', 'minimalist'] as const;
@@ -100,11 +100,6 @@ export function ThumbnailStudio() {
           <div className="relative aspect-video rounded-xl overflow-hidden border shadow-lg group">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={result} alt={t('studio.resultAlt')} className="w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
-              <Button size="sm" variant="secondary" className="gap-2">
-                <Download className="h-4 w-4" /> {t('studio.download')}
-              </Button>
-            </div>
           </div>
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="text-[10px] capitalize">{t(`styles.${stylePreset}.label`)}</Badge>
