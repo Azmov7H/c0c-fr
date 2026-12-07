@@ -14,6 +14,8 @@ interface PlanChooserProps {
     summary: BillingSummary;
     checkoutPending: boolean;
     portalPending: boolean;
+    /** The plan whose checkout was actually started, so one pending card does not relabel the others. */
+    pendingPlan?: PlanId | null;
     onCheckout: (plan: PlanId) => void;
     onPortal: () => void;
 }
@@ -22,6 +24,7 @@ export function PlanChooser({
     summary,
     checkoutPending,
     portalPending,
+    pendingPlan = null,
     onCheckout,
     onPortal,
 }: PlanChooserProps) {
@@ -65,7 +68,11 @@ export function PlanChooser({
                     return (
                         <div
                             key={id}
-                            className="flex flex-col rounded-xl border border-border/60 p-4"
+                            className={
+                                current
+                                    ? 'flex flex-col rounded-xl border border-primary/40 bg-primary/5 p-4'
+                                    : 'flex flex-col rounded-xl border border-border/60 p-4'
+                            }
                         >
                             <div className="flex items-center justify-between gap-2">
                                 <h3 className="font-semibold">{copy.planName(id)}</h3>
@@ -88,9 +95,10 @@ export function PlanChooser({
                                     className="mt-4 w-full gap-2"
                                     onClick={() => onCheckout(id)}
                                     disabled={checkoutPending || portalPending}
+                                    aria-busy={pendingPlan === id}
                                 >
                                     <ArrowUpRight className="size-4" aria-hidden />
-                                    {checkoutPending
+                                    {pendingPlan === id
                                         ? t('chooser.openingCheckout')
                                         : t('chooser.upgradeTo', { plan: copy.planName(id) })}
                                 </Button>
