@@ -248,11 +248,20 @@ export interface RenderJobConfig {
     watermark: boolean;
 }
 
+/** Set only while a render is queued and nothing has started it yet. */
+export interface RenderJobWaiting {
+    for: 'render-worker';
+    reason: 'dispatch-off' | 'dispatch-failed';
+    message: string;
+}
+
 export interface RenderJob {
     id: string;
     advertisementId: string;
     projectId: string;
     status: RenderJobStatus;
+    /** Who the queued render is waiting for, with the reason. Null once it is running. */
+    waiting?: RenderJobWaiting | null;
     config: RenderJobConfig;
     progress: {
         percent: number;
