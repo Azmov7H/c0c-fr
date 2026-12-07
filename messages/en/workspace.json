@@ -438,5 +438,12 @@
       }
     },
     "waitingOnYou": "Waiting on you: {stage}"
-  }
+  },
+  "@dynamic": [
+    "members.errors.pendingExists",
+    "members.errors.alreadyMember",
+    "members.errors.selfInvite",
+    "members.errors.limitReached",
+    "collab.inviteFailed"
+  ]
 }
