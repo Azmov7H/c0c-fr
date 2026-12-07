@@ -91,7 +91,6 @@ export function MediaLibrary() {
                 narration: t('library.audioAssets.narration'),
                 music: t('library.audioAssets.music'),
                 sfx: t('library.audioAssets.sfx'),
-                soundmail: t('library.audioAssets.soundmail'),
             }),
         [projectAudio.data, projectId, t]
     );

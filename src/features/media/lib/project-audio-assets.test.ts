@@ -82,6 +82,15 @@ describe('audioAssetsToMedia', () => {
         expect(audioPartsOf(item)).toBe(2);
     });
 
+    it('never turns a Sound Mail voice message into a library card', () => {
+        const items = audioAssetsToMedia(
+            [row({ id: 'sm1', assetType: 'soundmail', fileUrl: 'https://cdn.example.com/voice.mp3' })],
+            'p1',
+            labels
+        );
+        expect(items).toEqual([]);
+    });
+
     it('returns nothing when the project has no audio rows', () => {
         expect(audioAssetsToMedia(undefined, 'p1', labels)).toEqual([]);
     });

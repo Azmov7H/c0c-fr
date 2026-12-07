@@ -1,7 +1,7 @@
 import { audioLayerOf, type AudioAssetType, type AudioSuggestion } from '@/features/audio/types';
 import type { MediaItem } from '../services/media.service';
 
-export type AudioAssetLabels = Record<AudioAssetType, string>;
+export type AudioAssetLabels = Record<Exclude<AudioAssetType, 'soundmail'>, string>;
 
 /**
  * The project's generated audio (narration, music, sound effects) lives on
@@ -17,7 +17,10 @@ export function audioAssetsToMedia(
 ): MediaItem[] {
     if (!rows?.length) return [];
     return rows
-        .filter((row) => !row.isDeleted && Boolean(row.fileUrl || row.narrationSegments?.length))
+        // Sound Mail (the project voice message) is not a library asset: the
+        // owner does not want the feature, so its rows never become cards.
+        .filter((row) => !row.isDeleted && audioLayerOf(row) !== 'soundmail')
+        .filter((row) => Boolean(row.fileUrl || row.narrationSegments?.length))
         .map((row) => {
             const layer = audioLayerOf(row);
             const parts = row.narrationSegments ?? [];
@@ -29,7 +32,7 @@ export function audioAssetsToMedia(
                 _id: `audio-${row.id}`,
                 userId: row.userId,
                 projectId: row.projectId || projectId,
-                title: labels[layer] ?? labels.narration,
+                title: (labels as Record<string, string | undefined>)[layer] ?? labels.narration,
                 category: 'audio',
                 source: row.source === 'uploaded' ? 'upload' : row.source === 'external' ? 'external' : 'generated',
                 mimeType: row.format === 'wav' ? 'audio/wav' : row.format === 'ogg' ? 'audio/ogg' : row.format === 'm4a' ? 'audio/mp4' : 'audio/mpeg',

@@ -119,33 +119,6 @@ describe('AR-033 audio/thumbnails/media i18n', () => {
         expect(audio?.getAttribute('dir')).toBe('ltr');
     });
 
-    it('surfaces the D8 gate for generated Sound Mail in Arabic', () => {
-        mocks.projects = [{ _id: 'p1', title: 'مشروع' }];
-        mocks.generateSoundMail.mockImplementation(
-            (
-                _data: unknown,
-                options?: { onError?: (error: unknown) => void }
-            ) => {
-                options?.onError?.(
-                    new ApiError({ code: 'AI_VOICE_GATED', message: 'AI voice disabled' })
-                );
-            }
-        );
-
-        renderAr(<AudioStudio />);
-        fireEvent.click(screen.getByRole('button', { name: /توليد رسالة صوتية/ }));
-
-        expect(
-            screen
-                .getAllByRole('alert')
-                .some((node) => node.textContent?.includes('AI_VOICE_GATED'))
-        ).toBe(true);
-        expect(mocks.generateSoundMail).toHaveBeenCalledWith(
-            expect.objectContaining({ projectId: 'p1' }),
-            expect.anything()
-        );
-    });
-
     it('thumbnail studio renders Arabic chrome', () => {
         renderAr(<ThumbnailStudio />);
         expect(screen.getByText('استوديو الصور المصغّرة')).toBeTruthy();
