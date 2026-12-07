@@ -531,6 +531,8 @@ function leaves(value: unknown, prefix = ''): Record<string, string> {
         return out;
     }
     for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+        // @dynamic and @unused are metadata lists, not copy.
+        if (!prefix && key.startsWith('@')) continue;
         Object.assign(out, leaves(child, prefix ? `${prefix}.${key}` : key));
     }
     return out;
@@ -567,7 +569,11 @@ describe('AR-031 workspace copy', () => {
     });
 
     it('the English catalog is verbatim the pre-extraction copy', () => {
-        expect(enWorkspace).toEqual(FLOOR);
+        // The catalog also carries metadata lists (@dynamic, @unused); the copy
+        // proof is about the strings, so the metadata keys are set aside.
+        const copy = (catalog: Record<string, unknown>) =>
+            Object.fromEntries(Object.entries(catalog).filter(([key]) => !key.startsWith('@')));
+        expect(copy(enWorkspace)).toEqual(FLOOR);
     });
 
     it('the pure stage floor matches the catalog and has no duplicate literals', () => {

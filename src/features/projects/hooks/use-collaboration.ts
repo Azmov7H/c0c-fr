@@ -177,7 +177,10 @@ export function useMyInvites() {
 
 export function useAnswerInvite() {
     const queryClient = useQueryClient();
-    const t = useTranslations('projects');
+    // Its own binding name: the hooks above bind t to the workspace namespace,
+    // and the i18n usage checker keys off the variable, so a second t here made
+    // every workspace key in this file look unused and these look missing.
+    const tp = useTranslations('projects');
 
     return useMutation({
         mutationFn: async ({ inviteId, answer }: { inviteId: string; answer: 'accept' | 'decline' }) => {
@@ -190,12 +193,12 @@ export function useAnswerInvite() {
         onSuccess: (_data, variables) => {
             toast.success(
                 variables.answer === 'accept'
-                    ? t('inviteRequests.accepted')
-                    : t('inviteRequests.declined')
+                    ? tp('inviteRequests.accepted')
+                    : tp('inviteRequests.declined')
             );
         },
         onError: (error) => {
-            toast.error(toApiError(error, t('inviteRequests.answerFailed')).message);
+            toast.error(toApiError(error, tp('inviteRequests.answerFailed')).message);
         },
         onSettled: () => {
             void queryClient.invalidateQueries({ queryKey: projectKeys.myInvites() });
