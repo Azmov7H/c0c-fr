@@ -22,6 +22,7 @@ import {
 } from '../../services/export.service';
 import { exportKeys } from '../../hooks/use-export-history';
 import {
+    exportDegradationNote,
     exportFailureNote,
     exportScopeLabel,
     exportStatusLabel,
@@ -304,6 +305,11 @@ export function ProjectExport({
                                     <bdi>{exportScopeLabel(t, record.scope)}</bdi>
                                 </span>
                                 <span className="flex items-center gap-2">
+                                    {exportDegradationNote(t, record) ? (
+                                        <span className="text-warning">
+                                            {exportDegradationNote(t, record)}
+                                        </span>
+                                    ) : null}
                                     {exportFailureNote(t, record) ? (
                                         <span className="text-muted-foreground">
                                             {exportFailureNote(t, record)}

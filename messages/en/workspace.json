@@ -162,6 +162,8 @@
     "failureAllowance": "Refused — the free export was already used.",
     "failureCancelled": "Cancelled — nothing was charged.",
     "failureNone": "Nothing was charged.",
+    "degraded": "The video in this export used degraded photos.",
+    "degradedWithReasons": "The video in this export used degraded photos. {reasons}",
     "filenameFallback": "project",
     "history": "Export history",
     "historyCredits": "{count} credits",

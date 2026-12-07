@@ -239,6 +239,19 @@ export function exportStatusLabel(t: WorkspaceTranslator, status: ExportRecordSt
     }
 }
 
+/**
+ * An export whose video was degraded says so in the history.
+ *
+ * The archive can be all a customer keeps, so the export list is the last place the fact can
+ * reach them. The reasons are already words: the record keeps the advertisement's own.
+ */
+export function exportDegradationNote(t: WorkspaceTranslator, record: ExportRecordView): string | null {
+    if (!record.degraded) return null;
+    const reasons = (record.degradationReasons ?? []).filter(Boolean);
+    if (reasons.length === 0) return t('export.degraded');
+    return t('export.degradedWithReasons', { reasons: reasons.join(' ') });
+}
+
 /** A failed export always explains that no money was taken. */
 export function exportFailureNote(t: WorkspaceTranslator, record: ExportRecordView): string | null {
     if (record.status !== 'failed') return null;

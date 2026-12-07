@@ -50,6 +50,10 @@ export interface ExportRecordView {
     completedAt: string | null;
     reason: string | null;
     manifestHash: string;
+    /** The video in this archive was degraded. Absent from an older API. */
+    degraded?: boolean;
+    /** Why, in words the product shows as they are. */
+    degradationReasons?: string[];
 }
 
 export const exportService = {
