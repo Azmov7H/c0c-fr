@@ -7,9 +7,12 @@ import { MediaAttribution } from './media-attribution';
 import enMedia from '../../../../messages/en/media.json';
 import arMedia from '../../../../messages/ar/media.json';
 
+/** The catalog per locale, so the test never compares a locale against a literal. */
+const CATALOGS = { en: enMedia, ar: arMedia } as const;
+
 const renderWith = (metadata: Record<string, unknown> | undefined, locale: 'en' | 'ar' = 'en') =>
     render(
-        <NextIntlClientProvider locale={locale} messages={{ media: locale === 'en' ? enMedia : arMedia }}>
+        <NextIntlClientProvider locale={locale} messages={{ media: CATALOGS[locale] }}>
             <MediaAttribution metadata={metadata} />
         </NextIntlClientProvider>
     );

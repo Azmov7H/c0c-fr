@@ -21,7 +21,7 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-import { findPhysicalUtilities, PHYSICAL_UTILITIES } from './rtl-utilities.mjs';
+import { findPhysicalUtilities } from './rtl-utilities.mjs';
 
 const ROOT = process.cwd();
 const SRC_DIR = join(ROOT, 'src');
@@ -38,8 +38,6 @@ const write = process.argv.includes('--write');
  * rendered-output check uses (AR-021), so the gate and the test can never
  * disagree about what "a physical utility" is.
  */
-const PHYSICAL = PHYSICAL_UTILITIES;
-
 function sourceFiles(dir) {
     const out = [];
     for (const entry of readdirSync(dir)) {

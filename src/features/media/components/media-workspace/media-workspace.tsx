@@ -24,7 +24,6 @@ import {
     useRegenerateThumbnail,
 } from '@/features/thumbnails/hooks/use-thumbnails';
 import { useProjects } from '@/features/projects/hooks/use-projects';
-import { UnsplashAttribution } from '@/features/images/components/unsplash-attribution';
 import { MediaAttribution } from '../media-attribution';
 import { useTrackImageDownload } from '@/features/images/hooks/use-images';
 import {
