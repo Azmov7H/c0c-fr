@@ -1,5 +1,6 @@
 {
-  "download": "Download",
+  "@unused": ["download"],
+    "download": "Download",
   "regenerate": "Regenerate",
   "thumbnail": {
     "title": "Project Thumbnail",

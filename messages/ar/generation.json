@@ -1,5 +1,6 @@
 {
-  "metadata": {
+  "@dynamic": ["voiceMode.ai", "voiceMode.upload", "voiceMode.none", "voiceMode.problem.type", "voiceMode.problem.size", "voiceMode.problem.duration", "voiceMode.problem.unreadable", "videoStyle.images.label", "videoStyle.images.hint", "videoStyle.animation.label", "videoStyle.animation.hint", "videoStyle.hybrid.label", "videoStyle.hybrid.hint"],
+    "metadata": {
     "title": "إنشاء فيديو",
     "description": "أدخل خمسة اختيارات، وسيقوم سير العمل بكتابة النص وتسجيل التعليق الصوتي واختيار الصور وتحريك الفيديو."
   },

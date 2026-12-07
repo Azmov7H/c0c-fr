@@ -1,5 +1,6 @@
 {
-  "activity": {
+  "@dynamic": ["collab.inviteFailed", "members.errors.pendingExists", "members.errors.alreadyMember", "members.errors.selfInvite", "members.errors.limitReached"],
+    "activity": {
     "title": "Activity",
     "filterAria": "Filter activity by type",
     "loading": "Loading activity",

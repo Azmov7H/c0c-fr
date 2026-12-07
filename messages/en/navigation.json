@@ -1,5 +1,5 @@
 {
-  "@dynamic": [
+  "@dynamic": ["routes.thumbnails", 
     "groups.overview",
     "groups.contentEngine",
     "groups.studioTools",

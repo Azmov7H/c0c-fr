@@ -1,5 +1,6 @@
 {
-  "@unused": [
+  "@dynamic": ["pages.preparations.kinds.script", "pages.preparations.kinds.voiceover", "pages.preparations.kinds.music", "pages.preparations.kinds.images", "pages.preparations.kinds.sfx", "pages.preparations.kinds.seo"],
+    "@unused": [
     "groups.overview",
     "groups.customers",
     "groups.ai",
