@@ -110,6 +110,16 @@ export interface RunLive {
     /** The narration written so far, while the writer call is still streaming. */
     scriptText?: string;
     images?: LiveImage[];
+    /** Narration parts as they land; `parts` is 0 while the total is not known yet. */
+    audio?: LiveAudio;
+}
+
+/** Narration as it is recorded: how many parts are stored, and the newest one to play. */
+export interface LiveAudio {
+    parts: number;
+    ready: number;
+    lastUrl?: string;
+    lastSeconds?: number;
 }
 
 /** Secret-free progress view returned by the run endpoints. */

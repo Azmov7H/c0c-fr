@@ -126,7 +126,12 @@
     "writing": "جارٍ كتابة النص…",
     "imagesWaiting": "لم تُختَر الصور بعد",
     "imagesPicking": "جارٍ اختيار صورة لكل مشهد…",
-    "sceneAlt": "مشهد {index}"
+    "sceneAlt": "مشهد {index}",
+    "audioTitle": "التعليق الصوتي كما يُسجَّل",
+    "audioWaiting": "لا تعليق صوتي بعد",
+    "audioWorking": "جارٍ تسجيل التعليق الصوتي…",
+    "audioParts": "{ready} من {parts} أجزاء جاهزة",
+    "audioPartsUnknown": "{ready} أجزاء جاهزة"
   },
   "videoStyle": {
     "legend": "شكل الفيديو",

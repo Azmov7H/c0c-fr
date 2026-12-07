@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Check, ImageIcon, Loader2, PenLine, X } from 'lucide-react';
+import { Check, ImageIcon, Loader2, Mic, PenLine, X } from 'lucide-react';
 
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
@@ -23,9 +23,11 @@ export function LiveRunView({ progress, phase }: { progress: RunProgress | null;
     const script = progress?.live?.script ?? [];
     const scriptText = progress?.live?.scriptText ?? '';
     const images = progress?.live?.images ?? [];
+    const audio = progress?.live?.audio;
     const working = phase === 'creating' || phase === 'running';
     const scriptRunning = steps.some((entry) => entry.step === 'script' && entry.status === 'running');
     const imagesRunning = steps.some((entry) => entry.step === 'images' && entry.status === 'running');
+    const audioRunning = steps.some((entry) => entry.step === 'voiceover' && entry.status === 'running');
 
     return (
         <section className="space-y-4 rounded-xl border border-border/60 bg-card/50 p-4">
@@ -126,6 +128,34 @@ export function LiveRunView({ progress, phase }: { progress: RunProgress | null;
                         ) : (
                             <p className="text-xs text-muted-foreground">
                                 {imagesRunning ? t('live.imagesPicking') : t('live.imagesWaiting')}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="space-y-2">
+                        <h3 className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                            <Mic className="size-3.5" aria-hidden="true" />
+                            {t('live.audioTitle')}
+                        </h3>
+                        {audio && audio.ready > 0 ? (
+                            <div className="space-y-2">
+                                <p className="text-xs text-muted-foreground" aria-live="polite">
+                                    {audio.parts > 0
+                                        ? t('live.audioParts', { ready: audio.ready, parts: audio.parts })
+                                        : t('live.audioPartsUnknown', { ready: audio.ready })}
+                                </p>
+                                {audio.lastUrl ? (
+                                    <audio
+                                        controls
+                                        src={audio.lastUrl}
+                                        aria-label={t('live.audioTitle')}
+                                        className="w-full max-w-sm"
+                                    />
+                                ) : null}
+                            </div>
+                        ) : (
+                            <p className="text-xs text-muted-foreground">
+                                {audioRunning ? t('live.audioWorking') : t('live.audioWaiting')}
                             </p>
                         )}
                     </div>
