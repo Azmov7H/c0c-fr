@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 
 import { billingService } from '../services/billing.service';
@@ -44,6 +44,9 @@ export function useCreditHistory(page: number, limit: number) {
         queryKey: billingKeys.creditHistory(page),
         queryFn: () => billingService.getCreditHistory(page, limit),
         staleTime: 30_000,
+        // Paging keeps the page being replaced on screen while the next one
+        // loads, so the ledger does not blank out on every page turn.
+        placeholderData: keepPreviousData,
     });
 }
 

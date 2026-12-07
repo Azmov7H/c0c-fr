@@ -196,6 +196,9 @@ export function BillingSettings() {
     const { data, isLoading, error, refetch } = summaryQuery;
     const checkoutReturn = useCheckoutReturn({ summary: data, refetch });
     const [mutationError, setMutationError] = React.useState<string | null>(null);
+    // Which plan the user actually clicked. The mutation flag alone cannot say,
+    // and every card used to relabel itself as pending at once.
+    const [pendingPlan, setPendingPlan] = React.useState<PlanId | null>(null);
 
     const notice = deriveBillingNotice(data, locale, {
         t: billingT,
@@ -213,8 +216,10 @@ export function BillingSettings() {
 
     const onCheckout = (plan: PlanId) => {
         setMutationError(null);
+        setPendingPlan(plan);
         checkout.mutate(plan, {
             onError: (error) => setMutationError(actionError(error, billingT)),
+            onSettled: () => setPendingPlan(null),
         });
     };
 
@@ -266,6 +271,7 @@ export function BillingSettings() {
                             summary={data}
                             checkoutPending={checkout.isPending}
                             portalPending={portal.isPending}
+                            pendingPlan={pendingPlan}
                             onCheckout={onCheckout}
                             onPortal={onPortal}
                         />

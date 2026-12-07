@@ -69,6 +69,7 @@
     "title": "Usage this period",
     "description": "Counters reset automatically at the date shown. Existing work is never deleted when a quota runs out.",
     "noCap": "No cap on this resource.",
+    "notIncluded": "Not included in your current plan.",
     "used": "{percent}% used",
     "progressLabel": "{label}: {percent}% used",
     "resets": "Resets {date}",

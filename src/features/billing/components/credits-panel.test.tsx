@@ -144,6 +144,37 @@ describe('credits panel', () => {
         expect(await screen.findByText('Monthly credit grant', {}, { timeout: 5000 })).toBeTruthy();
     });
 
+    it('keeps the current rows on screen and blocks paging while the next page loads', async () => {
+        let resolveSecond: (value: CreditHistoryPage) => void = () => {};
+        mocks.getCreditHistory.mockImplementation((page: number) =>
+            page === 1
+                ? Promise.resolve(
+                      historyPage(page, {
+                          events: [event({ kind: 'grant', amount: 500 })],
+                          total: 25,
+                      })
+                  )
+                : new Promise<CreditHistoryPage>((resolve) => {
+                      resolveSecond = resolve;
+                  })
+        );
+
+        renderPanel();
+
+        expect(await screen.findByText('Monthly credit grant', {}, { timeout: 5000 })).toBeTruthy();
+        fireEvent.click(screen.getByRole('button', { name: /older/i }));
+
+        expect(await screen.findByRole('button', { name: /older/i })).toBeDisabled();
+        expect(screen.getByRole('button', { name: /newer/i })).toBeDisabled();
+        // The page being replaced is still readable while the next one arrives.
+        expect(screen.getByText('Monthly credit grant')).toBeTruthy();
+
+        resolveSecond(
+            historyPage(2, { events: [event({ kind: 'settle', amount: 2 })], total: 25 })
+        );
+        expect(await screen.findByText('Page 2 of 3', {}, { timeout: 5000 })).toBeTruthy();
+    });
+
     it('shows the held column as "None" when nothing is in flight', async () => {
         mocks.getCredits.mockResolvedValue(balance({ held: 0 }));
 
