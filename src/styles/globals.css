@@ -55,6 +55,22 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
 
+  /* The vendored sidebar speaks `bg-sidebar`, `text-sidebar-foreground`,
+     `bg-sidebar-accent`, `bg-sidebar-border` and `ring-sidebar-ring`. Those
+     tokens exist in :root/.dark, but they were never mapped to colour
+     utilities, so every one of those classes compiled to nothing: the sidebar
+     had no background. Beside the content on desktop that was invisible; on a
+     phone the drawer sits over the page and the page showed straight through
+     it, with its nav labels and logo landing on top of the dashboard headings. */
+  --color-sidebar: var(--sidebar-background);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
   /* Semantic state colours (T08) — DESIGN_SPEC §10 defines none, and Uxui.md §3.1
      requires them, which is why state UI had been writing raw palette classes
      (`text-emerald-500`). Hues match the classes they replace. */
@@ -282,7 +298,10 @@
   [data-mobile="true"] [class*="glass"] {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    background: hsl(var(--sidebar-background)) !important;
+    /* The token already holds a complete hsl() colour: wrapping it in another
+       hsl() made this declaration invalid, so the drawer fell back to a
+       transparent background and the page showed straight through it. */
+    background: var(--sidebar-background) !important;
   }
 }
 /* ─── Arabic metrics (AR-016, TYPOGRAPHY §4) ─────────────────────────────────
