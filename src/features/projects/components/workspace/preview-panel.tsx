@@ -15,8 +15,6 @@ import { useProjectAudio } from '@/features/audio/hooks/use-audio';
 import { audioLayerOf } from '@/features/audio/types';
 import { useProjectThumbnails } from '@/features/thumbnails/hooks/use-thumbnails';
 import { SCENE_TRANSITION_LABELS } from '@/features/scripts/lib/transition-labels';
-import { unsplashMetadataOf } from '@/features/images/types';
-import { UnsplashAttribution } from '@/features/images/components/unsplash-attribution';
 import { MediaAttribution } from '@/features/media/components/media-attribution';
 
 import { useProject } from '../../hooks/use-projects';
@@ -182,7 +180,6 @@ export function PreviewPanel({ projectId }: { projectId: string }) {
                     <CardContent>
                         <ul className="flex snap-x gap-3 overflow-x-auto pb-2">
                             {images.map((item, index) => {
-                                const unsplash = unsplashMetadataOf(item.metadata);
                                 return (
                                     <li
                                         key={item._id}

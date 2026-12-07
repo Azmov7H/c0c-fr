@@ -20,13 +20,15 @@ export function MediaAttribution({
     metadata: Record<string, unknown> | undefined;
     className?: string;
 }) {
+    // Every hook runs before the first return: the credit a photo owes changes with its provider,
+    // and a hook called after an early return changes the hook order between renders.
+    const t = useTranslations('media');
     const unsplash = unsplashMetadataOf(metadata);
     if (unsplash) return <UnsplashAttribution photo={unsplash} className={className} />;
 
     const commons = commonsMetadataOf(metadata);
     if (!commons) return null;
 
-    const t = useTranslations('media');
     const linkClass = 'underline underline-offset-2 hover:text-foreground';
     const license = commons.license || t('attribution.licenseUnknown');
 
