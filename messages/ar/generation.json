@@ -10,6 +10,8 @@
   "form": {
     "nameLabel": "اسم المشروع",
     "namePlaceholder": "إعلان الإطلاق الربيعي",
+    "ideaLabel": "عن مشروعك (اختياري)",
+    "ideaPlaceholder": "المواعيد أو العنوان أو الهاتف أو الأسعار التي تريدها في الفيديو.",
     "platformLabel": "المنصة",
     "durationLabel": "المدة",
     "languageLabel": "اللغة",

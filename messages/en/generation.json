@@ -10,6 +10,8 @@
   "form": {
     "nameLabel": "Project name",
     "namePlaceholder": "Spring launch teaser",
+    "ideaLabel": "About your project (optional)",
+    "ideaPlaceholder": "Hours, address, phone or prices you want in the video.",
     "platformLabel": "Platform",
     "durationLabel": "Duration",
     "languageLabel": "Language",

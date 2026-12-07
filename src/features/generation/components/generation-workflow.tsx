@@ -8,6 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { PageHeader } from '@/components/shared/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 
 import { useGenerationRun } from '../hooks/use-generation-run';
@@ -49,6 +50,7 @@ export function GenerationWorkflow() {
     const capability = useVoiceoverCapability();
 
     const [projectName, setProjectName] = useState('');
+    const [idea, setIdea] = useState('');
     const [platform, setPlatform] = useState<GenerationPlatform>('youtube');
     const [durationSec, setDurationSec] = useState<number | null>(DEFAULT_DURATION);
     const [language, setLanguage] = useState<string>('ar-EG');
@@ -107,6 +109,7 @@ export function GenerationWorkflow() {
             language,
             style,
             videoStyle,
+            ...(idea.trim() ? { idea: idea.trim() } : {}),
             ...(aiVoice ? {} : { voiceover: 'none' as const }),
         });
     };
@@ -124,6 +127,19 @@ export function GenerationWorkflow() {
                         placeholder={t('form.namePlaceholder')}
                         aria-label={t('form.nameLabel')}
                         maxLength={120}
+                        disabled={busy}
+                    />
+                </label>
+
+                <label className="block space-y-1.5">
+                    <span className="text-xs font-medium text-muted-foreground">{t('form.ideaLabel')}</span>
+                    <Textarea
+                        value={idea}
+                        onChange={(event) => setIdea(event.target.value)}
+                        placeholder={t('form.ideaPlaceholder')}
+                        aria-label={t('form.ideaLabel')}
+                        maxLength={2000}
+                        rows={3}
                         disabled={busy}
                     />
                 </label>

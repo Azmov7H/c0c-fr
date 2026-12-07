@@ -52,6 +52,8 @@ export const DEFAULT_AD_VIDEO_STYLE: AdVideoStyle = 'images';
 
 export interface GenerationInput {
     projectName: string;
+    /** Optional: the user's own words about the project, so hours, phone and prices they state are kept. */
+    idea?: string;
     platform: GenerationPlatform;
     durationSec: number | null;
     language: string;
