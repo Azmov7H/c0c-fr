@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { clampSpans, detectSpeechSpans, frameRms, mergeAdjacent, splitSpanAt } from './narration-spans';
+import { clampSpans, detectSpeechSpans, frameRms, mergeAdjacent, splitSpanAt, toPeaks } from './narration-spans';
 
 const RATE = 1000;
 
@@ -49,6 +49,13 @@ describe('narration speech spans', () => {
         const frames = frameRms(build([[1, 0.5]]), RATE, 100);
         expect(frames).toHaveLength(10);
         expect(frames.every((value) => value > 0.2 && value < 0.5)).toBe(true);
+    });
+
+    it('draws a normalised bar per slice', () => {
+        const peaks = toPeaks(build([[1, 0.2], [1, 0.5]]), 4);
+        expect(peaks).toHaveLength(4);
+        expect(Math.max(...peaks)).toBe(1);
+        expect(peaks[0]).toBeCloseTo(0.4, 1);
     });
 
     it('clamps spans inside the file and keeps them ordered', () => {

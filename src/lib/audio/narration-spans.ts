@@ -125,3 +125,25 @@ export const splitSpanAt = (spans: SpeechSpan[], atSec: number): SpeechSpan[] =>
     }
     return out;
 };
+
+/**
+ * A fixed number of bars for drawing, each the loudest sample in its slice. The waveform is drawn
+ * at whatever width the panel has, so the bar count is a drawing decision, not an audio one.
+ */
+export const toPeaks = (samples: Float32Array, bars: number): number[] => {
+    if (bars <= 0 || samples.length === 0) return [];
+    const size = samples.length / bars;
+    const peaks: number[] = [];
+    for (let bar = 0; bar < bars; bar += 1) {
+        const start = Math.floor(bar * size);
+        const end = Math.min(samples.length, Math.max(start + 1, Math.floor((bar + 1) * size)));
+        let peak = 0;
+        for (let i = start; i < end; i += 1) {
+            const value = Math.abs(samples[i]!);
+            if (value > peak) peak = value;
+        }
+        peaks.push(peak);
+    }
+    const loudest = Math.max(...peaks, 0);
+    return loudest > 0 ? peaks.map((peak) => Number((peak / loudest).toFixed(3))) : peaks;
+};
