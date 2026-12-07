@@ -30,7 +30,7 @@ const SURFACE = [
 ];
 
 /** The brand is a proper noun; it is not translated. */
-const ALLOWED = ['AI Content Engine'];
+const ALLOWED = ['Avyra'];
 
 /**
  * The English the pages rendered BEFORE the extraction (AR-024), verbatim.
@@ -42,7 +42,7 @@ const ENGLISH_FLOOR = {
     privacy: {
         meta: {
             title: 'Privacy Policy',
-            description: 'How AI Content Engine handles account and usage data.',
+            description: 'How Avyra handles account and usage data.',
         },
         title: 'Privacy Policy',
         notice: {
@@ -72,7 +72,7 @@ const ENGLISH_FLOOR = {
     terms: {
         meta: {
             title: 'Terms of Service',
-            description: 'The terms for using AI Content Engine.',
+            description: 'The terms for using Avyra.',
         },
         title: 'Terms of Service',
         notice: {
@@ -83,7 +83,7 @@ const ENGLISH_FLOOR = {
             {
                 id: 'service',
                 heading: 'The service',
-                body: 'AI Content Engine generates creative assets (thumbnails, scripts, sound effects, images) for your video projects. You keep the rights to the content you create, subject to the provider terms that govern the generation models.',
+                body: 'Avyra generates creative assets (thumbnails, scripts, sound effects, images) for your video projects. You keep the rights to the content you create, subject to the provider terms that govern the generation models.',
             },
             {
                 id: 'fairUse',

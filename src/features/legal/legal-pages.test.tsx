@@ -84,7 +84,7 @@ describe('the privacy page', () => {
         const metadata = await privacyMetadata();
         expect(metadata.title).toBe('Privacy Policy');
         expect(metadata.description).toBe(
-            'How AI Content Engine handles account and usage data.'
+            'How Avyra handles account and usage data.'
         );
     });
 });
@@ -102,7 +102,7 @@ describe('the terms page', () => {
         );
         expect(container.textContent).toContain('The service');
         expect(container.textContent).toContain(
-            'AI Content Engine generates creative assets (thumbnails, scripts, sound effects, images) for your video projects. You keep the rights to the content you create, subject to the provider terms that govern the generation models.'
+            'Avyra generates creative assets (thumbnails, scripts, sound effects, images) for your video projects. You keep the rights to the content you create, subject to the provider terms that govern the generation models.'
         );
         expect(container.textContent).toContain('Fair use');
         expect(container.textContent).toContain(
@@ -128,6 +128,6 @@ describe('the terms page', () => {
     it('describes itself in the search result', async () => {
         const metadata = await termsMetadata();
         expect(metadata.title).toBe('Terms of Service');
-        expect(metadata.description).toBe('The terms for using AI Content Engine.');
+        expect(metadata.description).toBe('The terms for using Avyra.');
     });
 });
