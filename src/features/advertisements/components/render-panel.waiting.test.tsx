@@ -10,7 +10,7 @@ import enAdvertisements from '../../../../messages/en/advertisements.json';
 import { detailFixture, renderJobFixture } from '../../../../tests/helpers/advertisements';
 import { RenderPanel } from './render-panel';
 
-const state = vi.hoisted(() => ({ job: null as unknown as Record<string, unknown> }));
+const state = vi.hoisted(() => ({ job: null as unknown }));
 
 vi.mock('../services/advertisements.service', () => ({
     advertisementsService: {
