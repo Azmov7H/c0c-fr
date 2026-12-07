@@ -14,10 +14,11 @@ import { ThumbnailGenerator } from './thumbnail-generator';
 const mocks = vi.hoisted(() => ({
     generate: vi.fn(),
     create: vi.fn(),
+    thumbnails: [] as { _id: string; imageUrl: string; status: string; isDeleted: boolean; createdAt: string }[],
 }));
 
 vi.mock('../hooks/use-thumbnails', () => ({
-    useProjectThumbnails: () => ({ data: [], isLoading: false }),
+    useProjectThumbnails: () => ({ data: mocks.thumbnails, isLoading: false }),
     useGenerateThumbnail: () => ({ mutate: mocks.generate, isPending: false }),
     useCreateThumbnail: () => ({ mutate: mocks.create, isPending: false }),
 }));
@@ -47,5 +48,23 @@ describe('ThumbnailGenerator', () => {
             stylePreset: '3d-render',
         });
         expect(mocks.create).not.toHaveBeenCalled();
+    });
+
+    it('offers no raw download of the stored thumbnail', () => {
+        mocks.thumbnails = [
+            {
+                _id: 't1',
+                imageUrl: 'https://cdn.example.com/thumb.jpg',
+                status: 'completed',
+                isDeleted: false,
+                createdAt: '2026-12-07T00:00:00.000Z',
+            },
+        ];
+        const { container } = renderGenerator();
+        // A raw file download hands over a project asset without touching the
+        // export count, which is the leak the owner complained about.
+        expect(container.querySelector('a[download]')).toBeNull();
+        expect(container.querySelector('a[href="https://cdn.example.com/thumb.jpg"]')).toBeNull();
+        mocks.thumbnails = [];
     });
 });
