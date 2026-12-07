@@ -36,6 +36,10 @@ vi.mock('@/store/auth-store', () => ({
         selector({ user: { id: 'u1' } }),
 }));
 
+vi.mock('@/features/teams/hooks/use-teams', () => ({
+    useTeams: () => ({ data: [], isLoading: false, error: null }),
+}));
+
 vi.mock('../../hooks/use-collaboration', () => {
     const mutation = () => ({ mutate: vi.fn(), isPending: false });
     return {

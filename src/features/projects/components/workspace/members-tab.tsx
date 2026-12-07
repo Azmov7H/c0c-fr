@@ -65,6 +65,7 @@ import {
     useUpdateMemberRole,
 } from '../../hooks/use-collaboration';
 import { can, grantableRoles } from '../../lib/permissions';
+import { ProjectTeamNote } from '@/features/teams/components/project-team-note';
 import { inviteErrorKey } from '../../lib/invite-errors';
 import { roleDescription, roleLabel } from '../../lib/projects-labels';
 import {
@@ -223,6 +224,7 @@ export function MembersTab({ projectId, role }: { projectId: string; role: Proje
          */
         <TooltipProvider>
         <div className="space-y-6">
+            <ProjectTeamNote projectId={projectId} />
             <Card>
                 <CardHeader className="flex-row items-center justify-between gap-3">
                     <div>

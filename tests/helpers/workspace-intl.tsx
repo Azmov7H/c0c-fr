@@ -33,6 +33,8 @@ import enMedia from '../../messages/en/media.json';
 import arMedia from '../../messages/ar/media.json';
 import enScripts from '../../messages/en/scripts.json';
 import arScripts from '../../messages/ar/scripts.json';
+import enTeam from '../../messages/en/team.json';
+import arTeam from '../../messages/ar/team.json';
 
 const EN = {
     advertisements: enAdvertisements,
@@ -42,6 +44,7 @@ const EN = {
     dataState: enDataState,
     media: enMedia,
     scripts: enScripts,
+    team: enTeam,
 };
 const AR = {
     advertisements: arAdvertisements,
@@ -51,6 +54,7 @@ const AR = {
     dataState: arDataState,
     media: arMedia,
     scripts: arScripts,
+    team: arTeam,
 };
 
 export function WorkspaceIntlProvider({

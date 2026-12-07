@@ -19,6 +19,8 @@ export interface TeamMember {
 export interface Team {
     id: string;
     name: string;
+    /** The project this team works on; absent for a workspace-wide team. */
+    projectId?: string;
     owner: {
         id: string;
         email: string;
@@ -30,6 +32,8 @@ export interface Team {
 
 export interface CreateTeamDTO {
     name: string;
+    /** The project this team works on; absent for a workspace-wide team. */
+    projectId?: string;
 }
 
 export interface InviteMemberDTO {

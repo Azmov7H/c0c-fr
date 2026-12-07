@@ -56,5 +56,15 @@
     "columnRole": "Role",
     "removeAria": "Remove member from team",
     "empty": "No members yet."
+  },
+  "projectTeams": {
+    "title": "Project teams",
+    "description": "Each project with the team that works on it. A project team grants access to that project only.",
+    "members": "{count, plural, one {# member} other {# members}}",
+    "open": "Members",
+    "noTeam": "No team yet",
+    "note": "Project team",
+    "scope": "Access limited to this project",
+    "noteDescription": "Everyone on this team is a member of this project and nothing else."
   }
 }

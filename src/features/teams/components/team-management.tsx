@@ -38,6 +38,7 @@ const DataTable = dynamic(() => import('@/components/ui/data-table').then((mod) 
     loading: () => <Skeleton className="h-40 w-full rounded-xl" />,
 }) as typeof import('@/components/ui/data-table').DataTable;
 import { TeamRole, type TeamMember } from '../types';
+import { ProjectTeamsCard } from './project-teams-card';
 import {
     Dialog,
     DialogContent,
@@ -183,6 +184,8 @@ export const TeamManagement = () => {
                     </Dialog>
                 }
             />
+
+            <ProjectTeamsCard />
 
             {!activeTeam ? (
                 <DataState
