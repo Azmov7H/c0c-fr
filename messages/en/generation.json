@@ -128,7 +128,12 @@
     "writing": "Writing the script…",
     "imagesWaiting": "No images picked yet",
     "imagesPicking": "Picking a photo for each scene…",
-    "sceneAlt": "Scene {index}"
+    "sceneAlt": "Scene {index}",
+    "audioTitle": "The narration as it is recorded",
+    "audioWaiting": "No narration yet",
+    "audioWorking": "Recording the narration…",
+    "audioParts": "{ready} of {parts} narration parts ready",
+    "audioPartsUnknown": "{ready} narration parts ready"
   },
   "videoStyle": {
     "legend": "Video style",

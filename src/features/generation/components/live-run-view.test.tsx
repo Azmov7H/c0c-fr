@@ -95,4 +95,27 @@ describe('LiveRunView', () => {
         expect(screen.getAllByText(arGeneration.stepStatus.pending).length).toBeGreaterThan(0);
         expect(screen.getByText(arGeneration.steps.script)).toBeInTheDocument();
     });
+    it('shows the narration parts as they are recorded, with the newest one to play', () => {
+        renderView(base({ live: { audio: { parts: 3, ready: 2, lastUrl: 'https://x/1.mp3', lastSeconds: 3 } } }));
+
+        expect(screen.getByText(/أجزاء جاهزة/)).toBeInTheDocument();
+        expect(screen.getByLabelText('التعليق الصوتي كما يُسجَّل')).toHaveAttribute('src', 'https://x/1.mp3');
+    });
+
+    it('says the narration is being recorded before the first part lands', () => {
+        renderView(
+            base({
+                steps: [
+                    { step: 'context', status: 'done' },
+                    { step: 'script', status: 'done' },
+                    { step: 'images', status: 'done' },
+                    { step: 'voiceover', status: 'running' },
+                    { step: 'sfx', status: 'pending' },
+                    { step: 'storyboard', status: 'pending' },
+                ],
+            })
+        );
+
+        expect(screen.getByText('جارٍ تسجيل التعليق الصوتي…')).toBeInTheDocument();
+    });
 });
