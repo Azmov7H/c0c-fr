@@ -60,7 +60,11 @@ export function UsageSummary({ summary }: UsageSummaryProps) {
                     const label = copy.quotaLabel(row.feature);
                     const limit = row.limit;
                     const percent = usagePercent(row.used, limit);
-                    const exhausted = limit !== null && row.used >= limit;
+                    // Zero is not "exhausted": a feature the plan does not include
+                    // has not been used up, and telling him it has is the wrong
+                    // answer to "what can I do".
+                    const notIncluded = limit === 0;
+                    const exhausted = limit !== null && limit > 0 && row.used >= limit;
 
                     return (
                         <div key={row.feature} className="rounded-xl border border-border/60 p-4">
@@ -69,10 +73,16 @@ export function UsageSummary({ summary }: UsageSummaryProps) {
                                 <p className="text-sm tabular-nums text-muted-foreground">
                                     {limit === null
                                         ? copy.limit(null, locale)
-                                        : `${formatCount(row.used, locale)} / ${formatCount(limit, locale)}`}
+                                        : notIncluded
+                                          ? copy.limit(0, locale)
+                                          : `${formatCount(row.used, locale)} / ${formatCount(limit, locale)}`}
                                 </p>
                             </div>
-                            {limit === null ? (
+                            {notIncluded ? (
+                                <p className="mt-2 text-xs text-muted-foreground">
+                                    {billingT('usage.notIncluded')}
+                                </p>
+                            ) : limit === null ? (
                                 <p className="mt-2 text-xs text-muted-foreground">
                                     {billingT('usage.noCap')}
                                 </p>
