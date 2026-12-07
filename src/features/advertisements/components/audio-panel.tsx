@@ -13,6 +13,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { NarrationWaveform } from '@/features/audio/components/narration-waveform';
 import { useUrlLocale } from '@/i18n/locale';
 import { getFormatters } from '@/lib/format';
 
@@ -65,6 +66,22 @@ export function AudioPanel({
                 ) : null}
 
                 <GateError error={analyze.error} feature="ads.audio.analyze" />
+
+                {/* The recording itself, with the stretches that carry speech marked. Read-only
+                    until the markers can be saved, so a drag never looks like it survived. */}
+                {detail.audio?.fileUrl ? (
+                    <NarrationWaveform
+                        src={detail.audio.fileUrl}
+                        editable={false}
+                        labels={{
+                            region: t('audio.waveformRegion'),
+                            reading: t('audio.waveformReading'),
+                            unreadable: t('audio.waveformUnreadable'),
+                            hint: t('audio.waveformHint'),
+                            marker: t('audio.waveformMarker'),
+                        }}
+                    />
+                ) : null}
 
                 {analysis ? (
                     <>

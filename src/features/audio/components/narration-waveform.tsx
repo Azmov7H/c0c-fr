@@ -27,6 +27,11 @@ export interface NarrationWaveformProps {
     onSpansChange?: (spans: SpeechSpan[]) => void;
     /** Bars drawn across the panel. */
     bars?: number;
+    /**
+     * Whether the user can move the markers. Off until the markers can be saved, so a drag never
+     * looks like an edit that survived.
+     */
+    editable?: boolean;
 }
 
 const DEFAULT_LABELS: NarrationWaveformLabels = {
@@ -82,7 +87,13 @@ function SpanHandle({ span, edge, index, durationSec, height, label, onBeginDrag
     );
 }
 
-export function NarrationWaveform({ src, labels = DEFAULT_LABELS, onSpansChange, bars = 480 }: NarrationWaveformProps) {
+export function NarrationWaveform({
+    src,
+    labels = DEFAULT_LABELS,
+    onSpansChange,
+    bars = 480,
+    editable = true,
+}: NarrationWaveformProps) {
     const [peaks, setPeaks] = useState<number[]>([]);
     const [durationSec, setDurationSec] = useState(0);
     const [spans, setSpans] = useState<SpeechSpan[]>([]);
@@ -214,7 +225,7 @@ export function NarrationWaveform({ src, labels = DEFAULT_LABELS, onSpansChange,
                         width={((span.end - span.start) / durationSec) * 100}
                         height={height}
                         className="fill-primary/10"
-                        onClick={(event) => publish(splitSpanAt(spans, timeAt(event.clientX)))}
+                        onClick={editable ? (event) => publish(splitSpanAt(spans, timeAt(event.clientX))) : undefined}
                     />
                 ))}
                 {peaks.map((peak, index) => (
@@ -227,7 +238,8 @@ export function NarrationWaveform({ src, labels = DEFAULT_LABELS, onSpansChange,
                         className="fill-foreground/40"
                     />
                 ))}
-                {spans.map((span, index) =>
+                {editable &&
+                    spans.map((span, index) =>
                     (['start', 'end'] as const).map((edge) => (
                         <SpanHandle
                             key={`handle-${index}-${edge}`}
@@ -243,7 +255,7 @@ export function NarrationWaveform({ src, labels = DEFAULT_LABELS, onSpansChange,
                     ))
                 )}
             </svg>
-            <p className="text-xs text-muted-foreground">{labels.hint}</p>
+            {editable ? <p className="text-xs text-muted-foreground">{labels.hint}</p> : null}
         </div>
     );
 }
