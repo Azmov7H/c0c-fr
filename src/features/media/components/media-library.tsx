@@ -47,7 +47,7 @@ const TAB_CATEGORY: Record<string, string> = {
 export function MediaLibrary() {
     const t = useTranslations('media');
     const locale = useLocale();
-    const projects = useProjects();
+    const projects = useProjects({ limit: 100 });
     const [selected, setSelected] = useState(ALL_PROJECTS);
     const projectId = selected === ALL_PROJECTS ? '' : selected;
     const [search, setSearch] = useState('');

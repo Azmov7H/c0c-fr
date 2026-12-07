@@ -1,11 +1,13 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { mediaService, type MediaItem, type MediaReplacement } from '../services/media.service';
+import { mergeMediaItems } from '../lib/merge-media';
 
 export const mediaKeys = {
     all: ['media'] as const,
     lists: () => [...mediaKeys.all, 'list'] as const,
     list: (projectId: string) => [...mediaKeys.lists(), projectId] as const,
+    unfiled: () => [...mediaKeys.lists(), 'unfiled'] as const,
     allowance: (projectId: string) => [...mediaKeys.list(projectId), 'allowance'] as const,
 };
 
@@ -17,18 +19,30 @@ export function useProjectMedia(projectId: string) {
     });
 }
 
-/** Media of several projects at once (the library's default "all projects" view); newest first. */
+/**
+ * Media of several projects at once (the library's default "all projects"
+ * view), plus the account's media that belongs to no project, newest first.
+ *
+ * The unfiled query is what makes the library show media the account owns but
+ * no project query can reach (uploads and generated assets created outside a
+ * project). Without it the view rendered "no media" over real rows.
+ */
 export function useAllProjectsMedia(projectIds: string[], enabled: boolean) {
     const results = useQueries({
-        queries: projectIds.map((projectId) => ({
-            queryKey: mediaKeys.list(projectId),
-            queryFn: () => mediaService.getMedia({ projectId, limit: 50 }),
-            enabled,
-        })),
+        queries: [
+            ...projectIds.map((projectId) => ({
+                queryKey: mediaKeys.list(projectId),
+                queryFn: () => mediaService.getMedia({ projectId, limit: 50 }),
+                enabled,
+            })),
+            {
+                queryKey: mediaKeys.unfiled(),
+                queryFn: () => mediaService.getMedia({ limit: 50 }),
+                enabled,
+            },
+        ],
     });
-    const items = results
-        .flatMap((result) => result.data?.data ?? [])
-        .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    const items = mergeMediaItems(...results.map((result) => result.data?.data));
     const isLoading = enabled && results.some((result) => result.isLoading);
     // A failed project fetch must surface as an error, never as an empty
     // library: silently dropping it renders "no media" for media that exists.
@@ -67,6 +81,7 @@ export function useCreateMedia(projectId: string) {
         mutationFn: (dto: Partial<MediaItem>) => mediaService.create(dto),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: mediaKeys.list(projectId) });
+            queryClient.invalidateQueries({ queryKey: mediaKeys.unfiled() });
             queryClient.invalidateQueries({ queryKey: mediaKeys.allowance(projectId) });
         },
     });
@@ -80,6 +95,7 @@ export function useDeleteMedia(projectId: string) {
         mutationFn: (id: string) => mediaService.delete(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: mediaKeys.list(projectId) });
+            queryClient.invalidateQueries({ queryKey: mediaKeys.unfiled() });
             queryClient.invalidateQueries({ queryKey: mediaKeys.allowance(projectId) });
         },
     });
@@ -101,6 +117,7 @@ export function useUploadMedia(projectId: string) {
         mutationFn: (file: File) => mediaService.upload(file, projectId || undefined),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: mediaKeys.list(projectId) });
+            queryClient.invalidateQueries({ queryKey: mediaKeys.unfiled() });
             queryClient.invalidateQueries({ queryKey: mediaKeys.allowance(projectId) });
         },
     });
