@@ -44,6 +44,19 @@ describe('captions toggle', () => {
         expect(mocks.start).toHaveBeenCalledWith({ resolution: expect.any(String), captions: true });
     });
 
+    it('starts from the captions value saved with the run', () => {
+        const detail = detailFixture({ renderJobs: [] });
+        detail.advertisement.captions = false;
+        render(
+            <NextIntlClientProvider locale="en" messages={{ advertisements: enAdvertisements }}>
+                <RenderPanel detail={detail} canEdit />
+            </NextIntlClientProvider>
+        );
+        expect((screen.getByRole('checkbox', { name: /captions/i }) as HTMLInputElement).checked).toBe(false);
+        fireEvent.click(screen.getByRole('button', { name: /start render/i }));
+        expect(mocks.start).toHaveBeenCalledWith({ resolution: expect.any(String), captions: false });
+    });
+
     it('starts the render with captions off when the box is unchecked', () => {
         renderPanel();
         fireEvent.click(screen.getByRole('checkbox', { name: /captions/i }));

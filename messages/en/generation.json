@@ -149,5 +149,9 @@
       "label": "Hybrid",
       "hint": "Animated scenes with photos behind them."
     }
+  },
+  "captions": {
+    "label": "Captions on the video",
+    "hint": "The spoken line is written along the bottom. Turn it off for a video with no caption band."
   }
 }

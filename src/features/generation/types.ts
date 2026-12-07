@@ -62,6 +62,8 @@ export interface GenerationInput {
     voiceover?: 'ai' | 'none';
     /** Omitted means `images`, which is what every project rendered before the choice existed. */
     videoStyle?: AdVideoStyle;
+    /** Burn captions into the video. Omitted means on, which is what every project rendered before. */
+    captions?: boolean;
 }
 
 /** What the user chose for the voiceover. */

@@ -213,6 +213,7 @@ describe('GenerationWorkflow', () => {
             language: 'en',
             style: 'story',
             videoStyle: 'images',
+            captions: true,
         });
     });
 
@@ -248,6 +249,20 @@ describe('GenerationWorkflow', () => {
         expect(mock.state.start).toHaveBeenCalledWith(
             expect.objectContaining({ videoStyle: 'animation' })
         );
+    });
+
+    it('sends captions off when the user turns the band off', () => {
+        narrationReady();
+        renderWorkflow();
+        nameTheProject();
+        fireEvent.change(screen.getByLabelText(arGeneration.form.languageLabel), { target: { value: 'en' } });
+
+        const toggle = screen.getByLabelText(new RegExp(arGeneration.captions.label));
+        expect(toggle).toBeChecked();
+        fireEvent.click(toggle);
+        fireEvent.click(screen.getByRole('button', { name: arGeneration.form.submit }));
+
+        expect(mock.state.start).toHaveBeenCalledWith(expect.objectContaining({ captions: false }));
     });
 
     it('offers all three styles with a hint each', () => {

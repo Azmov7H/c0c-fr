@@ -56,6 +56,7 @@ export function GenerationWorkflow() {
     const [language, setLanguage] = useState<string>('ar-EG');
     const [style, setStyle] = useState<GenerationStyle>('explainer');
     const [videoStyle, setVideoStyle] = useState<AdVideoStyle>(DEFAULT_AD_VIDEO_STYLE);
+    const [captions, setCaptions] = useState(true);
     const [voiceMode, setVoiceMode] = useState<VoiceMode>('ai');
     const [voiceFile, setVoiceFile] = useState<File | null>(null);
     const [voiceProblem, setVoiceProblem] = useState<VoiceFileProblem | null>(null);
@@ -109,6 +110,7 @@ export function GenerationWorkflow() {
             language,
             style,
             videoStyle,
+            captions,
             ...(idea.trim() ? { idea: idea.trim() } : {}),
             ...(aiVoice ? {} : { voiceover: 'none' as const }),
         });
@@ -246,6 +248,26 @@ export function GenerationWorkflow() {
                         ))}
                     </div>
                 </fieldset>
+
+                <label
+                    className={cn(
+                        'flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm',
+                        captions ? 'border-primary bg-primary/10' : 'border-input',
+                        busy && 'opacity-60'
+                    )}
+                >
+                    <input
+                        type="checkbox"
+                        className="mt-0.5"
+                        checked={captions}
+                        disabled={busy}
+                        onChange={(event) => setCaptions(event.target.checked)}
+                    />
+                    <span className="flex flex-col gap-1">
+                        <span className="font-medium">{t('captions.label')}</span>
+                        <span className="text-xs text-muted-foreground">{t('captions.hint')}</span>
+                    </span>
+                </label>
 
                 <fieldset className="space-y-2" disabled={busy}>
                     <legend className="text-xs font-medium text-muted-foreground">{t('voiceMode.legend')}</legend>
