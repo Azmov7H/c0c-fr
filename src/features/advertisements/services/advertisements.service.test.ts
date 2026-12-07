@@ -33,6 +33,23 @@ beforeEach(() => {
 });
 
 describe('advertisementsService', () => {
+    it('saves the narration markers on the audio asset', async () => {
+        mocks.patch.mockResolvedValue(apiResponse(undefined));
+
+        await advertisementsService.saveNarrationSpans('audio-1', [
+            { start: 0, end: 1.2 },
+            { start: 1.4, end: 3 },
+        ]);
+
+        expect(mocks.patch).toHaveBeenCalledWith('/audio/audio-1', {
+            speechSpans: [
+                { start: 0, end: 1.2 },
+                { start: 1.4, end: 3 },
+            ],
+        });
+    });
+
+
     it('lists advertisements through the rewritten API path and unwraps the envelope', async () => {
         const list = { items: [], total: 0 };
         mocks.get.mockResolvedValue(apiResponse(list));

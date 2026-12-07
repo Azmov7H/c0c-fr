@@ -1,5 +1,6 @@
 'use client';
 
+import { useCallback, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { AudioLines, Loader2 } from 'lucide-react';
 
@@ -13,10 +14,11 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { NarrationWaveform } from '@/features/audio/components/narration-waveform';
 import { useUrlLocale } from '@/i18n/locale';
 import { getFormatters } from '@/lib/format';
 
-import { useAnalyzeAudio } from '../hooks/use-advertisements';
+import { useAnalyzeAudio, useSaveNarrationSpans } from '../hooks/use-advertisements';
 import type { AdvertisementDetail } from '../types';
 import { GateError } from './gate-error';
 
@@ -33,6 +35,18 @@ export function AudioPanel({
     const locale = useUrlLocale();
     const formatters = getFormatters(locale);
     const analyze = useAnalyzeAudio(detail.advertisement.id);
+    const saveSpans = useSaveNarrationSpans(detail.advertisement.id);
+    const pendingSave = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const audioId = detail.audio?.id;
+    // A drag reports every pointer move, so the save waits until the user lets go of the marker.
+    const onSpansChange = useCallback(
+        (spans: { start: number; end: number }[]) => {
+            if (!audioId) return;
+            if (pendingSave.current) clearTimeout(pendingSave.current);
+            pendingSave.current = setTimeout(() => saveSpans.mutate({ audioId, spans }), 600);
+        },
+        [audioId, saveSpans]
+    );
     const analysis = detail.advertisement.audioAnalysis;
 
     return (
@@ -65,6 +79,30 @@ export function AudioPanel({
                 ) : null}
 
                 <GateError error={analyze.error} feature="ads.audio.analyze" />
+
+                {/* The recording itself, with the stretches that carry speech marked. The markers
+                    save to the audio asset as the user moves them. */}
+                {detail.audio?.fileUrl ? (
+                    <NarrationWaveform
+                        src={detail.audio.fileUrl}
+                        savedSpans={detail.audio.speechSpans ?? null}
+                        editable={canEdit}
+                        onSpansChange={canEdit ? onSpansChange : undefined}
+                        labels={{
+                            region: t('audio.waveformRegion'),
+                            reading: t('audio.waveformReading'),
+                            unreadable: t('audio.waveformUnreadable'),
+                            hint: t('audio.waveformHint'),
+                            marker: t('audio.waveformMarker'),
+                        }}
+                    />
+                ) : null}
+
+                {saveSpans.isPending ? (
+                    <p className="text-xs text-muted-foreground" data-testid="narration-spans-saving">
+                        {t('audio.spansSaving')}
+                    </p>
+                ) : null}
 
                 {analysis ? (
                     <>

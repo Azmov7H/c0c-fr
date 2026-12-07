@@ -120,7 +120,7 @@ export function RenderPanel({
     const polled = useRenderJob(id, active?.id);
     const job = polled.data ?? active ?? latest;
 
-    const [captions, setCaptions] = useState(true);
+    const [captions, setCaptions] = useState(detail.advertisement.captions ?? true);
     const start = useStartRender(id);
     const cancel = useCancelRender(id);
     const retry = useRetryRender(id);

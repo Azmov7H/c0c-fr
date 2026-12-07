@@ -17,6 +17,7 @@ export function detailFixture(overrides: Partial<AdvertisementDetail> = {}): Adv
             contentLanguage: 'ar',
             direction: 'rtl',
             typographyProfile: 'modern',
+            captions: true,
             languageSource: 'content-detected',
             languageConfidence: 0.92,
             languageConfirmed: true,
