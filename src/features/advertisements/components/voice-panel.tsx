@@ -98,9 +98,11 @@ export function VoicePanel({
     const selectedVoice =
         voices.find((voice) => voice.id === voiceId) ??
         voices.find((voice) => voice.id === storedVoiceover?.voiceId) ??
-        // No pick and no stored narration: a dialect's male voice is the product
-        // default (the backend's defaultVoiceFor), so an Egyptian script never
-        // lands on a female reader the user did not choose.
+        // No pick and no stored narration: the payload names the voice its
+        // provider will actually speak with, so the preselected name is not a
+        // promise the provider can break. The male-first rule is only the
+        // fallback for a payload that predates that field.
+        voices.find((voice) => voice.id === selectedLocale?.defaultVoiceId) ??
         voices.find((voice) => voice.gender === 'male') ??
         voices[0];
 

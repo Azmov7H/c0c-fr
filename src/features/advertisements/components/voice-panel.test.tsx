@@ -172,6 +172,24 @@ afterEach(() => {
 });
 
 describe('capability-driven voice panel', () => {
+    it('preselects the default voice the payload names, even when it is not the male one', async () => {
+        const options = edgeOptions();
+        mocks.options.mockImplementation(() => ({
+            ...options,
+            speech: {
+                ...options.speech,
+                locales: options.speech.locales.map((locale) =>
+                    locale.code === 'ar-EG'
+                        ? { ...locale, defaultVoiceId: 'ar-EG-SalmaNeural' }
+                        : locale
+                ),
+            },
+        }));
+        renderPanel();
+        const voice = (await screen.findByLabelText('Verified voice')) as HTMLSelectElement;
+        expect(voice.value).toBe('ar-EG-SalmaNeural');
+    });
+
     it('keeps locale and voice pickers visible but disabled, with Egyptian Arabic labelled unavailable, while D8 is blocked', async () => {
         renderPanel();
         expect(await screen.findByText('D8 blocked')).toBeTruthy();

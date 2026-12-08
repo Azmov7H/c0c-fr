@@ -28,6 +28,8 @@ export interface SpeechOptionSnapshot {
         code: string;
         language: string;
         dialectId?: string;
+        /** The voice the backend resolves as this locale's default. */
+        defaultVoiceId?: string;
         dialectLabel?: string;
     }>;
     voices: ReadonlyArray<{
