@@ -95,4 +95,10 @@ describe('the public metadata', () => {
         expect(ogLocale('en')).toBe('en_US');
         expect(ogLocale('ar')).toBe('ar_AR');
     });
+
+    it('falls back to the default OG locale for a locale the map does not know', () => {
+        // The map is keyed by AppLocale, but the tag can arrive from a URL
+        // segment; an unknown one must not put "undefined" into og:locale.
+        expect(ogLocale('fr' as Parameters<typeof ogLocale>[0])).toBe('en_US');
+    });
 });
