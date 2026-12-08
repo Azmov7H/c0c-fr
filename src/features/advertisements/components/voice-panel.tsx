@@ -31,9 +31,18 @@ const SOURCES: readonly VoiceSource[] = ['none', 'existing', 'generated'];
 /** Shown, labelled unavailable, while no provider-verified locale exists. Never mapped to another dialect. */
 const UNAVAILABLE_DIALECTS = ['ar-EG', 'ar-XA', 'en-US'] as const;
 
-/** A voice as a person reads it: the provider's short name, without locale or engine suffix. */
+/**
+ * A voice as a person reads it: the provider's short name, without its locale,
+ * engine prefix or style suffix. Edge sends `ar-EG-ShakirNeural`, NVIDIA sends
+ * `Magpie-Multilingual.AR-XA.Sofia`, and both have to read as a name in the same
+ * dropdown.
+ */
 const voiceLabel = (id: string): string =>
-    id.replace(/^[a-z]{2}-[A-Z]{2}-/u, '').replace(/Neural$/u, '');
+    id
+        .replace(/^Magpie-Multilingual\.[A-Za-z-]+\./u, '')
+        .replace(/^[a-z]{2}-[A-Z]{2}-/u, '')
+        .replace(/Neural$/u, '')
+        .replace(/\./gu, ' ');
 
 export function VoicePanel({
     detail,

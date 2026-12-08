@@ -86,7 +86,7 @@ const edgeOptions = (): OptionsSnapshot => ({
         voices: [
             { id: 'ar-EG-ShakirNeural', locale: 'ar-EG', gender: 'male' },
             { id: 'ar-EG-SalmaNeural', locale: 'ar-EG', gender: 'female' },
-            { id: 'ar-XA-HamedNeural', locale: 'ar-XA', gender: 'male' },
+            { id: 'ar-SA-HamedNeural', locale: 'ar-XA', gender: 'male' },
         ],
         maxCharsPerSegment: 1500,
         note: 'Edge read-aloud',
@@ -172,6 +172,30 @@ afterEach(() => {
 });
 
 describe('capability-driven voice panel', () => {
+    it('reads a provider-prefixed voice id as a name, not as an id', async () => {
+        const options = edgeOptions();
+        mocks.options.mockImplementation(() => ({
+            ...options,
+            speech: {
+                ...options.speech,
+                locales: [
+                    {
+                        code: 'ar-XA',
+                        language: 'ar',
+                        dialectId: 'msa',
+                        dialectLabel: 'Modern Standard Arabic',
+                    },
+                ],
+                voices: [{ id: 'Magpie-Multilingual.AR-XA.Sofia', locale: 'ar-XA' }],
+            },
+        }));
+        renderPanel();
+        const voice = (await screen.findByLabelText('Verified voice')) as HTMLSelectElement;
+        const text = Array.from(voice.options).map((option) => option.textContent ?? '').join(' | ');
+        expect(text).toContain('Sofia');
+        expect(text).not.toContain('Magpie');
+    });
+
     it('says when the stored narration mixes voices instead of naming one', async () => {
         mocks.options.mockImplementation(edgeOptions);
         renderPanel({ ...partialVoiceover, status: 'completed', mixedVoices: true });
