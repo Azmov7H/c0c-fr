@@ -110,7 +110,7 @@ export function SignupForm({ oauth }: { oauth?: React.ReactNode }) {
             </p>
 
             <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3" noValidate>
                     <div className="grid grid-cols-2 gap-4">
                         <FormField
                             control={form.control}
@@ -224,8 +224,8 @@ export function SignupForm({ oauth }: { oauth?: React.ReactNode }) {
                                             className="font-medium text-primary hover:underline"
                                         >
                                             {t('signup.termsLink')}
-                                        </Link>{' '}
-                                        {t('signup.termsMiddle')}{' '}
+                                        </Link>
+                                        {' ' + t('signup.termsMiddle')}
                                         <Link
                                             href="/privacy"
                                             target="_blank"

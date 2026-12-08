@@ -124,7 +124,7 @@ export function LoginForm({ oauth }: { oauth?: React.ReactNode }) {
             ) : null}
 
             <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3" noValidate>
                     <FormField
                         control={form.control}
                         name="email"

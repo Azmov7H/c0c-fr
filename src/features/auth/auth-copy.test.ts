@@ -87,7 +87,7 @@ const ENGLISH_FLOOR: Pick<
         description:
             'One account, then pick what to build — thumbnails, scripts, sound effects and images all live in one project.',
         intro: {
-            lead: 'Free to start. After signup you pick your interests, and your workspace opens ready to generate',
+            lead: 'After signup you pick your interests, and your workspace opens ready to generate',
             separator: ', ',
             lastSeparator: ' and ',
             tail: '.',
@@ -104,7 +104,7 @@ const ENGLISH_FLOOR: Pick<
         passwordLabel: 'Password',
         termsPrefix: 'I agree to the',
         termsLink: 'Terms of Service',
-        termsMiddle: 'and',
+        termsMiddle: 'and ',
         privacyLink: 'Privacy Policy',
         termsTail: '.',
         submit: 'Create Free Account',
