@@ -52,7 +52,15 @@ const ENGLISH_FLOOR: Pick<
     Catalog,
     'layout' | 'login' | 'signup' | 'forgotPassword' | 'resetPassword' | 'changePassword'
 > = {
-    layout: { copyright: '© {year} Avyra' },
+    layout: {
+        copyright: '© {year} Avyra',
+        // The brand column beside the form. Draft copy, shown to Ali for approval
+        // before it counts as shipped language.
+        brandTitle: 'Make the video you already have in mind.',
+        brandBody:
+            'Avyra turns one idea into thumbnails, a script, sound and motion, in a single project.',
+        brandNote: 'Free to start. No card.',
+    },
     login: {
         heading: 'Welcome back',
         subheading: 'Empower your content with Avyra',

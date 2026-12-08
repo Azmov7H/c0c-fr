@@ -46,7 +46,7 @@ const SUCCESS_MESSAGE_KEYS = {
  * - Failed login is ALWAYS "Invalid email or password." — never a variant
  *   that confirms whether an account exists.
  */
-export function LoginForm() {
+export function LoginForm({ oauth }: { oauth?: React.ReactNode }) {
     // AR-026: every string on this card is the catalog's.
     const t = useTranslations('auth');
     const searchParams = useSearchParams();
@@ -89,6 +89,7 @@ export function LoginForm() {
 
     return (
         <AuthFormLayout
+            oauth={oauth}
             heading={t('login.heading')}
             subheading={t('login.subheading')}
             title={t('login.title')}

@@ -37,7 +37,7 @@ type SignupValues = z.infer<ReturnType<typeof registerSchema>> & {
  * T13's onboarding), validates on blur rather than per keystroke, and shows
  * real strength feedback backed by the one shared password policy.
  */
-export function SignupForm() {
+export function SignupForm({ oauth }: { oauth?: React.ReactNode }) {
     // AR-026: every string on this card is the catalog's.
     const t = useTranslations('auth');
     const { mutate: register, isPending, error } = useRegister();
@@ -77,6 +77,7 @@ export function SignupForm() {
 
     return (
         <AuthFormLayout
+            oauth={oauth}
             heading={t('signup.heading')}
             subheading={t('signup.subheading')}
             title={t('signup.title')}
@@ -214,7 +215,7 @@ export function SignupForm() {
                                             className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         />
                                     </FormControl>
-                                    <FormLabel className="text-sm font-normal leading-snug text-muted-foreground cursor-pointer">
+                                    <FormLabel className="block min-w-0 text-sm font-normal leading-snug text-muted-foreground cursor-pointer">
                                         {t('signup.termsPrefix')}{' '}
                                         <Link
                                             href="/terms"

@@ -7,9 +7,6 @@ import { SignupForm } from '@/features/auth/components/signup-form';
  */
 export default function SignupPage() {
     return (
-        <div className="space-y-4">
-            <OAuthButtons />
-            <SignupForm />
-        </div>
+        <SignupForm oauth={<OAuthButtons />} />
     );
 }

@@ -44,9 +44,10 @@ export default async function AuthLayout({
             messages={{ auth: messages.auth, common: messages.common }}
         >
             <AppProviders>
-                {/* FR-1: the language switch is reachable from the auth pages too.
-                    The auth layout has no header bar, so it sits in the corner. */}
-                <div className="fixed end-4 top-4 z-10">
+                {/* FR-1: the language switch is reachable from the auth pages too, in
+                    its own bar above the card. Fixed to the corner it overlapped the
+                    provider buttons and read as part of them. */}
+                <div className="flex justify-end px-4 py-3">
                     <LocaleSwitcher />
                 </div>
                 <a
