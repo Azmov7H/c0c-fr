@@ -52,10 +52,16 @@ const ENGLISH_FLOOR: Pick<
     Catalog,
     'layout' | 'login' | 'signup' | 'forgotPassword' | 'resetPassword' | 'changePassword'
 > = {
-    layout: { copyright: '© {year} Avyra' },
+    layout: {
+        copyright: '© {year} Avyra',
+        // The brand column beside the form. Draft copy, shown to Ali for approval
+        // before it counts as shipped language.
+        brandTitle: 'Make the video you already have in mind.',
+        brandBody:
+            'Avyra turns one idea into thumbnails, a script, sound and motion, in a single project.',
+        brandNote: 'Try it for free.',
+    },
     login: {
-        heading: 'Welcome back',
-        subheading: 'Empower your content with Avyra',
         title: 'Sign In',
         description: 'Enter your credentials to access your workspace',
         emailLabel: 'Email Address',
@@ -73,13 +79,11 @@ const ENGLISH_FLOOR: Pick<
         },
     },
     signup: {
-        heading: 'Create Account',
-        subheading: 'Join the next generation of AI content creators',
         title: 'Sign Up',
         description:
             'One account, then pick what to build — thumbnails, scripts, sound effects and images all live in one project.',
         intro: {
-            lead: 'Free to start. After signup you pick your interests, and your workspace opens ready to generate',
+            lead: 'After signup you pick your interests, and your workspace opens ready to generate',
             separator: ', ',
             lastSeparator: ' and ',
             tail: '.',
@@ -96,7 +100,7 @@ const ENGLISH_FLOOR: Pick<
         passwordLabel: 'Password',
         termsPrefix: 'I agree to the',
         termsLink: 'Terms of Service',
-        termsMiddle: 'and',
+        termsMiddle: 'and ',
         privacyLink: 'Privacy Policy',
         termsTail: '.',
         submit: 'Create Free Account',
@@ -105,12 +109,10 @@ const ENGLISH_FLOOR: Pick<
         footerLink: 'Sign In Instead',
         firstNamePlaceholder: 'Jane',
         lastNamePlaceholder: 'Doe',
-        emailPlaceholder: 'name@company.com',
+        emailPlaceholder: 'name@example.com',
     },
     forgotPassword: {
-        heading: 'Forgot password?',
-        subheading: "We'll email you a link to reset it",
-        title: 'Reset Password',
+        title: 'Forgot Password',
         description: 'Enter the email you signed up with.',
         emailLabel: 'Email Address',
         submit: 'Send Reset Link',
@@ -118,8 +120,6 @@ const ENGLISH_FLOOR: Pick<
         footerPrompt: 'Remembered it after all?',
         footerLink: 'Back to sign in',
         sent: {
-            heading: 'Check your inbox',
-            subheading: "We've got you covered",
             title: 'Reset Link Sent',
             description: 'Follow the link in the email to choose a new password.',
             confirmation:
@@ -129,11 +129,9 @@ const ENGLISH_FLOOR: Pick<
         },
     },
     resetPassword: {
-        heading: 'Choose a new password',
-        subheading: "Make it one you haven't used before",
         title: 'Reset Password',
         description:
-            "This signs you out everywhere and signs in nobody — you'll use the new password on the login page.",
+            "This signs you out on every device. You'll use the new password the next time you sign in.",
         newPasswordLabel: 'New Password',
         confirmLabel: 'Confirm New Password',
         submit: 'Reset Password',
@@ -143,8 +141,6 @@ const ENGLISH_FLOOR: Pick<
         expiredPrompt: 'Link expired or already used?',
         expiredLink: 'Request a new one',
         invalid: {
-            heading: 'Link problem',
-            subheading: "This reset link can't be used",
             title: 'Reset Link Unusable',
             description: 'Request a fresh link and it will work like this one should have.',
             missing: 'This reset link is missing its token.',
@@ -212,7 +208,7 @@ describe('AR-026 the auth extraction', () => {
             // the same in both languages.
             const sharedByDesign =
                 value.includes('Avyra') ||
-                value === 'name@company.com' ||
+                value === 'name@example.com' ||
                 /^[\s,.]*$/.test(value);
             if (!sharedByDesign) {
                 expect(value, `ar ${key} is the English string`).not.toBe(english[key]);
@@ -231,7 +227,7 @@ describe('AR-026 the auth extraction', () => {
     it('the Arabic copy is Arabic script where it is prose', () => {
         const arabic = flatten(ar);
         for (const [key, value] of Object.entries(arabic)) {
-            if (!value.includes('Avyra') && value !== 'name@company.com' && !/^[\s,.]*$/.test(value)) {
+            if (!value.includes('Avyra') && value !== 'name@example.com' && !/^[\s,.]*$/.test(value)) {
                 expect.soft(/[\u0600-\u06FF]/.test(value), `ar ${key} has no Arabic letters`).toBe(true);
             }
         }

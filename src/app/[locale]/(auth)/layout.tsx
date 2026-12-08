@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Sparkles } from 'lucide-react';
 import { NextIntlClientProvider } from 'next-intl';
 
 import { AppProviders } from '@/components/app-providers';
@@ -44,9 +45,18 @@ export default async function AuthLayout({
             messages={{ auth: messages.auth, common: messages.common }}
         >
             <AppProviders>
-                {/* FR-1: the language switch is reachable from the auth pages too.
-                    The auth layout has no header bar, so it sits in the corner. */}
-                <div className="fixed end-4 top-4 z-10">
+                {/* FR-1: the language switch is reachable from the auth pages too, in
+                    its own bar above the card. Fixed to the corner it overlapped the
+                    provider buttons and read as part of them. */}
+                <div className="flex items-center justify-between px-4 py-3">
+                    {/* Below lg the brand column is hidden, so the mark lives here;
+                        the wordmark is a proper noun and stays Latin in both locales. */}
+                    <span className="flex items-center gap-2 lg:hidden">
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-primary shadow-glow">
+                            <Sparkles className="h-4 w-4 text-primary-foreground" aria-hidden="true" />
+                        </span>
+                        <span className="text-sm font-extrabold tracking-tight text-foreground">Avyra</span>
+                    </span>
                     <LocaleSwitcher />
                 </div>
                 <a

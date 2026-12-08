@@ -98,8 +98,6 @@ export function ResetPasswordForm() {
 
     const invalidPanel = (message: string) => (
         <AuthFormLayout
-            heading={t('resetPassword.invalid.heading')}
-            subheading={t('resetPassword.invalid.subheading')}
             title={t('resetPassword.invalid.title')}
             description={t('resetPassword.invalid.description')}
             footer={
@@ -130,8 +128,6 @@ export function ResetPasswordForm() {
 
     return (
         <AuthFormLayout
-            heading={t('resetPassword.heading')}
-            subheading={t('resetPassword.subheading')}
             title={t('resetPassword.title')}
             description={t('resetPassword.description')}
             footer={

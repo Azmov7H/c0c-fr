@@ -66,8 +66,6 @@ export function ForgotPasswordForm() {
     if (sent) {
         return (
             <AuthFormLayout
-                heading={t('forgotPassword.sent.heading')}
-                subheading={t('forgotPassword.sent.subheading')}
                 title={t('forgotPassword.sent.title')}
                 description={t('forgotPassword.sent.description')}
                 footer={footer}
@@ -99,8 +97,6 @@ export function ForgotPasswordForm() {
 
     return (
         <AuthFormLayout
-            heading={t('forgotPassword.heading')}
-            subheading={t('forgotPassword.subheading')}
             title={t('forgotPassword.title')}
             description={t('forgotPassword.description')}
             footer={footer}

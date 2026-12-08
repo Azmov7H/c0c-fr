@@ -37,7 +37,7 @@ type SignupValues = z.infer<ReturnType<typeof registerSchema>> & {
  * T13's onboarding), validates on blur rather than per keystroke, and shows
  * real strength feedback backed by the one shared password policy.
  */
-export function SignupForm() {
+export function SignupForm({ oauth }: { oauth?: React.ReactNode }) {
     // AR-026: every string on this card is the catalog's.
     const t = useTranslations('auth');
     const { mutate: register, isPending, error } = useRegister();
@@ -77,8 +77,7 @@ export function SignupForm() {
 
     return (
         <AuthFormLayout
-            heading={t('signup.heading')}
-            subheading={t('signup.subheading')}
+            oauth={oauth}
             title={t('signup.title')}
             description={t('signup.description')}
             footer={
@@ -109,7 +108,7 @@ export function SignupForm() {
             </p>
 
             <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3" noValidate>
                     <div className="grid grid-cols-2 gap-4">
                         <FormField
                             control={form.control}
@@ -214,7 +213,7 @@ export function SignupForm() {
                                             className="mt-0.5 h-4 w-4 shrink-0 rounded border-input accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                         />
                                     </FormControl>
-                                    <FormLabel className="text-sm font-normal leading-snug text-muted-foreground cursor-pointer">
+                                    <FormLabel className="block min-w-0 text-sm font-normal leading-snug text-muted-foreground cursor-pointer">
                                         {t('signup.termsPrefix')}{' '}
                                         <Link
                                             href="/terms"
@@ -223,8 +222,8 @@ export function SignupForm() {
                                             className="font-medium text-primary hover:underline"
                                         >
                                             {t('signup.termsLink')}
-                                        </Link>{' '}
-                                        {t('signup.termsMiddle')}{' '}
+                                        </Link>
+                                        {' ' + t('signup.termsMiddle')}
                                         <Link
                                             href="/privacy"
                                             target="_blank"

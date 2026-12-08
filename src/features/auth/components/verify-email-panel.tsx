@@ -79,8 +79,6 @@ export function VerifyEmailPanel() {
     if (tokenState !== 'ready') {
         return (
             <AuthFormLayout
-                heading={t('verifyEmail.heading')}
-                subheading={t('verifyEmail.linkProblem.subheading')}
                 title={t('verifyEmail.linkProblem.title')}
                 description={t('verifyEmail.linkProblem.description')}
                 footer={
@@ -105,8 +103,6 @@ export function VerifyEmailPanel() {
 
     return (
         <AuthFormLayout
-            heading={t('verifyEmail.heading')}
-            subheading={t('verifyEmail.subheading')}
             title={t('verifyEmail.title')}
             description={t('verifyEmail.description')}
             footer={

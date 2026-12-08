@@ -88,11 +88,13 @@ describe('AR-026 the auth surface in both languages', () => {
     it('the login card renders Arabic copy under the Arabic locale', () => {
         render(renderIn('ar', <LoginForm />));
 
-        expect(screen.getByText(AUTH_AR.login.heading)).toBeTruthy();
+        // The visible card title is the page's h1 now, so the page names itself
+        // the same way to a sighted reader and a screen reader.
+        expect(screen.getByRole('heading', { level: 1, name: AUTH_AR.login.title })).toBeTruthy();
         expect(screen.getByLabelText(AUTH_AR.login.emailLabel)).toBeTruthy();
         expect(screen.getByLabelText(AUTH_AR.login.passwordLabel)).toBeTruthy();
         expect(screen.getByRole('button', { name: AUTH_AR.login.submit })).toBeTruthy();
-        expect(screen.queryByText(AUTH_EN.login.heading)).toBeNull();
+        expect(screen.queryByText(AUTH_EN.login.title)).toBeNull();
     });
 
     it('the password checklist labels come from the catalog, and differ by language', () => {

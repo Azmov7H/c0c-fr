@@ -18,7 +18,7 @@ export function AuthErrorAlert({ error }: { error: MappedAuthError | null }) {
     const t = useTranslations('auth');
 
     return (
-        <div className="min-h-[3rem]" data-testid="auth-error-slot">
+        <div className="min-h-[1.5rem]" data-testid="auth-error-slot">
             {error ? (
                 <div
                     role="alert"
