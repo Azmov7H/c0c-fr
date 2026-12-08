@@ -136,6 +136,8 @@ export interface VoiceoverRecord {
     fileUrl: string;
     publicId: string;
     status: 'pending' | 'partial' | 'completed' | 'failed';
+    /** The track did not speak in one voice: the provider changed voice partway through. */
+    mixedVoices?: boolean;
     segments: VoiceoverSegment[];
     error?: string;
     createdAt: string;

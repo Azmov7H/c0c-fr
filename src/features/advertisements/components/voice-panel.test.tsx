@@ -172,6 +172,13 @@ afterEach(() => {
 });
 
 describe('capability-driven voice panel', () => {
+    it('says when the stored narration mixes voices instead of naming one', async () => {
+        mocks.options.mockImplementation(edgeOptions);
+        renderPanel({ ...partialVoiceover, status: 'completed', mixedVoices: true });
+        const note = await screen.findByTestId('stored-mixed');
+        expect(note.textContent).toContain('mixes voices');
+    });
+
     it('preselects the default voice the payload names, even when it is not the male one', async () => {
         const options = edgeOptions();
         mocks.options.mockImplementation(() => ({

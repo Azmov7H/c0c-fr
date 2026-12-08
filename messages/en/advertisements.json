@@ -211,6 +211,7 @@
             "colloquial": "The script is written in Modern Standard Arabic. A {voice} voice reads it with that dialect's accent.",
             "accent": "The script is in {script}. A {voice} voice reads it with that accent."
         },
+        "storedMixed": "This narration mixes voices: the provider changed voice partway through, so the name above is the voice that was asked for, not the only one you will hear.",
         "stored": "Stored narration: {locale} · voice {voice}",
         "speed": "Speed"
     },

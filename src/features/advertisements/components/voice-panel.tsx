@@ -226,6 +226,12 @@ export function VoicePanel({
                     </p>
                 ) : null}
 
+                {storedVoiceover?.mixedVoices ? (
+                    <p className="text-xs text-amber-600" role="status" data-testid="stored-mixed">
+                        {t('voice.storedMixed')}
+                    </p>
+                ) : null}
+
                 {capabilitiesReady ? (
                     <>
                         <div className="grid gap-3 sm:grid-cols-2">
