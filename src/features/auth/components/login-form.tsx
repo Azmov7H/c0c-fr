@@ -137,7 +137,7 @@ export function LoginForm({ oauth }: { oauth?: React.ReactNode }) {
                                     <Input
                                         type="email"
                                         autoComplete="email"
-                                        placeholder="name@company.com"
+                                        placeholder={t('signup.emailPlaceholder')}
                                         className="h-12 bg-muted/20 border-transparent focus-visible:bg-background focus-visible:ring-primary/20 transition-all rounded-xl px-4"
                                         {...field}
                                     />

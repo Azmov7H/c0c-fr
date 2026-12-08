@@ -113,7 +113,7 @@ const ENGLISH_FLOOR: Pick<
         footerLink: 'Sign In Instead',
         firstNamePlaceholder: 'Jane',
         lastNamePlaceholder: 'Doe',
-        emailPlaceholder: 'name@company.com',
+        emailPlaceholder: 'name@example.com',
     },
     forgotPassword: {
         heading: 'Forgot password?',
@@ -220,7 +220,7 @@ describe('AR-026 the auth extraction', () => {
             // the same in both languages.
             const sharedByDesign =
                 value.includes('Avyra') ||
-                value === 'name@company.com' ||
+                value === 'name@example.com' ||
                 /^[\s,.]*$/.test(value);
             if (!sharedByDesign) {
                 expect(value, `ar ${key} is the English string`).not.toBe(english[key]);
@@ -239,7 +239,7 @@ describe('AR-026 the auth extraction', () => {
     it('the Arabic copy is Arabic script where it is prose', () => {
         const arabic = flatten(ar);
         for (const [key, value] of Object.entries(arabic)) {
-            if (!value.includes('Avyra') && value !== 'name@company.com' && !/^[\s,.]*$/.test(value)) {
+            if (!value.includes('Avyra') && value !== 'name@example.com' && !/^[\s,.]*$/.test(value)) {
                 expect.soft(/[\u0600-\u06FF]/.test(value), `ar ${key} has no Arabic letters`).toBe(true);
             }
         }
