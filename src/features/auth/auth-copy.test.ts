@@ -59,7 +59,7 @@ const ENGLISH_FLOOR: Pick<
         brandTitle: 'Make the video you already have in mind.',
         brandBody:
             'Avyra turns one idea into thumbnails, a script, sound and motion, in a single project.',
-        brandNote: 'Free to start. No card.',
+        brandNote: 'Try it for free.',
     },
     login: {
         title: 'Sign In',
