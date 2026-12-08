@@ -524,6 +524,15 @@ const FLOOR_STAGES = {
     "exportEmpty": "Not exported yet"
   };
 
+/** `@unused` and `@dynamic` are scanner metadata for the i18n usage gate, not copy. */
+const copyOnly = <T extends object>(catalog: T): Omit<T, '@unused' | '@dynamic'> => {
+    const { '@unused': _unused, '@dynamic': _dynamic, ...copy } = catalog as T & {
+        '@unused'?: unknown;
+        '@dynamic'?: unknown;
+    };
+    return copy as Omit<T, '@unused' | '@dynamic'>;
+};
+
 function leaves(value: unknown, prefix = ''): Record<string, string> {
     const out: Record<string, string> = {};
     if (value === null || typeof value !== 'object' || Array.isArray(value)) {
@@ -567,7 +576,7 @@ describe('AR-031 workspace copy', () => {
     });
 
     it('the English catalog is verbatim the pre-extraction copy', () => {
-        expect(enWorkspace).toEqual(FLOOR);
+        expect(copyOnly(enWorkspace)).toEqual(FLOOR);
     });
 
     it('the pure stage floor matches the catalog and has no duplicate literals', () => {
@@ -583,8 +592,8 @@ describe('AR-031 workspace copy', () => {
     });
 
     it('every English key is translated, and nothing is a copy of English', () => {
-        const en = leaves(enWorkspace);
-        const ar = leaves(arWorkspace);
+        const en = leaves(copyOnly(enWorkspace));
+        const ar = leaves(copyOnly(arWorkspace));
         expect(Object.keys(en).sort()).toEqual(Object.keys(ar).sort());
         for (const [key, value] of Object.entries(en)) {
             expect(ar[key]?.trim(), `${key} is empty in Arabic`).toBeTruthy();
@@ -601,11 +610,11 @@ describe('AR-031 workspace copy', () => {
                     [...message.matchAll(/\{([A-Za-z_][\w]*)\s*[},]/g)].map((match) => match[1])
                 ),
             ].sort();
-        const ar = leaves(arWorkspace);
-        for (const [key, value] of Object.entries(leaves(enWorkspace))) {
+        const ar = leaves(copyOnly(arWorkspace));
+        for (const [key, value] of Object.entries(leaves(copyOnly(enWorkspace)))) {
             expect(args(ar[key]!), `${key} placeholders`).toEqual(args(value));
         }
-        for (const [key, value] of Object.entries(leaves(arWorkspace))) {
+        for (const [key, value] of Object.entries(leaves(copyOnly(arWorkspace)))) {
             expect(value, `${key} uses a bare #`).not.toMatch(/(^|[^{])#/);
         }
     });

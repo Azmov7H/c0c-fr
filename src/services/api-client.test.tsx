@@ -215,8 +215,12 @@ describe('api-client 401 interceptor', () => {
 
     it('responseType blob returns real bytes and still parses error envelopes', async () => {
         server.use(
+            // The body is deliberately valid JSON: if the client parsed it, the
+            // test below would see an object instead of bytes. jsdom's Blob
+            // cannot be used as a Response body (undici calls .stream()), so the
+            // handler returns a string body with a binary content type.
             http.get('/api/v1/mp4', () =>
-                new HttpResponse(new Blob(['render-bytes']), {
+                new HttpResponse('{"success":true,"data":"not-parsed"}', {
                     headers: { 'Content-Type': 'video/mp4' },
                 })
             ),
@@ -233,10 +237,11 @@ describe('api-client 401 interceptor', () => {
 
         const apiClient = await useApi();
         const response = await apiClient.get<Blob>('/mp4', { responseType: 'blob' });
-        expect(response.data).toBeInstanceOf(Blob);
-        // jsdom's Blob has no reliable `.text()`; size/type still prove the
-        // bytes were returned raw rather than JSON-parsed.
-        expect(response.data.size).toBeGreaterThan(0);
+        // jsdom's Blob and the Blob `fetch` returns are different constructors,
+        // so assert on what the bytes prove: a JSON-shaped body came back whole
+        // as a blob of that length, not as a parsed object.
+        expect(response.data).not.toHaveProperty('success');
+        expect(response.data.size).toBe('{"success":true,"data":"not-parsed"}'.length);
         expect(response.data.type).toBe('video/mp4');
 
         const error = (await apiClient
