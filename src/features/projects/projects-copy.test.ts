@@ -37,7 +37,12 @@ const SURFACE = [
 /** A TypeScript generic in a `.tsx` file looks like JSX text to the scanner. */
 const ALLOWED = ['const COLUMN_CLASS', 'type StepProps'];
 
-type Catalog = typeof enProjects;
+/** `@unused` and `@dynamic` are scanner metadata for the i18n usage gate, not copy. */
+type Catalog = Omit<typeof enProjects, '@unused' | '@dynamic'>;
+const copyOnly = (catalog: typeof enProjects): Catalog => {
+    const { '@unused': _unused, ...copy } = catalog;
+    return copy;
+};
 
 /** The English the projects surface rendered before AR-030 — the floor. */
 const FLOOR: Catalog = {
@@ -336,12 +341,12 @@ describe('AR-030 projects copy', () => {
     });
 
     it('the English catalog is verbatim the pre-extraction copy', () => {
-        expect(enProjects).toEqual(FLOOR);
+        expect(copyOnly(enProjects)).toEqual(FLOOR);
     });
 
     it('every English key is translated, and nothing is a copy of English', () => {
-        const en = leaves(enProjects);
-        const ar = leaves(arProjects);
+        const en = leaves(copyOnly(enProjects));
+        const ar = leaves(copyOnly(arProjects as typeof enProjects));
         expect(Object.keys(en).sort()).toEqual(Object.keys(ar).sort());
         for (const [key, value] of Object.entries(en)) {
             expect(ar[key]?.trim(), `${key} is empty in Arabic`).toBeTruthy();
@@ -354,11 +359,11 @@ describe('AR-030 projects copy', () => {
     it('placeholders survive and the Arabic keeps Latin digits', () => {
         const args = (message: string) =>
             [...message.matchAll(/\{([A-Za-z_][\w]*)\s*[},]/g)].map((match) => match[1]).sort();
-        const ar = leaves(arProjects);
-        for (const [key, value] of Object.entries(leaves(enProjects))) {
+        const ar = leaves(copyOnly(arProjects as typeof enProjects));
+        for (const [key, value] of Object.entries(leaves(copyOnly(enProjects)))) {
             expect(args(ar[key]!), `${key} placeholders`).toEqual(args(value));
         }
-        for (const [key, value] of Object.entries(leaves(arProjects))) {
+        for (const [key, value] of Object.entries(leaves(copyOnly(arProjects as typeof enProjects)))) {
             expect(value, `${key} uses a bare #`).not.toMatch(/(^|[^{])#/);
         }
     });

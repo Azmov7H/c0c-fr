@@ -161,6 +161,7 @@ describe('advertisementsService', () => {
         expect(result.filename).toBe('عربي.mp4');
         expect(mocks.get).toHaveBeenCalledWith('/advertisements/ad%201/download', {
             responseType: 'blob',
+            timeout: 180_000,
         });
     });
 

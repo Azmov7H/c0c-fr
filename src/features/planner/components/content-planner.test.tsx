@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 
@@ -39,6 +39,14 @@ vi.mock('@/features/planner/hooks/use-planner', () => ({
 vi.mock('@/i18n/locale', () => ({
     useUrlLocale: () => 'en',
 }));
+
+// The calendar opens on the current month, so pin the date to the month the fixture lives in.
+beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-15T12:00:00.000Z') });
+});
+afterEach(() => {
+    vi.useRealTimers();
+});
 
 function renderUi() {
     return render(
