@@ -1,5 +1,4 @@
 {
-  "@unused": ["pageHeader.newProject"],
     "stageBadge": {
     "current": "الآن",
     "next": "التالي"
@@ -14,8 +13,7 @@
     "title": "المشاريع",
     "description": "مشاريع المحتوى والنصوص وسير العمل الخاصة بك في مكان واحد.",
     "archiveTitle": "أرشيف المشاريع",
-    "archiveDescription": "المشاريع التي أرشفتها. استعد أحدها لإعادته إلى القائمة النشطة.",
-    "newProject": "مشروع جديد"
+    "archiveDescription": "المشاريع التي أرشفتها. استعد أحدها لإعادته إلى القائمة النشطة."
   },
   "toolbar": {
     "searchAria": "ابحث في المشاريع",

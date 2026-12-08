@@ -1,5 +1,4 @@
 {
-  "@unused": ["render.playerLoading"],
     "@dynamic": ["voice.dialects.ar-EG", "voice.dialects.ar-XA", "voice.dialects.en-US", "render.waiting.dispatch-off", "render.waiting.dispatch-failed"],
       "metadata": {
         "title": "Advertisements",
@@ -208,7 +207,6 @@
         "downloading": "Downloading…",
         "downloadFailed": "Could not download the MP4.",
         "player": "Final MP4 preview",
-        "playerLoading": "Loading final MP4…",
         "playerError": "The final MP4 could not be loaded for playback. Use Download MP4 instead.",
         "stale": "The composition changed since the last render.",
         "noJob": "No render job yet.",
