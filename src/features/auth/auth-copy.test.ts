@@ -62,8 +62,6 @@ const ENGLISH_FLOOR: Pick<
         brandNote: 'Free to start. No card.',
     },
     login: {
-        heading: 'Welcome back',
-        subheading: 'Empower your content with Avyra',
         title: 'Sign In',
         description: 'Enter your credentials to access your workspace',
         emailLabel: 'Email Address',
@@ -81,8 +79,6 @@ const ENGLISH_FLOOR: Pick<
         },
     },
     signup: {
-        heading: 'Create Account',
-        subheading: 'Join the next generation of AI content creators',
         title: 'Sign Up',
         description:
             'One account, then pick what to build — thumbnails, scripts, sound effects and images all live in one project.',
@@ -116,8 +112,6 @@ const ENGLISH_FLOOR: Pick<
         emailPlaceholder: 'name@example.com',
     },
     forgotPassword: {
-        heading: 'Forgot password?',
-        subheading: "We'll email you a link to reset it",
         title: 'Forgot Password',
         description: 'Enter the email you signed up with.',
         emailLabel: 'Email Address',
@@ -126,8 +120,6 @@ const ENGLISH_FLOOR: Pick<
         footerPrompt: 'Remembered it after all?',
         footerLink: 'Back to sign in',
         sent: {
-            heading: 'Check your inbox',
-            subheading: "We've got you covered",
             title: 'Reset Link Sent',
             description: 'Follow the link in the email to choose a new password.',
             confirmation:
@@ -137,8 +129,6 @@ const ENGLISH_FLOOR: Pick<
         },
     },
     resetPassword: {
-        heading: 'Choose a new password',
-        subheading: "Make it one you haven't used before",
         title: 'Reset Password',
         description:
             "This signs you out on every device. You'll use the new password the next time you sign in.",
@@ -151,8 +141,6 @@ const ENGLISH_FLOOR: Pick<
         expiredPrompt: 'Link expired or already used?',
         expiredLink: 'Request a new one',
         invalid: {
-            heading: 'Link problem',
-            subheading: "This reset link can't be used",
             title: 'Reset Link Unusable',
             description: 'Request a fresh link and it will work like this one should have.',
             missing: 'This reset link is missing its token.',
