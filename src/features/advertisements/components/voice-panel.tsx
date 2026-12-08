@@ -104,11 +104,21 @@ export function VoicePanel({
         voices.find((voice) => voice.gender === 'male') ??
         voices[0];
 
+    /** A dialect in the reader's language; the provider's English label is the fallback. */
+    const dialectLabel = (code: string, fallback: string): string =>
+        t.has(`voice.dialects.${code}` as never)
+            ? t(`voice.dialects.${code}` as never)
+            : fallback;
+
     const pickedDialectId = selectedLocale?.dialectId;
-    const pickedDialectLabel = selectedLocale?.dialectLabel ?? selectedLocale?.code ?? '';
+    const pickedDialectLabel = selectedLocale
+        ? dialectLabel(selectedLocale.code, selectedLocale.dialectLabel ?? selectedLocale.code)
+        : '';
+    const scriptLocale = scriptDialect
+        ? locales.find((locale) => locale.dialectId === scriptDialect)
+        : undefined;
     const scriptDialectLabel = scriptDialect
-        ? (locales.find((locale) => locale.dialectId === scriptDialect)?.dialectLabel ??
-          scriptDialect)
+        ? dialectLabel(scriptLocale?.code ?? '', scriptLocale?.dialectLabel ?? scriptDialect)
         : '';
     const dialectMismatch = Boolean(
         scriptDialect && pickedDialectId && scriptDialect !== pickedDialectId
@@ -231,7 +241,7 @@ export function VoicePanel({
                                 >
                                     {locales.map((locale) => (
                                         <option key={locale.code} value={locale.code}>
-                                            {locale.dialectLabel ?? locale.code}
+                                            {dialectLabel(locale.code, locale.dialectLabel ?? locale.code)}
                                         </option>
                                     ))}
                                 </select>

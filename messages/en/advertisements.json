@@ -1,6 +1,6 @@
 {
   "@unused": ["render.playerLoading"],
-    "@dynamic": ["voice.dialects.ar-EG", "voice.dialects.ar-XA", "voice.dialects.en-US", "render.waiting.dispatch-off", "render.waiting.dispatch-failed"],
+    "@dynamic": ["voice.dialects.ar-EG", "voice.dialects.ar-XA", "voice.dialects.ar-SA", "voice.dialects.ar-AE", "voice.dialects.ar-BH", "voice.dialects.ar-DZ", "voice.dialects.ar-IQ", "voice.dialects.ar-JO", "voice.dialects.ar-KW", "voice.dialects.ar-LB", "voice.dialects.ar-LY", "voice.dialects.ar-MA", "voice.dialects.ar-OM", "voice.dialects.ar-QA", "voice.dialects.ar-SY", "voice.dialects.ar-TN", "voice.dialects.ar-YE", "voice.dialects.en-US", "render.waiting.dispatch-off", "render.waiting.dispatch-failed"],
       "metadata": {
         "title": "Advertisements",
         "description": "Review and render project videos with content-aware motion."
@@ -181,6 +181,21 @@
         "dialects": {
             "ar-EG": "Egyptian Arabic",
             "ar-XA": "Modern Standard Arabic",
+            "ar-SA": "Gulf Arabic",
+            "ar-AE": "Emirati Arabic",
+            "ar-BH": "Bahraini Arabic",
+            "ar-DZ": "Algerian Arabic",
+            "ar-IQ": "Iraqi Arabic",
+            "ar-JO": "Jordanian Arabic",
+            "ar-KW": "Kuwaiti Arabic",
+            "ar-LB": "Lebanese Arabic",
+            "ar-LY": "Libyan Arabic",
+            "ar-MA": "Moroccan Arabic",
+            "ar-OM": "Omani Arabic",
+            "ar-QA": "Qatari Arabic",
+            "ar-SY": "Syrian Arabic",
+            "ar-TN": "Tunisian Arabic",
+            "ar-YE": "Yemeni Arabic",
             "en-US": "English (US)"
         },
         "gender": {
