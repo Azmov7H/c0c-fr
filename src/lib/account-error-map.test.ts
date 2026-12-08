@@ -89,4 +89,16 @@ describe('account error map', () => {
             'catalog:errors.generic'
         );
     });
+
+    it('has no excerpt when the upstream sent no message', () => {
+        // An unrecognised failure with nothing to quote still maps to a
+        // sentence. An empty string is not an excerpt, it is a blank line in
+        // the toast, so it has to fall through to the catalog copy.
+        expect(mapAccountError({ status: 418 })).toMatchObject({
+            messageKey: 'generic',
+            status: 418,
+        });
+        expect(mapAccountError({ status: 418 }).excerpt).toBeUndefined();
+        expect(mapAccountError({ status: 418, message: '' }).excerpt).toBeUndefined();
+    });
 });

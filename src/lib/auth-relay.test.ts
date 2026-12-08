@@ -69,6 +69,27 @@ describe('auth-relay.request relay', () => {
         expect(result.status).toBe(200);
     });
 
+    it('aborts the upstream call when it outlives the timeout', async () => {
+        // The timer is the only thing standing between a hung backend and a
+        // request that never answers: the abort has to reach the signal the
+        // fetch was given, not just be cleared afterwards.
+        let aborted = false;
+        global.fetch = vi.fn(
+            (_url, init) =>
+                new Promise<Response>((_resolve, reject) => {
+                    (init as RequestInit).signal?.addEventListener('abort', () => {
+                        aborted = true;
+                        reject(new Error('aborted'));
+                    });
+                })
+        ) as unknown as typeof fetch;
+
+        await expect(
+            relayAuthRequest('/api/v1/auth/verify', { timeoutMs: 20 })
+        ).rejects.toThrow('aborted');
+        expect(aborted).toBe(true);
+    });
+
     it('surfaces non-JSON upstream bodies as a null body rather than throwing', async () => {
         global.fetch = vi.fn(async () => new Response('<html>exploded</html>', { status: 502 })) as typeof fetch;
 
@@ -170,6 +191,17 @@ describe('auth-relay.cookie/refresh helpers', () => {
 
     it('returns an empty array when the upstream set no cookie at all', () => {
         expect(getSetCookieHeaders(new Response(null, { status: 200 }))).toEqual([]);
+    });
+
+    it('returns an empty array on an older runtime with no cookie header either', () => {
+        // The fallback path has two ways to end: a folded header, or nothing.
+        // A runtime without getSetCookie AND a response that set no cookie is
+        // the one that must not hand back [undefined].
+        const headers = new Headers();
+        const fake = { headers } as unknown as Response;
+        (fake.headers as { getSetCookie?: unknown }).getSetCookie = undefined;
+
+        expect(getSetCookieHeaders(fake)).toEqual([]);
     });
 
     it('extractRefreshToken prefers the body token', () => {

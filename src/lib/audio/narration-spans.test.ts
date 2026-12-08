@@ -82,4 +82,39 @@ describe('narration speech spans', () => {
             { start: 1, end: 2 },
         ]);
     });
+
+    it('folds a span that starts inside the one before it', () => {
+        // Overlapping spans reach clampSpans whenever a marker is dragged past
+        // its neighbour; the editor and the plan both need one span, not two
+        // that claim the same second.
+        expect(clampSpans([{ start: 0, end: 2 }, { start: 1, end: 3 }], 5)).toEqual([{ start: 0, end: 3 }]);
+        expect(clampSpans([{ start: 0, end: 2 }, { start: 1, end: 1.5 }], 5)).toEqual([{ start: 0, end: 2 }]);
+    });
+
+    it('leaves a span whole when the marker is on its edge or outside it', () => {
+        const spans = [{ start: 0, end: 2 }];
+        // Within 50 ms of an edge is the same marker, not a new line: splitting
+        // there would leave a 20 ms sliver the user never asked for.
+        expect(splitSpanAt(spans, 0.02)).toEqual([{ start: 0, end: 2 }]);
+        expect(splitSpanAt(spans, 1.98)).toEqual([{ start: 0, end: 2 }]);
+        expect(splitSpanAt(spans, 5)).toEqual([{ start: 0, end: 2 }]);
+        // The input is the caller's array: a no-op must not mutate it.
+        expect(spans).toEqual([{ start: 0, end: 2 }]);
+    });
+
+    it('returns nothing for an empty file or a nonsense sample rate', () => {
+        // The browser hands these over before the audio is decoded: an empty
+        // buffer and a zero rate are the two states the editor opens in.
+        expect(frameRms(new Float32Array(0), RATE)).toEqual([]);
+        expect(frameRms(build([[1, 0.5]]), 0)).toEqual([]);
+        expect(detectSpeechSpans(new Float32Array(0), RATE)).toEqual([]);
+    });
+
+    it('draws no bars when there is nothing to draw', () => {
+        expect(toPeaks(build([[1, 0.5]]), 0)).toEqual([]);
+        expect(toPeaks(new Float32Array(0), 4)).toEqual([]);
+        // A silent file has no loudest bar to normalise against, so the raw
+        // peaks come back instead of a division by zero.
+        expect(toPeaks(build([[1, 0]]), 4)).toEqual([0, 0, 0, 0]);
+    });
 });
