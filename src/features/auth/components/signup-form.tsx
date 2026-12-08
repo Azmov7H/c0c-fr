@@ -78,8 +78,6 @@ export function SignupForm({ oauth }: { oauth?: React.ReactNode }) {
     return (
         <AuthFormLayout
             oauth={oauth}
-            heading={t('signup.heading')}
-            subheading={t('signup.subheading')}
             title={t('signup.title')}
             description={t('signup.description')}
             footer={

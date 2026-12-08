@@ -15,9 +15,6 @@ import { cn } from '@/lib/utils';
  * catalog; everything else arrives as props from the form that owns it.
  */
 interface AuthFormLayoutProps {
-    /** Figma-style page headline above the card. */
-    heading: string;
-    subheading: string;
     /** Card title + description. */
     title: string;
     description: string;
@@ -34,8 +31,6 @@ interface AuthFormLayoutProps {
 }
 
 export function AuthFormLayout({
-    heading,
-    subheading,
     title,
     description,
     children,
@@ -50,25 +45,19 @@ export function AuthFormLayout({
         <div className="relative min-h-screen bg-background overflow-hidden">
             <div
                 className={cn(
-                    'relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-6xl flex-col items-center justify-center px-4 py-12',
-                    'lg:grid lg:grid-cols-[1.1fr_minmax(0,460px)] lg:items-center lg:gap-16',
+                    'relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-6xl flex-col items-center justify-start px-4 py-6',
+                    'lg:grid lg:grid-cols-[1.1fr_minmax(0,460px)] lg:items-center lg:justify-center lg:gap-16 lg:py-12',
                     className
                 )}
             >
-                {/* One page heading for assistive tech and the document outline; the
-                    visible headline on a wide screen is the brand column, and on a phone
-                    the card title carries it, so nothing is announced twice. */}
-                <h1 className="sr-only">{heading}</h1>
-                <p className="sr-only">{subheading}</p>
-
                 {/* The promise lives beside the form on a wide screen. */}
                 <div className="hidden lg:block">
                     <div className="inline-flex items-center justify-center p-3 bg-primary ring-8 ring-primary/10 rounded-2xl shadow-glow">
                         <Sparkles className="h-8 w-8 text-primary-foreground" aria-hidden="true" />
                     </div>
-                    <h2 className="mt-8 max-w-md text-4xl font-extrabold leading-tight tracking-tight text-foreground">
+                    <p className="mt-8 max-w-md text-4xl font-extrabold leading-tight tracking-tight text-foreground">
                         {t('layout.brandTitle')}
-                    </h2>
+                    </p>
                     <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
                         {t('layout.brandBody')}
                     </p>
@@ -80,7 +69,12 @@ export function AuthFormLayout({
                 <div className="w-full max-w-[460px] animate-in fade-in zoom-in-95 duration-500 motion-reduce:animate-none">
                 <Card className="glass border-border/50 shadow-premium overflow-hidden">
                     <CardHeader className="space-y-1 pb-4">
-                        <CardTitle className="text-xl font-bold">{title}</CardTitle>
+                        {/* The visible card title is the page's h1: a sighted reader and a
+                        screen reader now name the page the same way. The brand column
+                        headline below is marketing copy, so it is not a heading. */}
+                    <CardTitle className="text-xl font-bold">
+                        <h1 className="text-xl font-bold">{title}</h1>
+                    </CardTitle>
                         <CardDescription>{description}</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">

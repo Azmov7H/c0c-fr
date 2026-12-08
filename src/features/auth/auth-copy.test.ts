@@ -118,7 +118,7 @@ const ENGLISH_FLOOR: Pick<
     forgotPassword: {
         heading: 'Forgot password?',
         subheading: "We'll email you a link to reset it",
-        title: 'Reset Password',
+        title: 'Forgot Password',
         description: 'Enter the email you signed up with.',
         emailLabel: 'Email Address',
         submit: 'Send Reset Link',
@@ -141,7 +141,7 @@ const ENGLISH_FLOOR: Pick<
         subheading: "Make it one you haven't used before",
         title: 'Reset Password',
         description:
-            "This signs you out everywhere and signs in nobody — you'll use the new password on the login page.",
+            "This signs you out on every device. You'll use the new password the next time you sign in.",
         newPasswordLabel: 'New Password',
         confirmLabel: 'Confirm New Password',
         submit: 'Reset Password',

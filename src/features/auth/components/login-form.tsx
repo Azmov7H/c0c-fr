@@ -90,8 +90,6 @@ export function LoginForm({ oauth }: { oauth?: React.ReactNode }) {
     return (
         <AuthFormLayout
             oauth={oauth}
-            heading={t('login.heading')}
-            subheading={t('login.subheading')}
             title={t('login.title')}
             description={t('login.description')}
             footer={
