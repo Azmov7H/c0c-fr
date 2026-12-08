@@ -19,7 +19,7 @@
 # Update the digest, never `docker pull` a moving tag:
 #   docker manifest inspect node:22-bookworm-slim
 
-FROM node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS base
+FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS base
 
 # PNPM_VERSION mirrors packageManager in package.json — the ARG is the visible,
 # cache-busting surface.
@@ -27,6 +27,12 @@ ARG PNPM_VERSION=12.15.0
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
 RUN corepack enable \
     && corepack prepare "pnpm@$PNPM_VERSION" --activate
+
+# The node image ships npm with its own bundled tar, and that copy is what Trivy
+# reports (26 findings, all fixable, none in app code). npm 11 carries a patched
+# tar; the base refresh above covers the Debian packages. Pinned to the major so
+# the layer stays reproducible without chasing a tag.
+RUN npm install -g npm@11 && npm cache clean --force
 
 # --- deps: full install (build toolchain needed by next build) --------------
 FROM base AS build
