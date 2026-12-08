@@ -1,6 +1,4 @@
 {
-  "@unused": ["download"],
-    "download": "تنزيل",
   "regenerate": "إعادة التوليد",
   "thumbnail": {
     "title": "الصورة المصغّرة للمشروع",

@@ -39,8 +39,9 @@ const ALLOWED = ['const COLUMN_CLASS', 'type StepProps'];
 
 /** `@unused` and `@dynamic` are scanner metadata for the i18n usage gate, not copy. */
 type Catalog = Omit<typeof enProjects, '@unused' | '@dynamic'>;
-const copyOnly = (catalog: typeof enProjects): Catalog => {
-    const { '@unused': _unused, ...copy } = catalog;
+const copyOnly = (catalog: object): Record<string, unknown> => {
+    const copy = { ...catalog } as Record<string, unknown>;
+    for (const marker of ['@unused', '@dynamic']) delete copy[marker];
     return copy;
 };
 
@@ -58,7 +59,6 @@ const FLOOR: Catalog = {
     description: 'Your content projects, scripts and workflows in one place.',
     archiveTitle: 'Project archive',
     archiveDescription: 'Projects you have archived. Restore one to put it back in the active list.',
-    newProject: 'New Project'
   },
   inviteRequests: {
     title: 'Invitations waiting for you',

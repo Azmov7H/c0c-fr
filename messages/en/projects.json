@@ -1,5 +1,4 @@
 {
-  "@unused": ["pageHeader.newProject"],
     "stageBadge": {
     "current": "Now",
     "next": "Next"
@@ -14,8 +13,7 @@
     "title": "Projects",
     "description": "Your content projects, scripts and workflows in one place.",
     "archiveTitle": "Project archive",
-    "archiveDescription": "Projects you have archived. Restore one to put it back in the active list.",
-    "newProject": "New Project"
+    "archiveDescription": "Projects you have archived. Restore one to put it back in the active list."
   },
   "toolbar": {
     "searchAria": "Search projects",

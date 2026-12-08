@@ -1,16 +1,11 @@
 {
-  "@unused": ["action.create", "navigation.quickCreate"],
     "_a11y": {
     "skipToContent": "Skip to content",
     "searchWorkspace": "Search workspace"
   },
   "credits": {"label": "Credits", "remaining": "{remaining} left", "ariaRemaining": "{remaining} generations left this month. Open billing."},
   "action": {
-    "search": "Search workspace...",
-    "create": "Create"
-  },
-  "navigation": {
-    "quickCreate": "Quick Create"
+    "search": "Search workspace..."
   },
   "realtime": {
     "scriptGenerated": "Script Generated",

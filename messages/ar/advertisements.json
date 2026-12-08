@@ -1,5 +1,4 @@
 {
-  "@unused": ["render.playerLoading"],
     "@dynamic": ["voice.dialects.ar-EG", "voice.dialects.ar-XA", "voice.dialects.en-US", "render.waiting.dispatch-off", "render.waiting.dispatch-failed"],
       "metadata": {
         "title": "فيديوهات متحركة",
@@ -208,7 +207,6 @@
         "downloading": "جارٍ التنزيل…",
         "downloadFailed": "تعذّر تنزيل ملف MP4.",
         "player": "معاينة ملف MP4 النهائي",
-        "playerLoading": "جارٍ تحميل ملف MP4 النهائي…",
         "playerError": "تعذّر تحميل ملف MP4 النهائي للمعاينة. استخدم تنزيل MP4 بدلًا من ذلك.",
         "stale": "تغيّر التركيب منذ آخر تصيير.",
         "noJob": "لا توجد مهمة تصيير بعد.",
