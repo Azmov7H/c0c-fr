@@ -336,7 +336,7 @@ export function VoicePanel({
                 ) : (
                     <Link
                         href={`/projects/${detail.advertisement.projectId}?tab=audio`}
-                        className="inline-flex text-xs underline underline-offset-4"
+                        className="flex text-xs underline underline-offset-4"
                     >
                         {t('voice.upload')}
                     </Link>
