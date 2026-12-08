@@ -1,6 +1,6 @@
 {
   "@unused": ["render.playerLoading"],
-    "@dynamic": ["voice.dialects.ar-EG", "voice.dialects.ar-XA", "voice.dialects.en-US", "render.waiting.dispatch-off", "render.waiting.dispatch-failed"],
+    "@dynamic": ["voice.dialects.ar-EG", "voice.dialects.ar-XA", "voice.dialects.ar-SA", "voice.dialects.ar-AE", "voice.dialects.ar-BH", "voice.dialects.ar-DZ", "voice.dialects.ar-IQ", "voice.dialects.ar-JO", "voice.dialects.ar-KW", "voice.dialects.ar-LB", "voice.dialects.ar-LY", "voice.dialects.ar-MA", "voice.dialects.ar-OM", "voice.dialects.ar-QA", "voice.dialects.ar-SY", "voice.dialects.ar-TN", "voice.dialects.ar-YE", "voice.dialects.en-US", "render.waiting.dispatch-off", "render.waiting.dispatch-failed"],
       "metadata": {
         "title": "فيديوهات متحركة",
         "description": "راجع مقاطع المشاريع وصيّرها بحركة تتكيف مع لغة المحتوى."
@@ -169,7 +169,7 @@
         "active": "المصدر النشط: {source}",
         "locale": "اللغة المتحقّق منها",
         "voice": "الصوت المتحقّق منه",
-        "verifiedOnly": "تُعرض فقط خيارات الأصوات التي تحقّق مزوّد الخدمة منها. لا تتوفر تفضيلات الجنس أو النبرة.",
+        "verifiedOnly": "خيارات الصوت متوقفة على هذا الإصدار. مشروعك يعمل من غيرها.",
         "playback": "تشغيل التعليق الصوتي",
         "upload": "ارفع تسجيل تعليق صوتي من استوديو الصوت",
         "segmentProgress": "تم توليد {completed} من {total} مقطعًا.",
@@ -179,10 +179,39 @@
         "unavailableOption": "غير متاح بعد",
         "checking": "جارٍ التحقق من الأصوات المتاحة…",
         "dialects": {
-            "ar-EG": "العربية المصرية",
-            "ar-XA": "العربية الفصحى",
+            "ar-EG": "مصرية",
+            "ar-XA": "الفصحى",
+            "ar-SA": "خليجية",
+            "ar-AE": "إماراتية",
+            "ar-BH": "بحرينية",
+            "ar-DZ": "جزائرية",
+            "ar-IQ": "عراقية",
+            "ar-JO": "أردنية",
+            "ar-KW": "كويتية",
+            "ar-LB": "لبنانية",
+            "ar-LY": "ليبية",
+            "ar-MA": "مغربية",
+            "ar-OM": "عُمانية",
+            "ar-QA": "قطرية",
+            "ar-SY": "سورية",
+            "ar-TN": "تونسية",
+            "ar-YE": "يمنية",
             "en-US": "الإنجليزية (أمريكا)"
         },
+        "gender": {
+            "male": "صوت رجل",
+            "female": "صوت امرأة"
+        },
+        "meaning": {
+            "msa": "سيُقرأ النص بالعربية الفصحى.",
+            "dialect": "سيُقرأ النص بـ{dialect}."
+        },
+        "mismatch": {
+            "formal": "النص مكتوب بـ{script}. صوت الفصحى سيقرأه رسميًا كقارئ نشرة، لا كما كُتب.",
+            "colloquial": "النص مكتوب بالعربية الفصحى. صوت {voice} سيقرأه بلهجة ذلك البلد.",
+            "accent": "النص بـ{script}. صوت {voice} سيقرأه بلهجته."
+        },
+        "storedMixed": "التعليق ده فيه أكتر من صوت: المزوّد غيّر الصوت في النص، فالاسم اللي فوق هو اللي اتطلب مش الصوت الوحيد اللي هتسمعه.",
         "stored": "التعليق المحفوظ: {locale} · الصوت {voice}",
         "speed": "السرعة"
     },
