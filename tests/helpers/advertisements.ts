@@ -32,6 +32,7 @@ export function detailFixture(overrides: Partial<AdvertisementDetail> = {}): Adv
             motionFallbackReason: null,
         imageDegradation: null,
             renderStale: false,
+            videoStyle: 'hybrid',
             typeface: 'default',
             drawnWith: null,
             drawFallbackReason: null,

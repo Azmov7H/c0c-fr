@@ -191,6 +191,8 @@
         "captions": "اكتب الترجمة على الفيديو",
         "onVideoText": "اكتب النص على الفيديو",
 
+        "styleLabel": "أسلوب الأنيميشن",
+        "style": { "images": "شرائح صور", "animation": "مشاهد متحركة", "hybrid": "صور ومشاهد مرسومة" },
         "typeface": "الخط",
         "typefaceDefault": "الشكل الحالي (Noto Sans Arabic)",
         "typefaceTajawal": "تجوال بلاك",

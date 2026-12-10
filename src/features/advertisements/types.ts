@@ -76,6 +76,8 @@ export interface AdvertisementRecord {
      * null means the set was chosen cleanly.
      */
     imageDegradation: ImageDegradation | null;
+    /** The animation style chosen in the creation form. The panel shows it, it cannot change it. */
+    videoStyle: 'images' | 'animation' | 'hybrid';
     /** The display face the drawn video uses. 'default' is the engine's own face, today's look. */
     typeface: 'default' | 'tajawal';
     renderStale: boolean;

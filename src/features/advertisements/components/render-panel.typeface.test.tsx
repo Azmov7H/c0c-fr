@@ -36,6 +36,15 @@ const picker = () => screen.getByLabelText('Typeface') as HTMLSelectElement;
 
 afterEach(cleanup);
 
+describe('the four choices the form promised', () => {
+    it('shows the animation style the ad holds, since this panel cannot change it', () => {
+        const detail = detailFixture({ renderJobs: [] });
+        detail.advertisement.videoStyle = 'animation';
+        renderPanel(detail);
+        expect(screen.getByLabelText('Animation style').textContent).toBe('Animated scenes');
+    });
+});
+
 describe('the typeface picker', () => {
     it('shows the current look as the default, named as the look it is', () => {
         renderPanel();
