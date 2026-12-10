@@ -209,7 +209,12 @@ export function RenderPanel({
 
                 {start.error && !activeJob ? (
                     <Alert variant="destructive">
-                        <AlertDescription>{t('render.error')}</AlertDescription>
+                        {/* The server says why a render cannot start, and its words are the only ones
+                            a person can act on ("the uploaded voice-over needs speech analysis"), so
+                            they win over the generic line. */}
+                        <AlertDescription>
+                            {start.error.message || t('render.error')}
+                        </AlertDescription>
                     </Alert>
                 ) : null}
 
