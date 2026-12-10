@@ -14,6 +14,7 @@ vi.mock('../hooks/use-advertisements', () => ({
     useRenderJobs: () => ({ data: [], error: null, refetch: vi.fn() }),
     useRenderJob: () => ({ data: undefined }),
     useStartRender: () => ({ isPending: false, error: null, mutate: mocks.start }),
+    useSetTypeface: () => ({ isPending: false, mutate: vi.fn() }),
     useCancelRender: () => ({ isPending: false, mutate: vi.fn() }),
     useRetryRender: () => ({ isPending: false, mutate: vi.fn() }),
     useDownloadRender: () => ({ isPending: false, mutate: vi.fn() }),

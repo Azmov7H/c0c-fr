@@ -319,6 +319,19 @@ export const advertisementsService = {
         return unwrap(response.data, null as unknown as RenderStartResult);
     },
 
+    /**
+     * The display face the drawn video uses. 'default' clears the choice on the server, so choosing
+     * it is the same stored state as never having chosen, and a plan drawn for another face is
+     * dropped there so the next render draws this one.
+     */
+    setTypeface: async (id: string, typeface: 'default' | 'tajawal'): Promise<AdvertisementDetail> => {
+        const response = await apiClient.patch<ApiEnvelope<AdvertisementDetail>>(
+            `/advertisements/${id}/video/typeface`,
+            { typeface }
+        );
+        return unwrap(response.data, null as unknown as AdvertisementDetail);
+    },
+
     listRenderJobs: async (id: string): Promise<RenderJob[]> => {
         const response = await apiClient.get<ApiEnvelope<RenderJob[]>>(
             `/advertisements/${id}/render-jobs`

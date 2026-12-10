@@ -191,6 +191,10 @@
         "resolution": "Resolution",
         "captions": "Burn captions into the video",
         "onVideoText": "Draw the words over the picture",
+
+        "typeface": "Typeface",
+        "typefaceDefault": "Current look (Noto Sans Arabic)",
+        "typefaceTajawal": "Tajawal Black",
         "drawnInstead": "This video was drawn as {drawn}, because {reason}. Pick another style and render again if that is not what you wanted.",
         "drawnMotion": "a slideshow of photographs and captions",
         "drawnScenes": "the explainer drawing", 
@@ -256,6 +260,7 @@
         "voiceFailed": "Could not update the narration source",
         "renderQueued": "Render queued",
         "renderFailed": "Could not start the render",
+            "typefaceFailed": "The typeface could not be saved.",
         "sceneUpdated": "Scene updated",
         "imagesRegenerated": "Scene images regenerated",
         "imagesFailed": "Could not regenerate the scene images",
