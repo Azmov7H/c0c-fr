@@ -77,6 +77,12 @@ export interface AdvertisementRecord {
      */
     imageDegradation: ImageDegradation | null;
     renderStale: boolean;
+    /**
+     * Which builder actually drew the last finished render, and why it is not the style the ad chose
+     * when it is not. Null before the first render, and on every render made before this field existed.
+     */
+    drawnWith: 'motion' | 'scenes' | null;
+    drawFallbackReason: string | null;
     latestRenderJobId: string | null;
     posterUrl: string | null;
     mp4Url: string | null;

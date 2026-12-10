@@ -180,6 +180,23 @@ export function RenderPanel({
                     </Alert>
                 ) : null}
 
+                {/* The style is a choice, and a choice that could not be honoured has to say so on the
+                    ad rather than in a log: the server records which builder drew the file. */}
+                {detail.advertisement.drawFallbackReason ? (
+                    <Alert>
+                        <AlertDescription>
+                            {t('render.drawnInstead', {
+                                drawn: t(
+                                    detail.advertisement.drawnWith === 'scenes'
+                                        ? 'render.drawnScenes'
+                                        : 'render.drawnMotion'
+                                ),
+                                reason: detail.advertisement.drawFallbackReason,
+                            })}
+                        </AlertDescription>
+                    </Alert>
+                ) : null}
+
                 <GateError error={start.error} feature="ads.render" />
                 <GateError error={retry.error} feature="ads.render.retry" />
 

@@ -32,6 +32,8 @@ export function detailFixture(overrides: Partial<AdvertisementDetail> = {}): Adv
             motionFallbackReason: null,
         imageDegradation: null,
             renderStale: false,
+            drawnWith: null,
+            drawFallbackReason: null,
             latestRenderJobId: null,
             posterUrl: null,
             mp4Url: null,
