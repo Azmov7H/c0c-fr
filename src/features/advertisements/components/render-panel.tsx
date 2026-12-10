@@ -164,6 +164,15 @@ export function RenderPanel({
                         />
                         {t('render.captions')}
                     </label>
+                    {/* The animation style is chosen in the creation form, before the video exists.
+                        It is shown here because a person opening this panel should see all four
+                        choices as the ad holds them, not only the three this panel can change. */}
+                    <div className="flex items-center gap-2 text-xs font-medium">
+                        {t('render.styleLabel')}
+                        <span aria-label={t('render.styleLabel')} className="rounded-md border border-input bg-muted/40 px-2 py-1.5 text-sm">
+                            {t(`render.style.${detail.advertisement.videoStyle ?? 'images'}`)}
+                        </span>
+                    </div>
                     <label className="flex items-center gap-2 text-xs font-medium">
                         {t('render.typeface')}
                         <select

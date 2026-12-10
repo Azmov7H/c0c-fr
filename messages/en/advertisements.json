@@ -192,6 +192,8 @@
         "captions": "Burn captions into the video",
         "onVideoText": "Draw the words over the picture",
 
+        "styleLabel": "Animation style",
+        "style": { "images": "Slides of photographs", "animation": "Animated scenes", "hybrid": "Photographs and drawn scenes" },
         "typeface": "Typeface",
         "typefaceDefault": "Current look (Noto Sans Arabic)",
         "typefaceTajawal": "Tajawal Black",
