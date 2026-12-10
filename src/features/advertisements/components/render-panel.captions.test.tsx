@@ -41,7 +41,7 @@ describe('captions toggle', () => {
         fireEvent.click(screen.getByRole('checkbox', { name: /captions/i }));
         fireEvent.click(screen.getByRole('checkbox', { name: /captions/i }));
         fireEvent.click(screen.getByRole('button', { name: /start render/i }));
-        expect(mocks.start).toHaveBeenCalledWith({ resolution: expect.any(String), captions: true });
+        expect(mocks.start).toHaveBeenCalledWith({ resolution: expect.any(String), captions: true, onVideoText: false });
     });
 
     it('starts from the captions value saved with the run', () => {
@@ -54,13 +54,13 @@ describe('captions toggle', () => {
         );
         expect((screen.getByRole('checkbox', { name: /captions/i }) as HTMLInputElement).checked).toBe(false);
         fireEvent.click(screen.getByRole('button', { name: /start render/i }));
-        expect(mocks.start).toHaveBeenCalledWith({ resolution: expect.any(String), captions: false });
+        expect(mocks.start).toHaveBeenCalledWith({ resolution: expect.any(String), captions: false, onVideoText: false });
     });
 
     it('starts the render with captions off when the box is unchecked', () => {
         renderPanel();
         fireEvent.click(screen.getByRole('checkbox', { name: /captions/i }));
         fireEvent.click(screen.getByRole('button', { name: /start render/i }));
-        expect(mocks.start).toHaveBeenCalledWith({ resolution: expect.any(String), captions: false });
+        expect(mocks.start).toHaveBeenCalledWith({ resolution: expect.any(String), captions: false, onVideoText: false });
     });
 });

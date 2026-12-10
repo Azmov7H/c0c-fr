@@ -53,6 +53,11 @@ export interface AdvertisementRecord {
     typographyProfile: string;
     /** Saved when the run was created: the render panel starts from it. Absent on older records means on. */
     captions?: boolean;
+    /**
+     * Draw the words over the picture. Absent on older records means off: the caption band is the
+     * text layer. Saved on the ad, so the render panel starts from the choice the user made.
+     */
+    onVideoText?: boolean;
     languageSource: 'content-detected' | 'user-confirmed';
     languageConfidence: number;
     languageConfirmed: boolean;

@@ -306,11 +306,14 @@ export const advertisementsService = {
     startRender: async (
         id: string,
         resolution: '720p' | '1080p' = '720p',
-        captions = true
+        captions = true,
+        onVideoText = false
     ): Promise<RenderStartResult> => {
         const response = await apiClient.post<ApiEnvelope<RenderStartResult>>(
             `/advertisements/${id}/render`,
-            { resolution, aspectRatio: '16:9', ...(captions ? {} : { captions: false }) },
+            // Both text layers are named on every render: the server records the on-video choice on
+            // the ad, so the preview and the next render agree with what the user picked here.
+            { resolution, aspectRatio: '16:9', ...(captions ? {} : { captions: false }), onVideoText },
             { headers: { 'Idempotency-Key': idempotencyKey('ads-render') } }
         );
         return unwrap(response.data, null as unknown as RenderStartResult);

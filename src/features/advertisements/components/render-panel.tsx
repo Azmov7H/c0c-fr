@@ -121,6 +121,7 @@ export function RenderPanel({
     const job = polled.data ?? active ?? latest;
 
     const [captions, setCaptions] = useState(detail.advertisement.captions ?? true);
+    const [onVideoText, setOnVideoText] = useState(detail.advertisement.onVideoText ?? false);
     const start = useStartRender(id);
     const cancel = useCancelRender(id);
     const retry = useRetryRender(id);
@@ -161,6 +162,15 @@ export function RenderPanel({
                         />
                         {t('render.captions')}
                     </label>
+                    <label className="flex items-center gap-2 text-xs font-medium">
+                        <input
+                            type="checkbox"
+                            checked={onVideoText}
+                            onChange={(event) => setOnVideoText(event.target.checked)}
+                            disabled={Boolean(activeJob) || start.isPending}
+                        />
+                        {t('render.onVideoText')}
+                    </label>
                 </div>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -193,7 +203,7 @@ export function RenderPanel({
                         pendingLabel={t('render.starting')}
                         pending={start.isPending}
                         disabled={!canEdit || !hasComposition}
-                        onConfirm={() => start.mutate({ resolution, captions })}
+                        onConfirm={() => start.mutate({ resolution, captions, onVideoText })}
                     />
                 ) : null}
 
