@@ -128,8 +128,31 @@ describe('advertisementsService', () => {
         await advertisementsService.startRender('ad-1', '720p');
         await advertisementsService.startRender('ad-1', '720p', false);
 
-        expect((mocks.post.mock.calls[0] as Call)[1]).toEqual({ resolution: '720p', aspectRatio: '16:9' });
-        expect((mocks.post.mock.calls[1] as Call)[1]).toEqual({ resolution: '720p', aspectRatio: '16:9', captions: false });
+        expect((mocks.post.mock.calls[0] as Call)[1]).toEqual({
+            resolution: '720p',
+            aspectRatio: '16:9',
+            onVideoText: false,
+        });
+        expect((mocks.post.mock.calls[1] as Call)[1]).toEqual({
+            resolution: '720p',
+            aspectRatio: '16:9',
+            captions: false,
+            onVideoText: false,
+        });
+    });
+
+    it('names the on-video text on every render, so the ad records the choice', async () => {
+        mocks.post.mockResolvedValue(apiResponse({ job: {}, reused: false }));
+
+        await advertisementsService.startRender('ad-1', '720p', true, true);
+
+        // Off is named too: the server keeps what the ad already says when the field is absent, so a
+        // payload that left it out could never turn the words back off.
+        expect((mocks.post.mock.calls[0] as Call)[1]).toEqual({
+            resolution: '720p',
+            aspectRatio: '16:9',
+            onVideoText: true,
+        });
     });
 
     it('stamps retries with their own idempotency key', async () => {
