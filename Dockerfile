@@ -22,13 +22,15 @@
 FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS base
 
 # The digest above is the newest published node:22-bookworm-slim (built
-# 2026-11-24) and it still ships three Debian packages whose fixes landed in
-# point releases after it: libpam 1.5.2-6+deb12u2, libzstd1 1.5.4+dfsg2-5 and
-# zlib1g 1:1.2.13.dfsg-1. A digest refresh cannot reach those, because no newer
-# node image exists yet, so the fixed point releases are pulled explicitly from
-# the bookworm repositories the image already has:
+# 2026-11-24) and it still ships Debian packages whose fixes landed in point
+# releases after it: libpam 1.5.2-6+deb12u2, libzstd1 1.5.4+dfsg2-5,
+# zlib1g 1:1.2.13.dfsg-1, the util-linux family 2.38.1-5+deb12u3 and
+# libc6/libc-bin 2.36-9+deb12u14. A digest refresh cannot reach those, because
+# no newer node image exists yet, so the fixed point releases are pulled
+# explicitly from the bookworm repositories the image already has:
 #   libpam* 1.5.2-6+deb12u3 · libzstd1 1.5.4+dfsg2-5+deb12u1
 #   zlib1g 1:1.2.13.dfsg-1+deb12u1
+#   util-linux family 2.38.1-5+deb12u4 · libc6, libc-bin 2.36-9+deb12u15
 # Installed by name, not pinned to an exact version: a pin makes the build fail
 # the moment the repository moves on, and this is the same set apt would offer
 # anyway. The apt lists are dropped again so they do not become image content.
@@ -36,6 +38,9 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         libpam0g libpam-modules libpam-modules-bin libpam-runtime \
         libzstd1 zlib1g \
+        util-linux util-linux-extra bsdutils mount \
+        libblkid1 libmount1 libsmartcols1 libuuid1 \
+        libc6 libc-bin \
     && rm -rf /var/lib/apt/lists/*
 
 # PNPM_VERSION mirrors packageManager in package.json — the ARG is the visible,
