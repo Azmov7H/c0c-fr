@@ -373,6 +373,20 @@ export function useStartRender(id: string) {
     });
 }
 
+export function useSetTypeface(id: string) {
+    const queryClient = useQueryClient();
+    const t = useTranslations('advertisements');
+    return useMutation({
+        mutationFn: (typeface: 'default' | 'tajawal') =>
+            advertisementsService.setTypeface(id, typeface),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: advertisementKeys.detail(id) });
+            void queryClient.invalidateQueries({ queryKey: advertisementKeys.renderJobs(id) });
+        },
+        onError: (error) => toast.error(toApiError(error, t('toast.typefaceFailed')).message),
+    });
+}
+
 export function useCancelRender(id: string) {
     const queryClient = useQueryClient();
     return useMutation({

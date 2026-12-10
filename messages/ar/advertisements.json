@@ -190,6 +190,10 @@
         "description": "يلتقط عامل مستقل الإطارات ويمزج التعليق ويرفع ملف MP4 إلى Cloudinary.",
         "captions": "اكتب الترجمة على الفيديو",
         "onVideoText": "اكتب النص على الفيديو",
+
+        "typeface": "الخط",
+        "typefaceDefault": "الشكل الحالي (Noto Sans Arabic)",
+        "typefaceTajawal": "تجوال بلاك",
         "drawnInstead": "الفيديو ده اترسم بأسلوب {drawn}، والسبب: {reason}. لو مش ده اللي كنت عايزه، اختار أسلوب تاني واعمل رندر تاني.",
         "drawnMotion": "شرائح صور وتعليقات",
         "drawnScenes": "رسم الشرح", 
@@ -256,6 +260,7 @@
         "voiceFailed": "تعذّر تحديث مصدر التعليق الصوتي",
         "renderQueued": "تمت إضافة التصيير إلى الطابور",
         "renderFailed": "تعذّر بدء التصيير",
+            "typefaceFailed": "مقدرناش نحفظ الخط.",
         "sceneUpdated": "تم تحديث المشهد",
         "imagesRegenerated": "تم إعادة توليد صور المشاهد",
         "imagesFailed": "تعذّر إعادة توليد صور المشاهد",

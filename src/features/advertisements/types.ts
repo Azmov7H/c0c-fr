@@ -76,6 +76,8 @@ export interface AdvertisementRecord {
      * null means the set was chosen cleanly.
      */
     imageDegradation: ImageDegradation | null;
+    /** The display face the drawn video uses. 'default' is the engine's own face, today's look. */
+    typeface: 'default' | 'tajawal';
     renderStale: boolean;
     /**
      * Which builder actually drew the last finished render, and why it is not the style the ad chose

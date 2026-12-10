@@ -25,6 +25,7 @@ import {
     useRenderJobs,
     useRetryRender,
     useStartRender,
+    useSetTypeface,
 } from '../hooks/use-advertisements';
 import { renderPollIntervalMs, isActiveRenderStatus } from '../lib/render-status';
 import { renderStatusLabel } from '../lib/labels';
@@ -122,6 +123,7 @@ export function RenderPanel({
 
     const [captions, setCaptions] = useState(detail.advertisement.captions ?? true);
     const [onVideoText, setOnVideoText] = useState(detail.advertisement.onVideoText ?? false);
+    const setTypeface = useSetTypeface(id);
     const start = useStartRender(id);
     const cancel = useCancelRender(id);
     const retry = useRetryRender(id);
@@ -161,6 +163,23 @@ export function RenderPanel({
                             disabled={Boolean(activeJob) || start.isPending}
                         />
                         {t('render.captions')}
+                    </label>
+                    <label className="flex items-center gap-2 text-xs font-medium">
+                        {t('render.typeface')}
+                        <select
+                            value={detail.advertisement.typeface ?? 'default'}
+                            onChange={(event) =>
+                                setTypeface.mutate(event.target.value as 'default' | 'tajawal')
+                            }
+                            disabled={Boolean(activeJob) || setTypeface.isPending}
+                            aria-label={t('render.typeface')}
+                            className="flex h-9 rounded-md border border-input bg-background px-2 py-1 text-sm"
+                        >
+                            {/* The default is named as the current look, so leaving it alone reads as
+                                a choice rather than as changing something. */}
+                            <option value="default">{t('render.typefaceDefault')}</option>
+                            <option value="tajawal">{t('render.typefaceTajawal')}</option>
+                        </select>
                     </label>
                     <label className="flex items-center gap-2 text-xs font-medium">
                         <input
