@@ -190,6 +190,7 @@
         "description": "A separate worker captures frames, mixes narration and uploads the MP4 to Cloudinary.",
         "resolution": "Resolution",
         "captions": "Burn captions into the video",
+        "onVideoText": "Draw the words over the picture",
         "start": "Start render",
         "starting": "Queueing…",
         "active": "Active render: {status}",

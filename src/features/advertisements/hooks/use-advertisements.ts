@@ -353,8 +353,17 @@ export function useStartRender(id: string) {
     const queryClient = useQueryClient();
     const t = useTranslations('advertisements');
     return useMutation({
-        mutationFn: (options?: { resolution?: '720p' | '1080p'; captions?: boolean }) =>
-            advertisementsService.startRender(id, options?.resolution, options?.captions),
+        mutationFn: (options?: {
+            resolution?: '720p' | '1080p';
+            captions?: boolean;
+            onVideoText?: boolean;
+        }) =>
+            advertisementsService.startRender(
+                id,
+                options?.resolution,
+                options?.captions,
+                options?.onVideoText
+            ),
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: advertisementKeys.renderJobs(id) });
             void queryClient.invalidateQueries({ queryKey: advertisementKeys.detail(id) });
