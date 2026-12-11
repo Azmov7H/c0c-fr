@@ -275,6 +275,20 @@ export function RenderPanel({
                     where the question "are the captions ready?" comes up. */}
                 <AlignmentStage alignment={detail.advertisement.alignment} />
 
+                {/* Only while a measurement is actually running: in the queued state there is nothing
+                    to skip, and two controls that mean the same thing is worse than one. */}
+                {!activeJob && detail.advertisement.alignment?.status === 'running' ? (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="mt-2 w-full whitespace-normal break-words text-center"
+                        disabled={!canEdit || !hasComposition || start.isPending}
+                        onClick={() => start.mutate({ resolution, captions, onVideoText, drawNow: true })}
+                    >
+                        {t('render.drawNow')}
+                    </Button>
+                ) : null}
+
                 {!activeJob ? (
                     <RenderCostGate
                         label={t('render.start')}

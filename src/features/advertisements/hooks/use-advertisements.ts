@@ -365,12 +365,15 @@ export function useStartRender(id: string) {
             resolution?: '720p' | '1080p';
             captions?: boolean;
             onVideoText?: boolean;
+            /** Skip waiting for a measurement that is running and draw with the estimate. */
+            drawNow?: boolean;
         }) =>
             advertisementsService.startRender(
                 id,
                 options?.resolution,
                 options?.captions,
-                options?.onVideoText
+                options?.onVideoText,
+                options?.drawNow === true
             ),
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: advertisementKeys.renderJobs(id) });

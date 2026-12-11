@@ -193,6 +193,7 @@
         "captions": "Burn captions into the video",
 "captionsEstimatedTitle": "Captions on estimated timing",
 "captionsEstimated": "The captions in this video use estimated timing, not measured against the voice.",
+"drawNow": "Draw now without waiting",
 "aligningProgress": "{percent}% — {done} of {windows}",
 "aligningQueued": "The words are queued for measuring.",
         "onVideoText": "Draw the words over the picture",

@@ -192,6 +192,7 @@
         "captions": "اكتب الكابشن على الفيديو",
 "captionsEstimatedTitle": "الكابشن على توقيت تقريبي",
 "captionsEstimated": "الكابشن في الفيديو ده على توقيت تقريبي، مش مقيس على الصوت.",
+"drawNow": "ارسم الآن من غير انتظار",
 "aligningProgress": "{percent}% — {done} من {windows}",
 "aligningQueued": "الكلمات في الطريق للقياس.",
         "onVideoText": "اكتب النص على الفيديو",
