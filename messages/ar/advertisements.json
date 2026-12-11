@@ -195,7 +195,7 @@
         "style": { "images": "شرائح صور", "animation": "مشاهد متحركة", "hybrid": "صور ومشاهد مرسومة" },
         "styleNeedsScenes": "الأسلوب ده لسه مالوش مشاهد مرسومة للإعلان ده. ولّد الفيديو تاني علشان يترسم، أو اختار شرائح صور.",
         "typeface": "الخط",
-        "typefaceDefault": "الشكل الحالي (Noto Sans Arabic)",
+        "typefaceDefault": "Noto Sans Arabic",
         "typefaceTajawal": "تجوال بلاك",
         "drawnInstead": "الفيديو ده اترسم بأسلوب {drawn}، والسبب: {reason}. لو مش ده اللي كنت عايزه، اختار أسلوب تاني واعمل رندر تاني.",
         "drawnMotion": "شرائح صور وتعليقات",

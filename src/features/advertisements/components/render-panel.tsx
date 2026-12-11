@@ -210,8 +210,9 @@ export function RenderPanel({
                             aria-label={t('render.typeface')}
                             className="flex h-9 min-w-0 max-w-full max-sm:max-w-[11rem] rounded-md border border-input bg-background px-2 py-1 text-sm"
                         >
-                            {/* The default is named as the current look, so leaving it alone reads as
-                                a choice rather than as changing something. */}
+                            {/* The option is the font's own name: on a phone the row is ~250px wide
+                                and the old sentence clipped mid-word, which reads as broken. The
+                                row's own label says this is the typeface. */}
                             <option value="default">{t('render.typefaceDefault')}</option>
                             <option value="tajawal">{t('render.typefaceTajawal')}</option>
                         </select>

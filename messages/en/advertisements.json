@@ -196,7 +196,7 @@
         "style": { "images": "Slides of photographs", "animation": "Animated scenes", "hybrid": "Photographs and drawn scenes" },
         "styleNeedsScenes": "This style has no drawn scenes for this ad yet. Generate the video again to draw it, or pick slides of photographs.",
         "typeface": "Typeface",
-        "typefaceDefault": "Current look (Noto Sans Arabic)",
+        "typefaceDefault": "Noto Sans Arabic",
         "typefaceTajawal": "Tajawal Black",
         "drawnInstead": "This video was drawn as {drawn}, because {reason}. Pick another style and render again if that is not what you wanted.",
         "drawnMotion": "a slideshow of photographs and captions",
