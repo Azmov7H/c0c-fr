@@ -29,7 +29,12 @@ import {
     useSetVideoStyle,
 } from '../hooks/use-advertisements';
 import { AD_VIDEO_STYLES } from '@/features/generation/types';
-import { renderPollIntervalMs, isActiveRenderStatus } from '../lib/render-status';
+import {
+    isActiveRenderStatus,
+    renderFailureActionKey,
+    renderFailureReasonKey,
+    renderPollIntervalMs,
+} from '../lib/render-status';
 import { renderStatusLabel, stageLabel } from '../lib/labels';
 import { advertisementsService } from '../services/advertisements.service';
 import type { AdvertisementDetail } from '../types';
@@ -410,12 +415,16 @@ export function RenderPanel({
                         {job.status === 'failed' ? (
                             <div className="space-y-3">
                                 <Alert variant="destructive">
-                                    <AlertTitle>
-                                        {t('render.failed', { message: job.error?.message ?? '' })}
-                                    </AlertTitle>
-                                    {job.error?.code ? (
-                                        <AlertDescription>{job.error.code}</AlertDescription>
-                                    ) : null}
+                                    <AlertTitle>{t(renderFailureReasonKey(job.error?.code))}</AlertTitle>
+                                    <AlertDescription>
+                                        <p>{t(renderFailureActionKey(job.error?.code))}</p>
+                                        <p className="mt-1 text-xs opacity-80">
+                                            {t('render.failureTechnical', {
+                                                code: job.error?.code ?? '—',
+                                                message: job.error?.message ?? '—',
+                                            })}
+                                        </p>
+                                    </AlertDescription>
                                 </Alert>
                                 {canEdit ? (
                                     <RenderCostGate

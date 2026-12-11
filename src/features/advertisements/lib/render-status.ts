@@ -50,3 +50,54 @@ export const alignmentPollIntervalMs = (
  */
 export const pollIntervalAfterError = (queryStatus: string, base: number | false): number | false =>
     queryStatus === 'error' ? 5_000 : base;
+
+/**
+ * Why a render failed, in words a person can act on.
+ *
+ * The worker writes a code and a message written for whoever reads the log, and the panel printed
+ * both verbatim: "The render failed: The composition changed after this render was queued; start a
+ * new render." followed by COMPOSITION_CHANGED. A code is not an explanation, and a message written
+ * for the log does not say what to do next. Each known code gets one sentence in the user's
+ * language, and the code stays underneath for support.
+ */
+export const RENDER_FAILURE_CODES = [
+    'COMPOSITION_CHANGED',
+    'MOTION_COMPOSITION_INVALID',
+    'STYLE_NOT_DRAWABLE',
+    'ADVERTISEMENT_NOT_FOUND',
+    'AUDIO_DOWNLOAD_FAILED',
+    'AUDIO_TOO_LARGE',
+    'AUDIO_URL_NOT_ALLOWED',
+    'CLOUDINARY_BYTES_MISMATCH',
+    'CLOUDINARY_VALIDATION_MISMATCH',
+    'ENCODER_ERROR',
+    'ENCODER_STALLED',
+    'RENDER_FRAME_TIMEOUT',
+    'RENDER_IMAGE_LOAD_FAILED',
+    'WORKER_TIMEOUT',
+    'RENDER_CANCELLED',
+] as const;
+
+export type RenderFailureCode = (typeof RENDER_FAILURE_CODES)[number];
+
+/** The translation key for a code, or the generic one for a code this build does not know. */
+export const renderFailureReasonKey = (code?: string | null): string => {
+    const known = RENDER_FAILURE_CODES.find((candidate) => candidate === code);
+    return known ? `render.failureReason.${known}` : 'render.failureReason.unknown';
+};
+
+/** What the person should do next, keyed the same way. */
+export const renderFailureActionKey = (code?: string | null): string => {
+    const retryable: readonly string[] = [
+        'ENCODER_ERROR',
+        'ENCODER_STALLED',
+        'RENDER_FRAME_TIMEOUT',
+        'WORKER_TIMEOUT',
+        'RENDER_IMAGE_LOAD_FAILED',
+        'AUDIO_DOWNLOAD_FAILED',
+    ];
+    const restart: readonly string[] = ['COMPOSITION_CHANGED', 'STYLE_NOT_DRAWABLE'];
+    if (code && retryable.includes(code)) return 'render.failureAction.retry';
+    if (code && restart.includes(code)) return 'render.failureAction.startAgain';
+    return 'render.failureAction.none';
+};
