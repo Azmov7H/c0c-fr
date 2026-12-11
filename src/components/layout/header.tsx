@@ -104,7 +104,7 @@ function ThemeCycler() {
       <Button
         variant="ghost"
         size="icon"
-        className="h-9 w-9 max-md:h-11 max-md:w-11 text-muted-foreground hover:text-foreground transition-colors"
+        className="h-9 w-9 max-md:h-11 max-md:w-11 max-sm:hidden text-muted-foreground hover:text-foreground transition-colors"
         aria-label={tNav("header.toggleTheme")}
       >
         <Monitor className="w-4 h-4" />
@@ -116,7 +116,7 @@ function ThemeCycler() {
     <Button
       variant="ghost"
       size="icon"
-      className="h-9 w-9 max-md:h-11 max-md:w-11 text-muted-foreground hover:text-foreground transition-colors"
+      className="h-9 w-9 max-md:h-11 max-md:w-11 max-sm:hidden text-muted-foreground hover:text-foreground transition-colors"
       onClick={() => setTheme(next)}
       aria-label={tNav("header.toggleTheme")}
     >
@@ -253,7 +253,7 @@ export function Header() {
           <NotificationBell />
 
           {/* FR-1: the language switch is reachable from the app header too. */}
-          <LocaleSwitcher className="inline-flex h-9 max-md:h-11 items-center rounded-md px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" />
+          <LocaleSwitcher className="inline-flex h-9 max-md:h-11 max-sm:hidden items-center rounded-md px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" />
 
           {/* Theme Switcher */}
           <ThemeCycler />
