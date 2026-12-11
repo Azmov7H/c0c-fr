@@ -16,7 +16,7 @@ import {
 } from '../services/advertisements.service';
 import type { AdVideoStyle } from '@/features/generation/types';
 import { advertisementKeys } from '../lib/query-keys';
-import { renderJobListPollInterval, renderPollIntervalMs } from '../lib/render-status';
+import { alignmentPollIntervalMs, renderJobListPollInterval, renderPollIntervalMs } from '../lib/render-status';
 import type {
     AdvertisementDetail,
     AdvertisementsQuery,
@@ -73,6 +73,13 @@ export function useAdvertisement(id: string) {
         queryKey: advertisementKeys.detail(id),
         queryFn: () => advertisementsService.getById(id),
         enabled: !!id,
+        // The measuring stage reads the alignment job from this detail, so the page has to follow
+        // it while it runs and stop as soon as it is done, failed, or absent.
+        refetchInterval: (query) =>
+            alignmentPollIntervalMs(
+                (query.state.data as { advertisement?: { alignment?: { status: 'queued' | 'running' | 'done' | 'failed' } | null } } | undefined)
+                    ?.advertisement?.alignment
+            ),
     });
 }
 

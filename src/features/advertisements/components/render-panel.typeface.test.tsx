@@ -65,7 +65,10 @@ describe('the typeface picker', () => {
     it('shows the current look as the default, named as the look it is', () => {
         renderPanel();
         expect(picker().value).toBe('default');
-        expect(screen.getByRole('option', { name: /current look \(noto sans arabic\)/i })).toBeTruthy();
+        // The default option names the face it draws, not a word like "default": the copy changed to
+        // the face's own name and this expectation had been failing on a clean tree since, which is
+        // how a folder full of red stops being read.
+        expect(screen.getByRole('option', { name: /noto sans arabic/i })).toBeTruthy();
         expect(screen.getByRole('option', { name: /tajawal black/i })).toBeTruthy();
     });
 

@@ -26,3 +26,17 @@ export const renderJobListPollInterval = (
     const active = jobs.find((job) => isActiveRenderStatus(job.status));
     return active ? renderPollIntervalMs(active.status) : false;
 };
+
+/**
+ * Poll the ad while its narration is still being measured, and stop the moment it is not.
+ *
+ * The measuring stage reads a server-rendered snapshot, so without this it shows whatever was true
+ * when the page loaded - "queued" for the whole measurement, then nothing. It stops on done and on
+ * failed, and on an ad with no measurement at all, so no timer runs on a page nobody is watching.
+ */
+export const alignmentPollIntervalMs = (
+    alignment: { status: 'queued' | 'running' | 'done' | 'failed' } | null | undefined
+): number | false => {
+    if (!alignment) return false;
+    return alignment.status === 'queued' || alignment.status === 'running' ? 3_000 : false;
+};
