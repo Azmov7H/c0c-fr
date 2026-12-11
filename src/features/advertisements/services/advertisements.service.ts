@@ -23,7 +23,17 @@ import type { AdVideoStyle } from '@/features/generation/types';
  * `/api/v1/projects/:id/video/*` routes. Paths deliberately omit `/api/v1`:
  * the Next rewrite in `next.config.ts` adds it when proxying to the API.
  */
-const unwrap = <T>(envelope: ApiEnvelope<T>, fallback: T): T => envelope.data ?? fallback;
+/**
+ * The body of a successful envelope, or the caller's fallback.
+ *
+ * A response that carries no body at all - a refused request the transport answered without one,
+ * a 204, a proxy's empty reply - used to throw "Cannot read properties of undefined (reading
+ * 'data')" here, which is what a person saw when their render allowance was spent: a crash at the
+ * exact moment they needed one clear sentence. An absent envelope is now the same as an absent
+ * field, and the caller's own error path speaks.
+ */
+const unwrap = <T>(envelope: ApiEnvelope<T> | null | undefined, fallback: T): T =>
+    envelope?.data ?? fallback;
 
 /**
  * Only capability-verified fields are sent. Gender/style are intentionally

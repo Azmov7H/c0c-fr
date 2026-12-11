@@ -201,3 +201,15 @@ describe('advertisementsService', () => {
         );
     });
 });
+
+describe('a response with no body', () => {
+    it('does not crash the render start when the transport returns nothing', async () => {
+        // A refused render can come back with no envelope at all. Reading .data off undefined threw
+        // "Cannot read properties of undefined (reading 'data')" in the panel, which is the moment a
+        // person needs one sentence about their allowance rather than a crash.
+        mocks.post.mockResolvedValue({ data: undefined, status: 403, headers: {} });
+
+        await expect(advertisementsService.startRender('ad-1', '720p')).resolves.toBeNull();
+    });
+
+});
