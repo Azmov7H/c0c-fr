@@ -116,7 +116,11 @@
         "fallbackTitle": "These scenes were drawn by the platform, not planned by the AI",
         "fallbackBody": "The AI planner did not answer, so these scenes were built from a standard layout instead of being planned from your script. Nothing in your project is lost. Generate the video again to let the planner try.",
         "fallbackTechnical": "Technical detail: {reason}",
-        "generateTimedOut": "The planner took too long to answer, so this attempt was stopped before it finished. Nothing was lost and nothing was charged. Generate the video again."
+        "generateTimedOut": "The planner took too long to answer, so this attempt was stopped before it finished. Nothing was lost and nothing was charged. Generate the video again.",
+        "blockedNoPermission": "You can view this video but not generate it. Ask whoever owns the project to run it.",
+        "blockedNoScript": "There is no script yet, so there is nothing to plan. Generate the script first.",
+        "blockedGenerating": "A generation is already running for this video. The scenes will appear here when it finishes.",
+        "blockedRegeneratingImages": "The photos are being regenerated. Generate the video once they are done."
     },
     "creativeDirection": {
         "title": "Creative direction",

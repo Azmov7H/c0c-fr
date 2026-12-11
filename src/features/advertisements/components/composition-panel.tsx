@@ -18,6 +18,7 @@ import {
 import { useUrlLocale } from '@/i18n/locale';
 import { getFormatters } from '@/lib/format';
 import { toApiError } from '@/lib/api-error';
+import { generateBlockedReasonKey } from '../lib/composition-generate-state';
 import { isCreditError, isQuotaError } from '@/features/billing/lib/generation-error';
 
 import {
@@ -115,6 +116,13 @@ export function CompositionPanel({ detail, canEdit, compact = false }: Compositi
     const issues = compositionQuery.data?.validationIssues ?? composition?.validationIssues ?? [];
     const voiceMismatch = compositionQuery.data?.voiceLanguageMismatch ?? null;
     const canGenerate = canEdit && Boolean(detail.script);
+    // A disabled button with no reason leaves the person guessing whether the platform is broken.
+    const blockedReasonKey = generateBlockedReasonKey({
+        canEdit,
+        hasScript: Boolean(detail.script),
+        generating: generate.isPending,
+        regeneratingImages: regenerateImages.isPending,
+    });
 
     return (
         <div className="space-y-4">
@@ -166,10 +174,10 @@ export function CompositionPanel({ detail, canEdit, compact = false }: Compositi
                     <CompositionFallbackNotice
                         reason={detail.advertisement.motionFallbackReason}
                     />
-                    {!detail.script ? (
-                        <Alert>
-                            <AlertDescription>{t('composition.scriptRequired')}</AlertDescription>
-                        </Alert>
+                    {blockedReasonKey ? (
+                        <p className="text-sm text-muted-foreground" role="status">
+                            {t(blockedReasonKey)}
+                        </p>
                     ) : null}
 
                     <GateError error={generate.error} feature="ads.motion.generate" />
