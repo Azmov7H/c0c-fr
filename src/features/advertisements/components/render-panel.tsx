@@ -34,6 +34,7 @@ import {
     renderFailureActionKey,
     renderFailureReasonKey,
     renderPollIntervalMs,
+    renderStateForPanel,
 } from '../lib/render-status';
 import { renderStatusLabel, stageLabel } from '../lib/labels';
 import { advertisementsService } from '../services/advertisements.service';
@@ -128,7 +129,11 @@ export function RenderPanel({
     const active = list.find((job) => isActiveRenderStatus(job.status));
     const latest = list[0];
     const polled = useRenderJob(id, active?.id);
-    const job = polled.data ?? active ?? latest;
+    const rawJob = polled.data ?? active ?? latest;
+    // A job row that still says queued while the advertisement already carries the finished file is
+    // the panel telling him the platform is stuck when it is not. The file wins.
+    const jobState = renderStateForPanel(rawJob, detail.advertisement);
+    const job = rawJob && jobState && jobState !== rawJob.status ? { ...rawJob, status: jobState } : rawJob;
 
     const [captions, setCaptions] = useState(detail.advertisement.captions ?? true);
     const [onVideoText, setOnVideoText] = useState(detail.advertisement.onVideoText ?? false);

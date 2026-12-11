@@ -101,3 +101,26 @@ export const renderFailureActionKey = (code?: string | null): string => {
     if (code && restart.includes(code)) return 'render.failureAction.startAgain';
     return 'render.failureAction.none';
 };
+
+/**
+ * The state the panel should show, when the job row and the finished file disagree.
+ *
+ * He watched a card say "queued, 0%" for a render whose file was already uploaded. The job row is
+ * the truth about the worker, but the file is the truth about the outcome: if the advertisement
+ * carries an MP4 that was written after this job started, the render finished, whatever the row
+ * still says. Showing a finished render as queued is the one thing this panel must never do - it is
+ * the state a person watches when they are deciding whether the platform works.
+ */
+export const renderStateForPanel = (
+    job: { status: RenderJobStatus; startedAt?: string | null } | null | undefined,
+    advertisement: { mp4Url: string | null; lastRenderedAt: string | null }
+): RenderJobStatus | null => {
+    if (!job) return null;
+    if (!isActiveRenderStatus(job.status)) return job.status;
+    const renderedAt = advertisement.lastRenderedAt ? Date.parse(advertisement.lastRenderedAt) : NaN;
+    const startedAt = job.startedAt ? Date.parse(job.startedAt) : NaN;
+    if (advertisement.mp4Url && Number.isFinite(renderedAt) && (!Number.isFinite(startedAt) || renderedAt >= startedAt)) {
+        return 'completed';
+    }
+    return job.status;
+};

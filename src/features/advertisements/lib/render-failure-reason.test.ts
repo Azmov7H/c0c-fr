@@ -43,3 +43,27 @@ describe('render failure reasons', () => {
         }
     });
 });
+
+import { renderStateForPanel } from './render-status';
+
+describe('the state the render panel shows', () => {
+    const ad = (mp4Url: string | null, lastRenderedAt: string | null) => ({ mp4Url, lastRenderedAt });
+
+    it('shows a finished render as done even when the job row still says queued', () => {
+        expect(
+            renderStateForPanel({ status: 'queued', startedAt: '2026-12-11T15:00:00.000Z' }, ad('https://x/y.mp4', '2026-12-11T15:12:00.000Z'))
+        ).toBe('completed');
+    });
+
+    it('keeps a genuinely live job live when there is no file from it', () => {
+        expect(renderStateForPanel({ status: 'rendering', startedAt: '2026-12-11T15:00:00.000Z' }, ad(null, null))).toBe('rendering');
+        expect(
+            renderStateForPanel({ status: 'queued', startedAt: '2026-12-11T15:00:00.000Z' }, ad('https://x/old.mp4', '2026-12-11T14:00:00.000Z'))
+        ).toBe('queued');
+    });
+
+    it('never overrides a terminal state, and has nothing to say without a job', () => {
+        expect(renderStateForPanel({ status: 'failed', startedAt: '2026-12-11T15:00:00.000Z' }, ad(null, null))).toBe('failed');
+        expect(renderStateForPanel(null, ad('https://x/y.mp4', '2026-12-11T15:12:00.000Z'))).toBeNull();
+    });
+});
