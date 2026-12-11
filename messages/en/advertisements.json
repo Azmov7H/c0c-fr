@@ -194,6 +194,7 @@
 
         "styleLabel": "Animation style",
         "style": { "images": "Slides of photographs", "animation": "Animated scenes", "hybrid": "Photographs and drawn scenes" },
+        "styleNeedsScenes": "This style has no drawn scenes for this ad yet. Generate the video again to draw it, or pick slides of photographs.",
         "typeface": "Typeface",
         "typefaceDefault": "Current look (Noto Sans Arabic)",
         "typefaceTajawal": "Tajawal Black",
@@ -263,6 +264,7 @@
         "renderQueued": "Render queued",
         "renderFailed": "Could not start the render",
             "typefaceFailed": "The typeface could not be saved.",
+            "styleFailed": "The video style could not be saved.",
         "sceneUpdated": "Scene updated",
         "imagesRegenerated": "Scene images regenerated",
         "imagesFailed": "Could not regenerate the scene images",

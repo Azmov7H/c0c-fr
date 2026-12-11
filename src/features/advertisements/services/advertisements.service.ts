@@ -16,6 +16,7 @@ import type {
     SetVoiceSource,
     VideoPreview,
 } from '../types';
+import type { AdVideoStyle } from '@/features/generation/types';
 
 /**
  * Frontend seam for the authoritative `/api/v1/advertisements/*` and
@@ -328,6 +329,19 @@ export const advertisementsService = {
         const response = await apiClient.patch<ApiEnvelope<AdvertisementDetail>>(
             `/advertisements/${id}/video/typeface`,
             { typeface }
+        );
+        return unwrap(response.data, null as unknown as AdvertisementDetail);
+    },
+
+    /**
+     * The style the ad is drawn in. The three are different documents, not a label: images draws the
+     * photograph composition, animation the drawn scenes on their own ground, hybrid the drawn scenes
+     * with the ad's photographs behind the story beats.
+     */
+    setVideoStyle: async (id: string, videoStyle: AdVideoStyle): Promise<AdvertisementDetail> => {
+        const response = await apiClient.patch<ApiEnvelope<AdvertisementDetail>>(
+            `/advertisements/${id}/video/style`,
+            { videoStyle }
         );
         return unwrap(response.data, null as unknown as AdvertisementDetail);
     },
