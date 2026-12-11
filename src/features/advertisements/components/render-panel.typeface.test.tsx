@@ -8,13 +8,14 @@ import { NextIntlClientProvider } from 'next-intl';
 import { detailFixture } from '../../../../tests/helpers/advertisements';
 import { RenderPanel } from './render-panel';
 
-const mocks = vi.hoisted(() => ({ setTypeface: vi.fn() }));
+const mocks = vi.hoisted(() => ({ setTypeface: vi.fn(), setVideoStyle: vi.fn() }));
 
 vi.mock('../hooks/use-advertisements', () => ({
     useRenderJobs: () => ({ data: [], error: null, refetch: vi.fn() }),
     useRenderJob: () => ({ data: undefined }),
     useStartRender: () => ({ isPending: false, error: null, mutate: vi.fn() }),
     useSetTypeface: () => ({ isPending: false, mutate: mocks.setTypeface }),
+    useSetVideoStyle: () => ({ isPending: false, mutate: mocks.setVideoStyle }),
     useCancelRender: () => ({ isPending: false, mutate: vi.fn() }),
     useRetryRender: () => ({ isPending: false, mutate: vi.fn() }),
     useDownloadRender: () => ({ isPending: false, mutate: vi.fn() }),
@@ -37,11 +38,26 @@ const picker = () => screen.getByLabelText('Typeface') as HTMLSelectElement;
 afterEach(cleanup);
 
 describe('the four choices the form promised', () => {
-    it('shows the animation style the ad holds, since this panel cannot change it', () => {
+    it('offers all three styles, with the one the ad holds chosen', () => {
         const detail = detailFixture({ renderJobs: [] });
         detail.advertisement.videoStyle = 'animation';
         renderPanel(detail);
-        expect(screen.getByLabelText('Animation style').textContent).toBe('Animated scenes');
+        const choices = screen.getAllByRole('button').filter((node) => node.getAttribute('aria-pressed') !== null);
+        expect(choices.map((node) => node.textContent)).toEqual([
+            'Slides of photographs',
+            'Animated scenes',
+            'Photographs and drawn scenes',
+        ]);
+        expect(choices[1].getAttribute('aria-pressed')).toBe('true');
+        expect(choices[0].getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('saves the style on the ad, so the next render draws it', () => {
+        const detail = detailFixture({ renderJobs: [] });
+        detail.advertisement.videoStyle = 'images';
+        renderPanel(detail);
+        fireEvent.click(screen.getByRole('button', { name: 'Photographs and drawn scenes' }));
+        expect(mocks.setVideoStyle).toHaveBeenCalledWith('hybrid');
     });
 });
 

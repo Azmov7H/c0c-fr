@@ -13,6 +13,7 @@ vi.mock('../hooks/use-advertisements', () => ({
     useRenderJob: () => ({ data: undefined }),
     useStartRender: () => ({ isPending: false, error: null, mutate: vi.fn() }),
     useSetTypeface: () => ({ isPending: false, mutate: vi.fn() }),
+    useSetVideoStyle: () => ({ isPending: false, mutate: vi.fn() }),
     useCancelRender: () => ({ isPending: false, mutate: vi.fn() }),
     useRetryRender: () => ({ isPending: false, mutate: vi.fn() }),
     useDownloadRender: () => ({ isPending: false, mutate: vi.fn() }),

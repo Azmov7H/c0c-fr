@@ -193,6 +193,7 @@
 
         "styleLabel": "أسلوب الأنيميشن",
         "style": { "images": "شرائح صور", "animation": "مشاهد متحركة", "hybrid": "صور ومشاهد مرسومة" },
+        "styleNeedsScenes": "الأسلوب ده لسه مالوش مشاهد مرسومة للإعلان ده. ولّد الفيديو تاني علشان يترسم، أو اختار شرائح صور.",
         "typeface": "الخط",
         "typefaceDefault": "الشكل الحالي (Noto Sans Arabic)",
         "typefaceTajawal": "تجوال بلاك",
@@ -263,6 +264,7 @@
         "renderQueued": "تمت إضافة التصيير إلى الطابور",
         "renderFailed": "تعذّر بدء التصيير",
             "typefaceFailed": "مقدرناش نحفظ الخط.",
+            "styleFailed": "مقدرناش نحفظ أسلوب الفيديو.",
         "sceneUpdated": "تم تحديث المشهد",
         "imagesRegenerated": "تم إعادة توليد صور المشاهد",
         "imagesFailed": "تعذّر إعادة توليد صور المشاهد",

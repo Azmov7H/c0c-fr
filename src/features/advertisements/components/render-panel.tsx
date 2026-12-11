@@ -26,7 +26,9 @@ import {
     useRetryRender,
     useStartRender,
     useSetTypeface,
+    useSetVideoStyle,
 } from '../hooks/use-advertisements';
+import { AD_VIDEO_STYLES } from '@/features/generation/types';
 import { renderPollIntervalMs, isActiveRenderStatus } from '../lib/render-status';
 import { renderStatusLabel } from '../lib/labels';
 import { advertisementsService } from '../services/advertisements.service';
@@ -124,6 +126,7 @@ export function RenderPanel({
     const [captions, setCaptions] = useState(detail.advertisement.captions ?? true);
     const [onVideoText, setOnVideoText] = useState(detail.advertisement.onVideoText ?? false);
     const setTypeface = useSetTypeface(id);
+    const setVideoStyle = useSetVideoStyle(id);
     const start = useStartRender(id);
     const cancel = useCancelRender(id);
     const retry = useRetryRender(id);
@@ -164,15 +167,38 @@ export function RenderPanel({
                         />
                         {t('render.captions')}
                     </label>
-                    {/* The animation style is chosen in the creation form, before the video exists.
-                        It is shown here because a person opening this panel should see all four
-                        choices as the ad holds them, not only the three this panel can change. */}
-                    <div className="flex items-center gap-2 text-xs font-medium">
-                        {t('render.styleLabel')}
-                        <span aria-label={t('render.styleLabel')} className="rounded-md border border-input bg-muted/40 px-2 py-1.5 text-sm">
-                            {t(`render.style.${detail.advertisement.videoStyle ?? 'images'}`)}
-                        </span>
-                    </div>
+                    {/* The style is a choice, not a label: the three are different documents, so the
+                        panel lets a person change it on the ad they already have. A style the ad cannot
+                        be drawn in yet says so here rather than coming back as a different video. */}
+                    <fieldset className="space-y-2">
+                        <legend className="text-xs font-medium">{t('render.styleLabel')}</legend>
+                        <div className="flex flex-wrap gap-2">
+                            {AD_VIDEO_STYLES.map((option) => {
+                                const current = (detail.advertisement.videoStyle ?? 'images') === option;
+                                return (
+                                    <button
+                                        key={option}
+                                        type="button"
+                                        onClick={() => {
+                                            if (!current) setVideoStyle.mutate(option);
+                                        }}
+                                        aria-pressed={current}
+                                        disabled={Boolean(activeJob) || setVideoStyle.isPending}
+                                        className={`rounded-md border px-2.5 py-1.5 text-sm ${
+                                            current
+                                                ? 'border-primary bg-primary/10 text-foreground'
+                                                : 'border-input text-muted-foreground'
+                                        }`}
+                                    >
+                                        {t(`render.style.${option}`)}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        {detail.advertisement.drawFallbackReason ? (
+                            <p className="text-xs text-muted-foreground">{t('render.styleNeedsScenes')}</p>
+                        ) : null}
+                    </fieldset>
                     <label className="flex items-center gap-2 text-xs font-medium">
                         {t('render.typeface')}
                         <select

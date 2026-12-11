@@ -14,6 +14,7 @@ import {
     advertisementsService,
     type VoiceoverGenerationRequest,
 } from '../services/advertisements.service';
+import type { AdVideoStyle } from '@/features/generation/types';
 import { advertisementKeys } from '../lib/query-keys';
 import { renderJobListPollInterval, renderPollIntervalMs } from '../lib/render-status';
 import type {
@@ -384,6 +385,19 @@ export function useSetTypeface(id: string) {
             void queryClient.invalidateQueries({ queryKey: advertisementKeys.renderJobs(id) });
         },
         onError: (error) => toast.error(toApiError(error, t('toast.typefaceFailed')).message),
+    });
+}
+
+export function useSetVideoStyle(id: string) {
+    const queryClient = useQueryClient();
+    const t = useTranslations('advertisements');
+    return useMutation({
+        mutationFn: (videoStyle: AdVideoStyle) => advertisementsService.setVideoStyle(id, videoStyle),
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: advertisementKeys.detail(id) });
+            void queryClient.invalidateQueries({ queryKey: advertisementKeys.renderJobs(id) });
+        },
+        onError: (error) => toast.error(toApiError(error, t('toast.styleFailed')).message),
     });
 }
 
