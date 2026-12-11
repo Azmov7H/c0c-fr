@@ -145,14 +145,14 @@ export function RenderPanel({
                         </CardTitle>
                         <CardDescription>{t('render.description')}</CardDescription>
                     </div>
-                    <label className="flex items-center gap-2 text-xs font-medium">
+                    <label className="flex min-w-0 max-w-full items-center gap-2 text-xs font-medium">
                         {t('render.resolution')}
                         <select
                             value={resolution}
                             onChange={(event) => setResolution(event.target.value as '720p' | '1080p')}
                             disabled={Boolean(activeJob) || start.isPending}
                             aria-label={t('render.resolution')}
-                            className="flex h-9 rounded-md border border-input bg-background px-2 py-1 text-sm"
+                            className="flex h-9 min-w-0 max-w-full max-sm:max-w-[11rem] rounded-md border border-input bg-background px-2 py-1 text-sm"
                         >
                             <option value="720p">720p</option>
                             <option value="1080p">1080p</option>
@@ -199,7 +199,7 @@ export function RenderPanel({
                             <p className="text-xs text-muted-foreground">{t('render.styleNeedsScenes')}</p>
                         ) : null}
                     </fieldset>
-                    <label className="flex items-center gap-2 text-xs font-medium">
+                    <label className="flex min-w-0 max-w-full items-center gap-2 text-xs font-medium">
                         {t('render.typeface')}
                         <select
                             value={detail.advertisement.typeface ?? 'default'}
@@ -208,7 +208,7 @@ export function RenderPanel({
                             }
                             disabled={Boolean(activeJob) || setTypeface.isPending}
                             aria-label={t('render.typeface')}
-                            className="flex h-9 rounded-md border border-input bg-background px-2 py-1 text-sm"
+                            className="flex h-9 min-w-0 max-w-full max-sm:max-w-[11rem] rounded-md border border-input bg-background px-2 py-1 text-sm"
                         >
                             {/* The default is named as the current look, so leaving it alone reads as
                                 a choice rather than as changing something. */}
