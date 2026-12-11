@@ -31,6 +31,7 @@
         "en": "الإنجليزية"
     },
     "jobStatus": {
+        "aligning": "قياس الكلمات على الصوت",
         "queued": "في الطابور",
         "rendering": "تصيير الإطارات",
         "processingAudio": "مزج الصوت",
@@ -191,6 +192,8 @@
         "captions": "اكتب الكابشن على الفيديو",
 "captionsEstimatedTitle": "الكابشن على توقيت تقريبي",
 "captionsEstimated": "الكابشن في الفيديو ده على توقيت تقريبي، مش مقيس على الصوت.",
+"aligningProgress": "{percent}% — {done} من {windows}",
+"aligningQueued": "الكلمات في الطريق للقياس.",
         "onVideoText": "اكتب النص على الفيديو",
 
         "styleLabel": "أسلوب الأنيميشن",

@@ -34,6 +34,7 @@ import { renderStatusLabel } from '../lib/labels';
 import { advertisementsService } from '../services/advertisements.service';
 import type { AdvertisementDetail } from '../types';
 import { GateError } from './gate-error';
+import { AlignmentStage } from './alignment-stage';
 import { CaptionsTimingNotice } from './captions-timing-notice';
 import { ImageDegradationNotice } from './image-degradation-notice';
 import { RenderCostGate } from './render-cost-gate';
@@ -269,6 +270,10 @@ export function RenderPanel({
                         </Button>
                     </Alert>
                 ) : null}
+
+                {/* The measuring stage sits where the person would press render, because that is
+                    where the question "are the captions ready?" comes up. */}
+                <AlignmentStage alignment={detail.advertisement.alignment} />
 
                 {!activeJob ? (
                     <RenderCostGate

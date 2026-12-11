@@ -43,6 +43,25 @@ export interface AdvertisementList {
     total: number;
 }
 
+/**
+ * The narration's measurement as the panel needs it: whether one is still coming, how far it has
+ * got, and the named reason when it failed. Null when the ad has no measurement at all.
+ */
+export interface AlignmentJobView {
+    status: 'queued' | 'running' | 'done' | 'failed';
+    progress: {
+        done: number;
+        windows: number;
+        elapsedMs: number;
+        audioSec?: number;
+        failedWindows?: number;
+    } | null;
+    failure: { code: string; message: string } | null;
+    audioAssetId: string;
+    startedAt: string | null;
+    finishedAt: string | null;
+}
+
 export interface AdvertisementRecord {
     id: string;
     projectId: string;
@@ -66,6 +85,8 @@ export interface AdvertisementRecord {
     voiceover: VoiceoverRecord | null;
     audioAssetId: string | null;
     audioAnalysis: AudioAnalysis | null;
+    /** The measurement job behind audioAnalysis. Absent on older records and on ads with no narration. */
+    alignment?: AlignmentJobView | null;
     motionVersion: number;
     compositionHash: string | null;
     motionGeneratedBy: 'ai' | 'fallback' | null;

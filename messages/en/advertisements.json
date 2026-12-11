@@ -31,6 +31,7 @@
         "en": "English"
     },
     "jobStatus": {
+        "aligning": "Measuring the words against the voice",
         "queued": "Queued",
         "rendering": "Rendering frames",
         "processingAudio": "Mixing audio",
@@ -192,6 +193,8 @@
         "captions": "Burn captions into the video",
 "captionsEstimatedTitle": "Captions on estimated timing",
 "captionsEstimated": "The captions in this video use estimated timing, not measured against the voice.",
+"aligningProgress": "{percent}% — {done} of {windows}",
+"aligningQueued": "The words are queued for measuring.",
         "onVideoText": "Draw the words over the picture",
 
         "styleLabel": "Animation style",
