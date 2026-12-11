@@ -30,6 +30,7 @@ import {
 import type { AdvertisementDetail, AdvertisementImage } from '../types';
 import { CreativeDirectionPanel } from './creative-direction-panel';
 import { GateError } from './gate-error';
+import { CompositionFallbackNotice } from './composition-fallback-notice';
 import { ImageDegradationNotice } from './image-degradation-notice';
 import { PreviewPlayer } from './preview-player';
 
@@ -160,6 +161,9 @@ export function CompositionPanel({ detail, canEdit, compact = false }: Compositi
                 <CardContent className="space-y-3">
                     <ImageDegradationNotice
                         degradation={detail.advertisement.imageDegradation}
+                    />
+                    <CompositionFallbackNotice
+                        reason={detail.advertisement.motionFallbackReason}
                     />
                     {!detail.script ? (
                         <Alert>

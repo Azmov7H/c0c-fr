@@ -112,7 +112,10 @@
         "degradedTitle": "Some photos in this video do not match their scene",
         "degradedRepeated": "The same photo is used in more than one scene.",
         "degradedTopic": "{count} scene(s) fell back to your project topic instead of a scene-specific search.",
-        "degradedWeak": "{count} scene(s) have no photo that matched the scene."
+        "degradedWeak": "{count} scene(s) have no photo that matched the scene.",
+        "fallbackTitle": "These scenes were drawn by the platform, not planned by the AI",
+        "fallbackBody": "The AI planner did not answer, so these scenes were built from a standard layout instead of being planned from your script. Nothing in your project is lost. Generate the video again to let the planner try.",
+        "fallbackTechnical": "Technical detail: {reason}"
     },
     "creativeDirection": {
         "title": "Creative direction",
