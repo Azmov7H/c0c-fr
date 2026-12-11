@@ -173,6 +173,7 @@ export function CompositionPanel({ detail, canEdit, compact = false }: Compositi
                     />
                     <CompositionFallbackNotice
                         reason={detail.advertisement.motionFallbackReason}
+                        generatedBy={detail.advertisement.motionGeneratedBy}
                     />
                     {blockedReasonKey ? (
                         <p className="text-sm text-muted-foreground" role="status">
