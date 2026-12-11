@@ -59,3 +59,24 @@ describe('toApiError', () => {
         }
     });
 });
+
+describe('a request the client gave up on', () => {
+    it('never shows the transport text to a person', () => {
+        const abort = Object.assign(new Error('signal timed out'), { name: 'AbortError' });
+        const error = toApiError(abort, 'The planner took too long to answer. Nothing was lost — try again.');
+        expect(error.code).toBe('REQUEST_ABORTED');
+        expect(error.message).toBe('The planner took too long to answer. Nothing was lost — try again.');
+    });
+
+    it('treats a bare abort message as an abort too', () => {
+        const error = toApiError(new Error('The operation was aborted.'), 'Try again.');
+        expect(error.code).toBe('REQUEST_ABORTED');
+        expect(error.message).toBe('Try again.');
+    });
+
+    it('still passes a real server message through', () => {
+        const error = toApiError(new Error('CONTENT_PACKAGE_NOT_READY'), 'fallback');
+        expect(error.code).toBe('UNEXPECTED_ERROR');
+        expect(error.message).toBe('CONTENT_PACKAGE_NOT_READY');
+    });
+});

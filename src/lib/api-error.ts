@@ -37,6 +37,17 @@ export function toApiError(error: unknown, fallbackMessage: string): ApiError {
     if (error instanceof ApiError) return error;
 
     if (error instanceof Error) {
+        // A request the client gave up on has no message worth showing: the browser writes "signal
+        // timed out" or "The operation was aborted", which is about the transport, not the product.
+        // The caller's own sentence is the honest one - it can say what was being done and what to
+        // do next - so an abort never reaches the screen as DOM noise.
+        const aborted =
+            error.name === 'AbortError' ||
+            error.name === 'TimeoutError' ||
+            /signal timed out|the operation was aborted|aborted/i.test(error.message);
+        if (aborted) {
+            return new ApiError({ code: 'REQUEST_ABORTED', message: fallbackMessage, status: 0 });
+        }
         return new ApiError({
             code: 'UNEXPECTED_ERROR',
             message: error.message || fallbackMessage,

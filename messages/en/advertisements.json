@@ -115,7 +115,8 @@
         "degradedWeak": "{count} scene(s) have no photo that matched the scene.",
         "fallbackTitle": "These scenes were drawn by the platform, not planned by the AI",
         "fallbackBody": "The AI planner did not answer, so these scenes were built from a standard layout instead of being planned from your script. Nothing in your project is lost. Generate the video again to let the planner try.",
-        "fallbackTechnical": "Technical detail: {reason}"
+        "fallbackTechnical": "Technical detail: {reason}",
+        "generateTimedOut": "The planner took too long to answer, so this attempt was stopped before it finished. Nothing was lost and nothing was charged. Generate the video again."
     },
     "creativeDirection": {
         "title": "Creative direction",

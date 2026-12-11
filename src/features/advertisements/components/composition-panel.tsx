@@ -18,6 +18,7 @@ import {
 import { useUrlLocale } from '@/i18n/locale';
 import { getFormatters } from '@/lib/format';
 import { toApiError } from '@/lib/api-error';
+import { isCreditError, isQuotaError } from '@/features/billing/lib/generation-error';
 
 import {
     useComposition,
@@ -172,6 +173,13 @@ export function CompositionPanel({ detail, canEdit, compact = false }: Compositi
                     ) : null}
 
                     <GateError error={generate.error} feature="ads.motion.generate" />
+                    {generate.error && !isQuotaError(generate.error) && !isCreditError(generate.error) ? (
+                        <Alert>
+                            <AlertDescription>
+                                {toApiError(generate.error, t('composition.generateTimedOut')).message}
+                            </AlertDescription>
+                        </Alert>
+                    ) : null}
 
                     {compositionQuery.error ? (
                         <Alert variant="destructive">
