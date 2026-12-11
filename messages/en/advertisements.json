@@ -190,6 +190,8 @@
         "description": "A separate worker captures frames, mixes narration and uploads the MP4 to Cloudinary.",
         "resolution": "Resolution",
         "captions": "Burn captions into the video",
+"captionsEstimatedTitle": "Captions on estimated timing",
+"captionsEstimated": "The captions in this video use estimated timing, not measured against the voice.",
         "onVideoText": "Draw the words over the picture",
 
         "styleLabel": "Animation style",

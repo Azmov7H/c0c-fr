@@ -116,6 +116,8 @@ export interface AudioAnalysis {
     durationSource: 'probe' | 'fallback';
     segments: AudioSegment[];
     wordTimings?: unknown[];
+    /** How the word times were produced. Absent when the narration was never measured. */
+    wordTimingSource?: 'measured' | 'measured-alignment' | null;
 }
 
 export interface VoiceoverSegment {

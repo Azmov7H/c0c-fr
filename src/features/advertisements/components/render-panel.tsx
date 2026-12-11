@@ -34,6 +34,7 @@ import { renderStatusLabel } from '../lib/labels';
 import { advertisementsService } from '../services/advertisements.service';
 import type { AdvertisementDetail } from '../types';
 import { GateError } from './gate-error';
+import { CaptionsTimingNotice } from './captions-timing-notice';
 import { ImageDegradationNotice } from './image-degradation-notice';
 import { RenderCostGate } from './render-cost-gate';
 
@@ -362,6 +363,9 @@ export function RenderPanel({
                                 <ImageDegradationNotice
                                     degradation={detail.advertisement.imageDegradation}
                                 />
+                                {/* Same reason: a finished video is where nobody looks for a
+                                    caption that was never measured against the voice. */}
+                                <CaptionsTimingNotice analysis={detail.advertisement.audioAnalysis} />
                                 <FinalVideoPlayer
                                     id={id}
                                     mp4Url={job.output?.mp4Url ?? detail.advertisement.mp4Url}
