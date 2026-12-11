@@ -80,6 +80,7 @@
         "confirmed": "تم الاكتشاف: {language} ({confidence}٪)"
     },
     "composition": {
+        "scenesPlanSummary": "المشاهد المخططة: {count} · {kinds}",
         "title": "تركيب الحركة",
         "description": "تُولَّد المشاهد من نص المشروع والصور المختارة. لا يُقبل HTML أو JavaScript خام من النموذج.",
         "generate": "توليد فيديو",

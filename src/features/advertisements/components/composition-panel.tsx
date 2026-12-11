@@ -117,6 +117,22 @@ export function CompositionPanel({ detail, canEdit, compact = false }: Compositi
     const voiceMismatch = compositionQuery.data?.voiceLanguageMismatch ?? null;
     const canGenerate = canEdit && Boolean(detail.script);
     // A disabled button with no reason leaves the person guessing whether the platform is broken.
+    // What the drawn plan intends, in one line: a person should be able to see a plan that draws
+    // nine kinetic scenes before paying a render to find out.
+    const scenesPlanSummary = (() => {
+        const plan = detail.advertisement.scenesPlan;
+        if (!plan || plan.sceneCount === 0) return null;
+        const counts = new Map<string, number>();
+        for (const scene of plan.scenes) {
+            const kinds = scene.components.length > 0 ? scene.components : ['nothing'];
+            for (const kind of kinds) counts.set(kind, (counts.get(kind) ?? 0) + 1);
+        }
+        const kinds = [...counts.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .map(([kind, n]) => `${kind} ${n}`)
+            .join(' · ');
+        return { count: plan.sceneCount, kinds };
+    })();
     const blockedReasonKey = generateBlockedReasonKey({
         canEdit,
         hasScript: Boolean(detail.script),
@@ -175,6 +191,14 @@ export function CompositionPanel({ detail, canEdit, compact = false }: Compositi
                         reason={detail.advertisement.motionFallbackReason}
                         generatedBy={detail.advertisement.motionGeneratedBy}
                     />
+                    {scenesPlanSummary ? (
+                        <p className="text-sm text-muted-foreground" role="status">
+                            {t('composition.scenesPlanSummary', {
+                                count: scenesPlanSummary.count,
+                                kinds: scenesPlanSummary.kinds,
+                            })}
+                        </p>
+                    ) : null}
                     {blockedReasonKey ? (
                         <p className="text-sm text-muted-foreground" role="status">
                             {t(blockedReasonKey)}

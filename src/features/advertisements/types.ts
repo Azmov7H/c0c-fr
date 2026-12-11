@@ -101,6 +101,21 @@ export interface AdvertisementRecord {
     videoStyle: 'images' | 'animation' | 'hybrid';
     /** The display face the drawn video uses. 'default' is the engine's own face, today's look. */
     typeface: 'default' | 'tajawal';
+    /**
+     * The drawn plan, read-only: what each scene intends to draw. Null when there is no plan.
+     * Exposed so a person can judge a plan before spending a render on it.
+     */
+    scenesPlan: {
+        sceneCount: number;
+        scenePaths: string[];
+        scenes: Array<{
+            id: string;
+            section: string | null;
+            start: number | null;
+            end: number | null;
+            components: string[];
+        }>;
+    } | null;
     renderStale: boolean;
     /**
      * Which builder actually drew the last finished render, and why it is not the style the ad chose

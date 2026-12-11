@@ -80,6 +80,7 @@
         "confirmed": "Detected: {language} ({confidence}%)"
     },
     "composition": {
+        "scenesPlanSummary": "Planned scenes: {count} · {kinds}",
         "title": "Motion composition",
         "description": "Scenes are generated from the project script and selected imagery. No raw HTML or script is accepted from the model.",
         "generate": "Generate video",
