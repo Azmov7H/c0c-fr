@@ -41,7 +41,11 @@ export function AlignmentStage({ alignment }: { alignment: AlignmentJobView | nu
                         </p>
                     </>
                 ) : (
-                    <p className="text-xs break-words">{t('render.aligningQueued')}</p>
+                    // Running but no window finished yet is not the same as queued: saying "queued"
+                    // to someone whose measurement has already started is simply wrong.
+                    <p className="text-xs break-words">
+                        {t(alignment.status === 'running' ? 'render.aligningStarted' : 'render.aligningQueued')}
+                    </p>
                 )}
             </AlertDescription>
         </Alert>

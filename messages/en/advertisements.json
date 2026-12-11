@@ -196,6 +196,7 @@
 "drawNow": "Draw now without waiting",
 "aligningProgress": "{percent}% — {done} of {windows}",
 "aligningQueued": "The words are queued for measuring.",
+"aligningStarted": "The measurement has started.",
         "onVideoText": "Draw the words over the picture",
 
         "styleLabel": "Animation style",

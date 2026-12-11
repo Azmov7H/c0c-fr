@@ -195,6 +195,7 @@
 "drawNow": "ارسم الآن من غير انتظار",
 "aligningProgress": "{percent}% — {done} من {windows}",
 "aligningQueued": "الكلمات في الطريق للقياس.",
+"aligningStarted": "القياس بدأ على الصوت.",
         "onVideoText": "اكتب النص على الفيديو",
 
         "styleLabel": "أسلوب الأنيميشن",

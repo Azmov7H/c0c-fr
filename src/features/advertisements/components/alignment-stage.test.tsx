@@ -47,6 +47,13 @@ describe('AlignmentStage', () => {
         expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
     });
 
+    it('says the measurement started when it is running but no window has finished', () => {
+        renderStage(job({ status: 'running', progress: null }));
+
+        expect(screen.getByRole('status')).toHaveTextContent(/measurement has started/i);
+        expect(screen.getByRole('status')).not.toHaveTextContent(/queued for measuring/i);
+    });
+
     it('says nothing once the measurement is done', () => {
         const { container } = renderStage(job({ status: 'done', finishedAt: '2026-12-11T07:57:03.852Z' }));
 
