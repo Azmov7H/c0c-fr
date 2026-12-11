@@ -16,7 +16,12 @@ import {
 } from '../services/advertisements.service';
 import type { AdVideoStyle } from '@/features/generation/types';
 import { advertisementKeys } from '../lib/query-keys';
-import { alignmentPollIntervalMs, renderJobListPollInterval, renderPollIntervalMs } from '../lib/render-status';
+import {
+    alignmentPollIntervalMs,
+    pollIntervalAfterError,
+    renderJobListPollInterval,
+    renderPollIntervalMs,
+} from '../lib/render-status';
 import type {
     AdvertisementDetail,
     AdvertisementsQuery,
@@ -344,7 +349,11 @@ export function useRenderJobs(id: string, enabled = true) {
         // Sockets are an optimisation. When a render event is missed (or Socket.IO
         // is unavailable), the list still follows the active job over HTTP and
         // stops as soon as every job reaches a terminal state.
-        refetchInterval: (query) => renderJobListPollInterval(query.state.data ?? []),
+        refetchInterval: (query) =>
+            pollIntervalAfterError(query.state.status, renderJobListPollInterval(query.state.data ?? [])),
+        // Coming back to a tab must re-read, not trust the snapshot from before it was hidden.
+        refetchOnWindowFocus: 'always',
+        staleTime: 0,
     });
 }
 
@@ -353,7 +362,10 @@ export function useRenderJob(id: string, jobId?: string) {
         queryKey: advertisementKeys.renderJob(id, jobId ?? ''),
         queryFn: () => advertisementsService.getRenderJob(id, jobId!),
         enabled: !!id && !!jobId,
-        refetchInterval: (query) => renderPollIntervalMs(query.state.data?.status),
+        refetchInterval: (query) =>
+            pollIntervalAfterError(query.state.status, renderPollIntervalMs(query.state.data?.status)),
+        refetchOnWindowFocus: 'always',
+        staleTime: 0,
     });
 }
 

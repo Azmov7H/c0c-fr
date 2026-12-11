@@ -30,7 +30,7 @@ import {
 } from '../hooks/use-advertisements';
 import { AD_VIDEO_STYLES } from '@/features/generation/types';
 import { renderPollIntervalMs, isActiveRenderStatus } from '../lib/render-status';
-import { renderStatusLabel } from '../lib/labels';
+import { renderStatusLabel, stageLabel } from '../lib/labels';
 import { advertisementsService } from '../services/advertisements.service';
 import type { AdvertisementDetail } from '../types';
 import { GateError } from './gate-error';
@@ -327,7 +327,10 @@ export function RenderPanel({
                                 <p className="text-xs text-muted-foreground">
                                     {t('render.progress', {
                                         percent: formatters.number(job.progress.percent),
-                                        stage: job.progress.stage,
+                                        // The stage arrives as a wire enum ("queued") until the
+                                        // worker sets a real one, and a raw enum inside an Arabic
+                                        // sentence reads as a bug to the person watching.
+                                        stage: stageLabel(t, job.progress.stage),
                                     })}
                                 </p>
                                 {job.waiting ? (

@@ -38,7 +38,9 @@
         "finalizing": "Finalizing",
         "completed": "Completed",
         "failed": "Failed",
-        "cancelled": "Cancelled"
+        "cancelled": "Cancelled",
+                "validating": "Validating the video",
+                "working": "In progress"
     },
     "list": {
         "emptyTitle": "No advertisements yet",

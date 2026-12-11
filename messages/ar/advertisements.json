@@ -38,7 +38,9 @@
         "finalizing": "الإنهاء",
         "completed": "مكتمل",
         "failed": "فاشل",
-        "cancelled": "ملغي"
+        "cancelled": "ملغي",
+                "validating": "التحقق من الفيديو",
+                "working": "قيد التنفيذ"
     },
     "list": {
         "emptyTitle": "لا توجد إعلانات بعد",

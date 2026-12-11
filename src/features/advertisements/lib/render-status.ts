@@ -40,3 +40,13 @@ export const alignmentPollIntervalMs = (
     if (!alignment) return false;
     return alignment.status === 'queued' || alignment.status === 'running' ? 3_000 : false;
 };
+
+/**
+ * A failed refetch must not stop the clock.
+ *
+ * A panel that quietly stops polling after one bad response told him his render had not started
+ * while the file was already uploaded. On error the query keeps trying on a slower beat instead of
+ * going quiet, and goes back to the normal cadence as soon as a fetch lands.
+ */
+export const pollIntervalAfterError = (queryStatus: string, base: number | false): number | false =>
+    queryStatus === 'error' ? 5_000 : base;

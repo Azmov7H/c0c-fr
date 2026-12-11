@@ -51,3 +51,25 @@ export function voiceSourceLabel(t: AdvertisementsTranslator, source: VoiceSourc
         case 'none': return t('voice.none');
     }
 }
+
+/**
+ * The progress line shows the step the job is on. `progress.stage` carries status words
+ * ("queued") and worker steps ("frames", "validating-video"); a raw one inside a sentence reads
+ * as a bug, and an English one inside an Arabic sentence reads as two. Unknown steps say only
+ * that work is happening rather than claiming which step it is.
+ */
+export function stageLabel(t: AdvertisementsTranslator, stage: string | undefined): string {
+    switch (stage) {
+        case 'queued': return t('jobStatus.queued');
+        case 'aligning': return t('jobStatus.aligning');
+        case 'processing-audio': return t('jobStatus.processingAudio');
+        case 'rendering':
+        case 'frames': return t('jobStatus.rendering');
+        case 'validating-video': return t('jobStatus.validating');
+        case 'finalizing': return t('jobStatus.finalizing');
+        case 'completed': return t('jobStatus.completed');
+        case 'failed': return t('jobStatus.failed');
+        case 'cancelled': return t('jobStatus.cancelled');
+        default: return t('jobStatus.working');
+    }
+}
