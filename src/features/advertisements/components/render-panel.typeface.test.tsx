@@ -21,7 +21,11 @@ vi.mock('../hooks/use-advertisements', () => ({
     useDownloadRender: () => ({ isPending: false, mutate: vi.fn() }),
 }));
 vi.mock('./render-cost-gate', () => ({
-    RenderCostGate: ({ label }: { label: string }) => <button>{label}</button>,
+    // The real gate carries the panel's disabled state, so the mock has to as well or a test cannot
+    // tell a blocked render from an offered one.
+    RenderCostGate: ({ label, disabled }: { label: string; disabled?: boolean }) => (
+        <button disabled={disabled}>{label}</button>
+    ),
 }));
 vi.mock('./gate-error', () => ({ GateError: () => null }));
 vi.mock('@/i18n/locale', () => ({ useUrlLocale: () => 'en' }));
@@ -83,5 +87,26 @@ describe('the typeface picker', () => {
         renderPanel();
         fireEvent.change(picker(), { target: { value: 'tajawal' } });
         expect(mocks.setTypeface).toHaveBeenCalledWith('tajawal');
+    });
+});
+
+describe('a generation run still writing the composition', () => {
+    it('does not offer a render that the queue would refuse', () => {
+        const detail = detailFixture({ renderJobs: [] });
+        detail.advertisement.videoStyle = 'animation';
+        detail.advertisement.generating = true;
+        renderPanel(detail);
+        // The notice says why, and the button is not offered at all while the run is writing: a
+        // queued job came back as COMPOSITION_CHANGED a moment later, which reads as a broken button.
+        expect(screen.getByText(/A generation is still writing this video/i)).toBeTruthy();
+        expect((screen.getByRole('button', { name: 'Start render' }) as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it('offers the render once the run has finished', () => {
+        const detail = detailFixture({ renderJobs: [] });
+        detail.advertisement.generating = false;
+        renderPanel(detail);
+        expect(screen.queryByText(/A generation is still writing this video/i)).toBeNull();
+        expect((screen.getByRole('button', { name: 'Start render' }) as HTMLButtonElement).disabled).toBe(false);
     });
 });

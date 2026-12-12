@@ -198,6 +198,7 @@
         "speed": "Speed"
     },
     "render": {
+    "blockedGenerating": "A generation is still writing this video\u2019s composition. Start the render when it finishes; queued now, it would be refused as a changed composition.",
         "title": "Render",
         "description": "A separate worker captures frames, mixes narration and uploads the MP4 to Cloudinary.",
         "resolution": "Resolution",

@@ -90,6 +90,8 @@ export interface AdvertisementRecord {
     motionVersion: number;
     compositionHash: string | null;
     motionGeneratedBy: 'ai' | 'fallback' | null;
+    /** A generation run is still writing this composition, so a queued render would be refused. */
+    generating?: boolean;
     motionFallbackReason: string | null;
     /**
      * Set when the current photo set is a degraded one: a repeated photo, a scene searched with

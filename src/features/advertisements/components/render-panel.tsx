@@ -145,6 +145,7 @@ export function RenderPanel({
     const download = useDownloadRender(id);
     const hasComposition = Boolean(detail.advertisement.compositionHash);
     const activeJob = job && isActiveRenderStatus(job.status) ? job : null;
+    const generating = detail.advertisement.generating === true;
 
     return (
         <Card>
@@ -299,12 +300,21 @@ export function RenderPanel({
                     </Button>
                 ) : null}
 
+                {!activeJob && generating ? (
+                    <Alert>
+                        <AlertDescription>{t('render.blockedGenerating')}</AlertDescription>
+                    </Alert>
+                ) : null}
+
                 {!activeJob ? (
                     <RenderCostGate
                         label={t('render.start')}
                         pendingLabel={t('render.starting')}
                         pending={start.isPending}
-                        disabled={!canEdit || !hasComposition}
+                        // A generation run is still writing the composition: a job queued now is
+                        // refused as COMPOSITION_CHANGED a moment later, which reads as a broken
+                        // button rather than as "wait for the run".
+                        disabled={!canEdit || !hasComposition || generating}
                         onConfirm={() => start.mutate({ resolution, captions, onVideoText })}
                     />
                 ) : null}
